@@ -1,4 +1,4 @@
-// Beeldketen: HDR-scene -> AO + scherptediepte -> bloom -> ACES, korrel, vignet.
+// Image chain: HDR scene -> AO + depth of field -> bloom -> ACES, grain, vignette.
 import * as T from 'three';
 import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -24,7 +24,7 @@ export class Post{
    float coc(float z){return clamp((abs(z-focus)-1.3)/z*ap,0.,.72);}
    void main(){float z=-vp(vUv).z;vec3 c=texture2D(tC,vUv).rgb;
     #ifdef DOF
-    float w=1.,r0=coc(z),t=h12(gl_FragCoord.xy)*6.283;for(int i=0;i<DOF;i++){float f=sqrt((float(i)+.5)/float(DOF)),g=t*.35+float(i)*2.39996;vec2 u=vUv+vec2(cos(g),sin(g))*f*15.*px*SC;float zz=-vp(u).z,k=zz>z+.4?min(coc(zz),r0):coc(zz);k=smoothstep(f-.12,f+.12,k*1.05);vec3 s=min(texture2D(tC,u).rgb,vec3(14.));c+=s*k;w+=k;}c/=w;
+    float w=1.,r0=coc(z),t=h12(gl_FragCoord.xy)*6.283;for(int i=0;i<DOF;i++){float f=sqrt((float(i)+.5)/float(DOF)),g=t*.35+float(i)*2.39996;vec2 u=vUv+vec2(cos(g),sin(g))*f*15.*px*SC;float zz=-vp(u).z,k=zz>z+.4?min(coc(zz),r0):coc(zz);k=smoothstep(f-.12,f+.12,k*1.05);vec3 s=min(texture2D(tC,u).rgb,vec3(5.));c+=s*k;w+=k;}c/=w;
     #endif
     if(useAO>.5){float a=0.;for(int i=0;i<9;i++)a+=texture2D(tAO,vUv+vec2(float(i%3)-1.,float(i/3)-1.)*px*2.2).r;c*=mix(vec3(.62,.6,.66)*0.+a/9.,vec3(1.),smoothstep(1.2,4.,dot(c,vec3(.33))));}
     gl_FragColor=vec4(c,1.);}`,{SC:'1.'});

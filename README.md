@@ -1,43 +1,44 @@
-# Het Spookhuis
+# The Haunted House
 
-[![Een spookhuis met verlichte ramen voor een grote volle maan](lobby/img/spookhuis.jpg)](https://7ucardie.github.io/Games/)
+[![A haunted house with lit windows in front of a huge full moon](lobby/img/spookhuis.jpg)](https://7ucardie.github.io/Games/)
 
-**[Ga naar binnen](https://7ucardie.github.io/Games/)**. Het spookhuis is de lobby van al deze games: achter elke deur in de hal zit er een. Pas op, het huis leeft. Het ademt, knippert en kijkt je na.
+**[Step inside](https://7ucardie.github.io/Games/)**. The haunted house is the lobby for all these games: there is one behind every door in the hall. Careful, the house is alive. It breathes, blinks and watches you.
 
-[![De hal met deuren, kaarsen en portretten](lobby/img/hal.jpg)](https://7ucardie.github.io/Games/#hal)
+[![The hall with doors, candles and portraits](lobby/img/hal.jpg)](https://7ucardie.github.io/Games/#hall)
 
 ## Games
 
-| Game | Map | Direct spelen |
+| Game | Folder | Play directly |
 |---|---|---|
 | Can We Fix This? | `can-we-fix-this` | [Start](https://7ucardie.github.io/Games/can-we-fix-this/) |
 
-## Besturing van de lobby
+## Lobby controls
 
-- **Buiten:** tik op het huis of op "Ga naar binnen".
-- **In de hal:** sleep omhoog of omlaag, scroll, of gebruik W/S om te lopen. Sleep opzij of gebruik A/D om rond te kijken.
-- **Spelen:** tik op een deur of op de naam onderaan, en kies "Speel". Met de terugknop van je browser kom je weer in de hal.
+- **Outside:** tap the house or "Step inside".
+- **In the hall:** drag up or down, scroll, or use W/S to walk. Drag sideways or use A/D to look around.
+- **Play:** tap a door, or a name at the bottom, and choose "Play". Your browser's back button returns you to the hall.
 
-## Een game toevoegen
+## Add a game
 
-1. Maak een nieuwe map met een unieke naam, in kleine letters met streepjes. Bestaat de naam al, voeg dan een kenmerk toe. Overschrijf nooit een bestaande map.
-2. Zet `index.html` direct in die map en gebruik alleen relatieve paden.
-3. Gebruik voor opgeslagen scores een sleutel met de mapnaam erin: alle games delen hetzelfde webadres.
-4. Voeg een blok toe aan `games.json`. De deur verschijnt dan vanzelf en de gang wordt zo nodig langer.
-5. Voeg een regel toe aan de tabel hierboven.
+1. Create a new folder with a unique name, in lowercase with hyphens. If the name exists, add something to tell them apart. Never overwrite an existing folder.
+2. Put `index.html` directly in that folder and use relative paths only.
+3. Write all text in the game in English.
+4. For saved scores, use a key that contains the folder name: all games share one web address.
+5. Add a block to `games.json`. The door appears by itself, and the corridor grows when needed.
+6. Add a row to the table above.
 
 ```json
 {
-  "map": "naam-van-de-map",
-  "naam": "Naam op de deur",
-  "tekst": "Eén zin over de game.",
-  "kleur": "#6fb7ff",
-  "plaatje": "lobby/img/naam-van-de-map.jpg"
+  "folder": "name-of-the-folder",
+  "name": "Name on the door",
+  "text": "One sentence about the game.",
+  "color": "#6fb7ff",
+  "image": "lobby/img/name-of-the-folder.jpg"
 }
 ```
 
-`plaatje` mag je weglaten; dan komt de eerste letter van de naam op de deur.
+You can leave out `image`; the first letter of the name then appears on the door.
 
-## Lokaal draaien
+## Run it locally
 
-Start in deze map `python3 -m http.server 8000` en open `http://localhost:8000`. Dubbelklikken op `index.html` werkt niet. Er is geen buildstap.
+Start `python3 -m http.server 8000` in this folder and open `http://localhost:8000`. Double-clicking `index.html` does not work. There is no build step.

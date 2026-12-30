@@ -1,9 +1,9 @@
 [
   {
-    "map": "can-we-fix-this",
-    "naam": "Can We Fix This?",
-    "tekst": "Red rokende apparaten in een nachtelijke werkplaats, voordat de klant wegloopt.",
-    "kleur": "#ff8a3c",
-    "plaatje": "lobby/img/can-we-fix-this.jpg"
+    "folder": "can-we-fix-this",
+    "name": "Can We Fix This?",
+    "text": "Rescue smoking gadgets in a night-time repair shop before the customer walks out.",
+    "color": "#ff8a3c",
+    "image": "lobby/img/can-we-fix-this.jpg"
   }
 ]

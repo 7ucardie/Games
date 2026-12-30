@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Can We Fix This?</title>
-<meta name="claude:search" content="Nederlandstalige 3D arcade- en time-managementgame in een nachtelijke elektronicawerkplaats uit de jaren 90. De speler schroeft apparaten open, meet onderdelen door, soldeert, blust brandjes en geeft een stroomstoot of een R.I.P.-stempel. Realistische WebGL-beelden met regen op het raam, lamplicht, natte werkbank, rook en vonken. Repair game, simulator.">
+<meta name="claude:search" content="3D arcade and time-management game in a night-time 1990s electronics repair shop. The player unscrews devices, measures parts, solders, puts out fires and gives a jump-start or an R.I.P. stamp. Realistic WebGL visuals with rain on the window, lamplight, a wet workbench, smoke and sparks. Repair game, simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
@@ -12,30 +12,30 @@
 <canvas id="gl"></canvas>
 <main id="app">
 <header id="hud">
- <canvas id="clock" aria-label="Resterende tijd"></canvas>
+ <canvas id="clock" aria-label="Time left"></canvas>
  <div><small>Shift</small><b id="hShift">1</b></div>
- <div><small>Kassa</small><b id="hCash">$50</b></div>
- <div><small>Huur</small><b id="hRent">$80</b></div>
+ <div><small>Till</small><b id="hCash">$50</b></div>
+ <div><small>Rent</small><b id="hRent">$80</b></div>
  <span class="sp"></span>
- <button id="bSnd" aria-label="Geluid aan of uit"><svg viewBox="0 0 24 24"><path d="M3 9v6h5l6 5V4L8 9z"/><path d="M17 8q3 4 0 8M19.500 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
- <button id="bPause" aria-label="Pauze"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+ <button id="bSnd" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M3 9v6h5l6 5V4L8 9z"/><path d="M17 8q3 4 0 8M19.500 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+ <button id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
 </header>
-<section id="bench" aria-label="Werkbank">
- <div id="crit"><i></i><span>Brand! Blus nu (4)</span></div>
+<section id="bench" aria-label="Workbench">
+ <div id="crit"><i></i><span>Fire! Extinguish now (4)</span></div>
 </section>
 <section id="meter" aria-label="Multimeter"><canvas id="scope"></canvas></section>
-<section id="cust"><div id="say" aria-live="polite"></div><div id="pat"><span>Geduld</span><i></i></div></section>
+<section id="cust"><div id="say" aria-live="polite"></div><div id="pat"><span>Patience</span><i></i></div></section>
 <div id="msg"><span></span></div>
-<nav id="tools" aria-label="Gereedschap"></nav>
+<nav id="tools" aria-label="Tools"></nav>
 <section id="acts">
- <button id="jump"><span>JUMP-START<small>Spatiebalk, kap dicht!</small></span></button>
+ <button id="jump"><span>JUMP-START<small>Space bar, case closed!</small></span></button>
  <button id="rip"><span>R.I.P.<small>E-Waste (R)</small></span></button>
 </section>
 </main>
 <div id="tags"></div>
 <div id="flash"></div>
 <div id="ov"></div>
-<div id="load">De werkplaats gaat open…</div>
+<div id="load">Opening the workshop…</div>
 <script type="module" src="js/game.js"></script>
 </body>
 </html>

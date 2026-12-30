@@ -1,24 +1,24 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Het Spookhuis: games</title>
-<meta name="description" content="Een levend 3D-spookhuis bij volle maan. Ga naar binnen en kies een deur: achter elke deur zit een game.">
+<title>The Haunted House: games</title>
+<meta name="description" content="A living 3D haunted house under a full moon. Step inside and pick a door: there is a game behind every one.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="lobby/lobby.css">
 <script type="importmap">{"imports":{"three":"./lobby/vendor/three.module.min.js","three/addons/":"./lobby/vendor/addons/"}}</script>
 </head>
 <body>
-<canvas id="gl" aria-label="Een spookhuis bij volle maan"></canvas>
-<section id="titel" class="vlak"><h1>Het Spookhuis</h1><p>Achter elke deur zit een game. Het huis weet al dat je er bent.</p><button id="binnen">Ga naar binnen</button></section>
-<nav id="hal" class="vlak" aria-label="Games"><button id="buiten">Naar buiten</button><div id="lijst"></div></nav>
-<section id="kaart" class="vlak" hidden><h2 id="kNaam"></h2><p id="kTekst"></p><a id="speel" class="knop" href="#">Speel</a><button id="terug">Terug</button></section>
-<button id="geluid" aria-label="Geluid" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h5l6 5V4L8 9z"/><path d="M17 8q3 4 0 8M19.500 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+<canvas id="gl" aria-label="A haunted house under a full moon"></canvas>
+<section id="titel" class="vlak"><h1>The Haunted House</h1><p>Behind every door is a game. The house already knows you are here.</p><button id="binnen">Step inside</button></section>
+<nav id="hal" class="vlak" aria-label="Games"><button id="buiten">Go outside</button><div id="lijst"></div></nav>
+<section id="kaart" class="vlak" hidden><h2 id="kNaam"></h2><p id="kTekst"></p><a id="speel" class="knop" href="#">Play</a><button id="terug">Back</button></section>
+<button id="geluid" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h5l6 5V4L8 9z"/><path d="M17 8q3 4 0 8M19.500 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 <div id="zeg" role="status"></div>
-<div id="noodvak"><p>Het 3D-huis kan hier niet openen (WebGL 2 nodig). Je kunt de games wel spelen:</p><div id="nood"></div></div>
+<div id="noodvak"><p>The 3D house cannot open here (WebGL 2 required). You can still play the games:</p><div id="nood"></div></div>
 <div id="doek"></div>
-<div id="laden">De maan komt op…</div>
-<noscript>Zet JavaScript aan, of open direct: <a href="can-we-fix-this/">Can We Fix This?</a></noscript>
+<div id="laden">The moon is rising…</div>
+<noscript>Turn on JavaScript, or open directly: <a href="can-we-fix-this/">Can We Fix This?</a></noscript>
 <script type="module" src="lobby/js/main.js"></script>
 </body>
 </html>

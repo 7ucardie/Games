@@ -1,4 +1,4 @@
-// Alle modellen. Apparaatmaten staan in dezelfde 400x320-ruimte als de spelregels (openspec-layout).
+// All models. Device sizes use the same 400x320 space as the rules (openspec layout).
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -26,15 +26,15 @@ export const box=(w,h,d,r=.03,seg=3)=>new RoundedBoxGeometry(w,h,d,seg,Math.min(
 const cyl=(r,h,n=28,r2=r)=>new T.CylinderGeometry(r,r2,h,n);
 const lathe=(pts,n=40)=>new T.LatheGeometry(pts.map(p=>new T.Vector2(...p)),n);
 const tube=(pts,r,n=28)=>new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>V(...p))),n,r,10);
-/** ronde cilinder met zachte randen, liggend langs x */
+/** round cylinder with soft edges */
 const can=(r,h,b=.03)=>lathe([[0,-h/2],[r-b,-h/2],[r-b*.3,-h/2+b*.3],[r,-h/2+b],[r,h/2-b],[r-b*.3,h/2-b*.3],[r-b,h/2],[0,h/2]]);
 const lieX=g=>g.rotateZ(Math.PI/2);
-/** afgeronde rechthoek in svg-maten; als pad ook bruikbaar als gat */
+/** rounded rectangle in svg units; as a path it can also be a hole */
 export function rr(x,y,w,h,r,P=T.Shape){const a=sx(x),b=sy(y+h),c=sx(x+w),d=sy(y),q=r/100,s=new P();s.moveTo(a+q,b);s.lineTo(c-q,b);s.absarc(c-q,b+q,q,-Math.PI/2,0);s.lineTo(c,d-q);s.absarc(c-q,d-q,q,0,Math.PI/2);s.lineTo(a+q,d);s.absarc(a+q,d-q,q,Math.PI/2,Math.PI);s.lineTo(a,b+q);s.absarc(a+q,b+q,q,Math.PI,Math.PI*1.5);return s}
 const ell=(cx,cy,r,P=T.Shape)=>{const s=new P();s.absarc(sx(cx),sy(cy),r/100,0,Math.PI*2);return s};
 const slab=(shape,d,b=.04,holes=[])=>{shape.holes.push(...holes);return new T.ExtrudeGeometry(shape,{depth:Math.max(.001,d-2*b),bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelOffset:-b,bevelSegments:5,curveSegments:28}).translate(0,0,b)};
 
-/* ---------- apparaten: {tray, lid, screen(mat), z (voorkant), depth, bottom} ---------- */
+/* ---------- devices: {tray, lid, screens, z (front), depth, bottom} ---------- */
 const LIT={
  face(c,w,h){c.fillStyle='#b9ff7c';c.fillRect(0,0,w,h);c.fillStyle='#16300c';const u=w/16;for(const[x,y,a,b]of[[4,2.5,2,2],[10,2.5,2,2],[3,6,1.6,1.6],[11.4,6,1.6,1.6],[4,7.4,8,1.6]])c.fillRect(x*u,y*u,a*u,b*u);c.fillStyle='#16300c22';for(let x=0;x<w;x+=u/3)c.fillRect(x,0,1,h);for(let y=0;y<h;y+=u/3)c.fillRect(0,y,w,1)},
  ping(c,w,h){c.fillStyle='#031208';c.fillRect(0,0,w,h);c.fillStyle='#5dffa0';c.font=`bold ${h*.62}px "Courier New",monospace`;c.textAlign='center';c.fillText('PING',w/2,h*.7)},
@@ -44,10 +44,10 @@ function screen(w,h,lit,r=.03,curve=0){
  const m=M.phy({color:'#1c2a1e',roughness:.16,metalness:.1,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.4,emissive:'#fff',emissiveIntensity:0,emissiveMap:X.canvas(256,Math.round(256*h/w),LIT[lit])});
  const s=mesh(g,m);s.castShadow=false;return s}
 const label=(w,h,draw,z)=>{const m=mesh(new T.PlaneGeometry(w,h),M.std({map:X.canvas(512,Math.round(512*h/w),draw),transparent:true,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2}),0,0,z);m.castShadow=false;return m};
-/** bak: achterwand plus rand, zodat je in het apparaat kijkt */
+/** tray: back wall plus rim, so you look into the device */
 const tray=(outer,inner,m,front,depth)=>grp(mesh(slab(outer(),front+depth-.02,.03,[inner()]),m,0,0,-depth+.02),mesh(slab(outer(),.09,.03),m,0,0,-depth));
 export function device(id,D){
- const g=grp(),lid=grp(),scr=[];let tr,z=.42,depth=.22,bottom=1.58;const F=.36; // F = voorrand van de bak
+ const g=grp(),lid=grp(),scr=[];let tr,z=.42,depth=.22,bottom=1.58;const F=.36; // F = front rim of the tray
  const put=(m,x,y,zz)=>{m.position.set(sx(x),sy(y),zz);lid.add(m);return m};
  if(id==='brick_phone'){const P=M.pl('#27375a'),B=M.pl('#0c0f16',{clearcoat:.5}),K=M.pl('#c6cfdd');
   tr=tray(()=>rr(96,4,208,310,30),()=>rr(107,16,186,286,18,T.Path),M.pl('#161e33'),F,depth);
@@ -68,7 +68,7 @@ export function device(id,D){
   const bt=lathe([[0,0],[.16,0],[.16,.09],[.13,.13],[0,.145]]).rotateX(Math.PI/2);put(mesh(bt,M.pl('#c9861c',{clearcoat:.7})),238,236,z);put(mesh(bt,M.pl('#1b8d88',{clearcoat:.7})),276,200,z);
   for(const x of[178,216]){const s=mesh(box(.26,.08,.08,.04),M.rubber);s.rotation.z=.33;put(s,x,276,z)}
   for(let i=0;i<5;i++){const s=mesh(box(.035,.3,.02,.01),M.hole);s.rotation.z=-.5;put(s,262+i*9,286-i*4,z-.004)}
-  put(label(1,.13,(c,w,h)=>{c.fillStyle='#b8b4cc';c.font='italic bold 40px Arial';c.textAlign='center';c.fillText('ZAKSPEL 90',w/2,h*.75)},0),200,148,F+.233);
+  put(label(1,.13,(c,w,h)=>{c.fillStyle='#b8b4cc';c.font='italic bold 40px Arial';c.textAlign='center';c.fillText('POCKET 90',w/2,h*.75)},0),200,148,F+.233);
  }else if(id==='tamagotchi_pet'){const P=M.pl('#cf3f75',{clearcoat:.75,clearcoatRoughness:.15});
   tr=tray(()=>ell(200,162,150),()=>rr(98,66,204,188,14,T.Path),M.pl('#8e2350'),F,depth);
   const o=ell(200,162,150);o.holes.push(rr(134,96,132,108,10,T.Path));
@@ -97,15 +97,15 @@ export function device(id,D){
   lid.add(mesh(slab(rr(24,8,352,268,16),.3,.07,[rr(64,46,272,180,16,T.Path)]),P,0,0,F));z=F+.3;
   scr.push(put(screen(2.84,1.94,'face',0,.2),200,136,F+.02));
   put(mesh(cyl(.085,.08).rotateX(Math.PI/2),M.pl('#a89d7d')),326,250,z+.02);const led=mesh(new T.SphereGeometry(.03,12,8),M.std({color:'#0c2',emissive:'#2bff5a',emissiveIntensity:1.5}));put(led,298,250,z+.01);
-  put(label(.7,.1,(c,w,h)=>{c.fillStyle='#4a4433';c.font='bold 46px Arial';c.fillText('BEELDBUIS 14',10,h*.8)},0),76+22,250,z+.002);
+  put(label(.7,.1,(c,w,h)=>{c.fillStyle='#4a4433';c.font='bold 46px Arial';c.fillText('TUBE-O-VISION',10,h*.8)},0),76+22,250,z+.002);
  }
- // schroefgaten en schroeven
+ // screw holes and screws
  const head=lathe([[0,0],[.088,0],[.088,.02],[.06,.05],[0,.058]],24).rotateX(Math.PI/2),slot=mergeGeometries([new T.BoxGeometry(.11,.02,.012),new T.BoxGeometry(.02,.11,.012)]).translate(0,0,.055);
  const screws=D.scr.map(([x,y],i)=>{const s=grp(mesh(head,M.steel),mesh(slot,M.hole));s.position.set(sx(x),sy(y),z-.005);s.rotation.z=i*1.3;lid.add(mesh(new T.CircleGeometry(.12,24),M.hole,sx(x),sy(y),z+.002));tr.add(mesh(new T.CircleGeometry(.055,18),M.hole,sx(x),sy(y),F+.003),mesh(new T.RingGeometry(.055,.1,24),M.ring,sx(x),sy(y),F+.002));g.add(s);return s});
  g.add(tr,lid);return{g,lid,scr,screws,z,depth,bottom,F};
 }
 
-/* ---------- onderdelen, ongeveer .76 x .56 groot, z=0 is de printplaat ---------- */
+/* ---------- parts, about .76 x .56, z=0 is the circuit board ---------- */
 const leads=(n,step,w,ext,m=M.tin)=>{const a=[];for(let i=0;i<n;i++)for(const s of[-1,1]){const x=(i-(n-1)/2)*step;a.push(new T.BoxGeometry(step*.45,.07,.02).translate(x,s*(ext+.075),.012),new T.BoxGeometry(step*.45,.02,.075).translate(x,s*(ext+.04),.045),new T.BoxGeometry(step*.45,.05,.02).translate(x,s*(ext+.015),.08))}return mergeGeometries(a)};
 const print=(w,h,draw)=>M.std({map:X.canvas(w,h,draw),roughness:.55,transparent:true});
 const COMP={
@@ -126,7 +126,7 @@ const COMP={
  wiring(cut){const col=['#b3271b','#d19a1a','#1f63ad'];return grp(...col.flatMap((k,i)=>{const y=.17-i*.17,m=M.pl(k,{clearcoat:.5}),z=.09;if(!cut)return[mesh(tube([[-.4,y,.03],[-.24,y+.05,z+.03*i],[0,y-.05,z+.05],[.22,y+.05,z],[.4,y,.03]],.036),m)];
    const g=.08+i*.03;return[mesh(tube([[-.4,y,.03],[-.27,y+.05,z],[-g,y+.07-i*.05,.22]],.036),m),mesh(tube([[-g-.01,y+.07-i*.05,.215],[-g+.07,y+.09-i*.05,.27]],.014,6),M.copper),mesh(tube([[.4,y,.03],[.28,y-.03,z],[.13,y-.07,.2]],.036),m),mesh(tube([[.14,y-.07,.195],[.07,y-.1,.25]],.014,6),M.copper)]}),...[-1,1].map(k=>mesh(box(.08,.5,.08,.02),M.pl('#e9e6da'),k*.4,0,.04)))},
  flyback(){return grp(mesh(box(.44,.42,.32,.05),M.epoxy,-.05,0,.17),mesh(new T.TorusGeometry(.12,.055,14,40),M.copper,-.05,0,.34),...[.09,.12,.15].map(r=>mesh(new T.TorusGeometry(r,.012,6,40),M.copper,-.05,0,.395)),mesh(cyl(.06,.2).rotateX(Math.PI/2),M.dark,-.05,0,.32),mesh(tube([[.12,.12,.28],[.28,.16,.3],[.36,0,.2],[.36,-.24,.03]],.045),M.pl('#a3231a')))},
- ic(){const l=leads(11,.052,0,.24);return grp(mesh(box(.64,.48,.13,.015),M.epoxy,0,0,.12),mesh(l,M.tin),mesh(leads(8,.052,0,.32).rotateZ(Math.PI/2),M.tin),mesh(new T.PlaneGeometry(.58,.42),print(512,370,(c,w,h)=>{c.fillStyle='#a4a8ad';c.font='bold 52px "Courier New",monospace';c.fillText('HOOFD-IC',92,130);c.font='42px "Courier New",monospace';c.fillText('MC68-1994',92,192);c.fillText('MADE IN NL',92,248);c.beginPath();c.arc(44,h-46,16,0,7);c.fill()}),0,0,.187))}
+ ic(){const l=leads(11,.052,0,.24);return grp(mesh(box(.64,.48,.13,.015),M.epoxy,0,0,.12),mesh(l,M.tin),mesh(leads(8,.052,0,.32).rotateZ(Math.PI/2),M.tin),mesh(new T.PlaneGeometry(.58,.42),print(512,370,(c,w,h)=>{c.fillStyle='#a4a8ad';c.font='bold 52px "Courier New",monospace';c.fillText('MAIN IC',92,130);c.font='42px "Courier New",monospace';c.fillText('MC68-1994',92,192);c.fillText('MADE IN NL',92,248);c.beginPath();c.arc(44,h-46,16,0,7);c.fill()}),0,0,.187))}
 };
 let scorch,foamGeo;
 export function part(t,{melt,loose,charged,isNew}){
@@ -141,18 +141,18 @@ export function part(t,{melt,loose,charged,isNew}){
  const foam=mesh(foamGeo,M.foam);foam.visible=false;g.add(foam);g.userData.foam=foam;return g;
 }
 
-/* ---------- gereedschap: punt in de oorsprong, steel langs +y ---------- */
+/* ---------- tools: tip at the origin, handle along +y ---------- */
 export function tool(i){
  const red=M.pl('#b3201a',{clearcoat:.9,clearcoatRoughness:.1});let g;
  if(i===0){const h=new T.Shape();for(let k=0;k<=48;k++){const a=k/24*Math.PI,r=.15+.018*Math.cos(a*6);h[k?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
   g=grp(mesh(cyl(.035,.95,16),M.steel,0,.6,0),mesh(cyl(.035,.13,4,.008),M.dark,0,.065,0),mesh(cyl(.07,.08,20,.05),M.steel,0,1.1,0),mesh(new T.ExtrudeGeometry(h,{depth:.75,bevelEnabled:true,bevelSize:.03,bevelThickness:.07,bevelSegments:5}).rotateX(-Math.PI/2),red,0,1.2,0),mesh(cyl(.185,.12,24),M.black,0,1.32,0))}
  else if(i===1){g=grp(mesh(cyl(.022,.3,14,.004),M.steel,0,.15,0),mesh(lathe([[0,.28],[.05,.28],[.06,.4],[.13,.46],[.13,.5],[.085,.54],[.095,1.2],[.075,1.4],[0,1.42]]),red),...[.62,.7,.78,.86].map(y=>mesh(new T.TorusGeometry(.093,.012,8,24).rotateX(Math.PI/2),M.black,0,y,0)),mesh(tube([[0,1.4,0],[.05,1.75,0],[.5,1.95,-.1],[.9,1.4,-.2],[1.4,1.2,-.3]],.035,40),red))}
  else if(i===2){const tip=M.me('#caa27c',{emissive:'#ff4a10',emissiveIntensity:1.6});g=grp(mesh(cyl(.05,.24,18,.008),tip,0,.12,0),mesh(cyl(.055,.5,20),M.steel,0,.46,0),mesh(cyl(.1,.05,20),M.dark,0,.72,0),mesh(lathe([[0,.74],[.13,.74],[.15,.8],[.11,.95],[.12,1.4],[.1,1.62],[0,1.64]]),M.pl('#1d5c86')),mesh(lathe([[.13,.78],[.16,.86],[.13,1.05],[.12,1.05]]),M.rubber),mesh(tube([[0,1.6,0],[.05,1.95,0],[.45,2.1,-.1],[1,1.6,-.2]],.04,30),M.rubber))}
- else{g=grp(mesh(lathe([[.03,.55],[.05,.5],[.15,.1],[.16,.1],[.06,.55]]),M.rubber),mesh(cyl(.05,.3,16),M.black,0,.66,0),mesh(tube([[0,.78,0],[.02,1,.02],[.3,1.55,-.05],[.62,1.75,0]],.05,30),M.rubber),mesh(lathe([[0,-.55],[.2,-.55],[.27,-.48],[.27,.55],[.2,.72],[.08,.8],[0,.8]]),red,.66,.95,0),mesh(cyl(.09,.16,18),M.gold,.66,1.8,0),mesh(box(.5,.06,.1,.02),M.black,.74,1.95,0),mesh(box(.45,.05,.1,.02),M.black,.74,1.84,0),mesh(cyl(.07,.04,20).rotateX(Math.PI/2),M.steel,.66,1.8,.1),mesh(new T.CylinderGeometry(.274,.274,.5,28,1,true,-.9,1.8),print(256,160,(c,w,h)=>{c.fillStyle='#f3efe4';c.fillRect(0,0,w,h);c.fillStyle='#b3201a';c.font='bold 82px Arial';c.textAlign='center';c.fillText('CO2',w/2,86);c.fillStyle='#222';c.font='24px Arial';c.fillText('elektra-brand',w/2,130)}),.66,1,0))}
+ else{g=grp(mesh(lathe([[.03,.55],[.05,.5],[.15,.1],[.16,.1],[.06,.55]]),M.rubber),mesh(cyl(.05,.3,16),M.black,0,.66,0),mesh(tube([[0,.78,0],[.02,1,.02],[.3,1.55,-.05],[.62,1.75,0]],.05,30),M.rubber),mesh(lathe([[0,-.55],[.2,-.55],[.27,-.48],[.27,.55],[.2,.72],[.08,.8],[0,.8]]),red,.66,.95,0),mesh(cyl(.09,.16,18),M.gold,.66,1.8,0),mesh(box(.5,.06,.1,.02),M.black,.74,1.95,0),mesh(box(.45,.05,.1,.02),M.black,.74,1.84,0),mesh(cyl(.07,.04,20).rotateX(Math.PI/2),M.steel,.66,1.8,.1),mesh(new T.CylinderGeometry(.274,.274,.5,28,1,true,-.9,1.8),print(256,160,(c,w,h)=>{c.fillStyle='#f3efe4';c.fillRect(0,0,w,h);c.fillStyle='#b3201a';c.font='bold 82px Arial';c.textAlign='center';c.fillText('CO2',w/2,86);c.fillStyle='#222';c.font='24px Arial';c.fillText('electrical fire',w/2,130)}),.66,1,0))}
  return g;
 }
 
-/* ---------- klant: regenjas met capuchon, bewust onscherp op de achtergrond ---------- */
+/* ---------- customer: hooded raincoat, deliberately out of focus ---------- */
 export function customer(){
  const coat=M.phy({normalMap:tx.cloth.normalMap,normalScale:new T.Vector2(1.3,1.3),color:'#d9a520',roughness:.62,clearcoat:.22,clearcoatRoughness:.35,side:T.DoubleSide}),skin=M.phy({color:'#d99a6c',roughness:.55,sheen:.4}),dark=M.rubber;
  const body=mesh(lathe([[0,1.35],[.24,1.32],[.36,1.24],[.7,1.1],[.88,.86],[.97,.4],[1.02,-.4],[1.12,-1],[1.18,-2],[1.25,-2.8]],72).scale(1,1,.6),coat);{const p=body.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x)/6.283+.5,f=1+(X.noise(a,(y+3)/5,14,3,5)-.5)*.17*X.smooth(1.25,.5,y);p.setXYZ(i,x*f,y,z*f)}body.geometry.computeVertexNormals()}
@@ -165,27 +165,27 @@ export function customer(){
  const g=grp(body,hood,rim,face,nose,...eyes,...brow,mouth,...zip,...arms);g.userData={coat,skin,brow,mouth};return g;
 }
 
-/* ---------- vaste decorstukken ---------- */
+/* ---------- static props ---------- */
 export function props(scene){
  const add=(m,x,y,z)=>{m.position.set(x,y,z);scene.add(m);return m};
  const bench=add(mesh(new T.BoxGeometry(22,.4,14),M.wood),0,-.2,4.2);{const u=bench.geometry.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*22,u.getY(i)*14)}
  const mt=add(mesh(box(7.4,.06,5.2,.03),M.mat),0,.03,1.2);{const p=mt.geometry.attributes.position,u=mt.geometry.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i),p.getZ(i))}
  const wall=add(mesh(new T.PlaneGeometry(40,22),M.brick),0,4,-6.2);{const u=wall.geometry.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*40,u.getY(i)*22)}
- // mok met koffie
+ // coffee mug
  const mug=grp(mesh(lathe([[0,.02],[.3,.02],[.34,.06],[.35,.75],[.33,.78],[.305,.75],[.29,.1],[0,.1]]),M.phy({color:'#e8e2d2',roughness:.25,clearcoat:1})),mesh(new T.CircleGeometry(.3,36).rotateX(-Math.PI/2),M.phy({color:'#1c0d05',roughness:.05}),0,.6,0),mesh(new T.TorusGeometry(.2,.05,12,28,Math.PI*1.1).rotateZ(-Math.PI/2-.1),M.phy({color:'#e8e2d2',roughness:.25,clearcoat:1}),.34,.42,0));add(mug,-3.1,.06,-.4);mug.rotation.y=-.5;
- // soldeertin op spoel
+ // solder spool
  const sp=grp(...[-.28,.28].map(y=>mesh(cyl(.36,.05,40),M.pl('#1d5c86'),0,y,0)),mesh(cyl(.28,.52,40),M.tin));for(let i=0;i<14;i++)sp.add(mesh(new T.TorusGeometry(.285,.02,6,40).rotateX(Math.PI/2),M.tin,0,-.25+i*.038,0));sp.rotation.z=Math.PI/2;add(sp,3.05,.42,-.7).rotation.y=.6;
- // bakje met losse onderdelen
+ // tray of loose parts
  const tr=grp(mesh(box(1.5,.06,1,.02),M.dark),...[[0,.5,1.5,.05],[0,-.5,1.5,.05],[.73,0,.05,1],[-.73,0,.05,1]].map(([x,z,w,d])=>mesh(box(w,.26,d,.02),M.dark,x,.1,z)));add(tr,-3.35,.09,1.5).rotation.y=.25;
  const R=X.noise;for(let i=0;i<26;i++){const t=R(i*.137,.3,97),o=t<.35?mesh(can(.05,.17,.01),M.pl(['#1c3f8c','#17181b','#7a4a20'][i%3])):t<.65?mesh(box(.2,.09,.12,.01),M.epoxy):mesh(cyl(.055,.06,16),M.steel);o.position.set((R(i*.07,.1,53)-.5)*1.25,.08+R(i*.3,.5,41)*.09,(R(i*.11,.7,71)-.5)*.8);o.rotation.set(i,i*2,i*3);tr.add(o)}
- // kabels met krokodilklemmen
+ // cables with crocodile clips
  const clip=(c)=>grp(...[-1,1].map(k=>{const j=mesh(box(.09,.5,.13,.03),M.copper,k*.06,.2,0);j.rotation.z=k*-.16;return j}),mesh(lathe([[0,-.35],[.12,-.33],[.15,.02],[.12,.06],[0,.06]]),M.pl(c)));
  const clips=[[-1,'#a01c14'],[1,'#15161a']].map(([k,c])=>{const g=clip(c);add(g,k*2.35,.32,1.15);g.rotation.set(-.9,0,k*.75);add(mesh(tube([[k*2.55,.24,1.4],[k*3,.12,2.1],[k*4,.1,2.2],[k*5.2,.1,1.2],[k*7,.1,2.2]],.075,60),M.pl(c,{clearcoat:.4})),0,0,0);return g});
- // gereedschapsbord en plank
+ // shelves
  const wd=M.wood;const sh=add(mesh(new T.BoxGeometry(7.5,.14,1.1),wd),-4.2,3.1,-5.6);sh.castShadow=true;add(mesh(new T.BoxGeometry(7.5,.14,1.1),wd),-4.2,5.6,-5.6);
  const cb=M.std({color:'#8c6a45',roughness:.9});[[-7,3.65,.9,1.0],[-6,3.5,.8,.7],[-1.1,3.55,.8,.8],[-6.4,6.1,1.4,.9],[-2,6.0,1,.7]].forEach(([x,y,w,h],i)=>{const b=add(mesh(new T.BoxGeometry(w,h,.8),cb),x,3.17+h/2+(y>5?2.5:0),-5.6);b.rotation.y=(i%3-1)*.12;const t=mesh(new T.PlaneGeometry(w*.18,h),M.std({color:'#b08d5e',roughness:.4}),0,0,.402);b.add(t)});
  return{clips,bench};
 }
-/** ruime scène om uit te lichten: hanglamp */
+/** hanging lamp */
 export function pendant(){const m=M.pl('#23402f',{side:T.DoubleSide,clearcoat:.8}),g=grp(mesh(lathe([[.1,.5],[.16,.46],[.22,.3],[.75,-.1],[.78,-.16],[.75,-.14],[.2,.26]]),m),mesh(cyl(.02,5),M.rubber,0,3,0));const bulb=mesh(new T.SphereGeometry(.17,20,16),new T.MeshBasicMaterial({color:new T.Color(30,19,9)}),0,.02,0);bulb.castShadow=false;g.traverse(o=>o.castShadow=false);g.add(bulb);return g}
 export const materials=()=>M;
