@@ -5,5 +5,12 @@
     "text": "Rescue smoking gadgets in a night-time repair shop before the customer walks out.",
     "color": "#ff8a3c",
     "image": "lobby/img/can-we-fix-this.jpg"
+  },
+  {
+    "folder": "is-it-dead-yet",
+    "name": "Is It Dead Yet?",
+    "text": "Examine masked villagers in a candlelit cellar and decide who is really dead. Three mistakes and you are out.",
+    "color": "#8fc46a",
+    "image": "lobby/img/is-it-dead-yet.jpg"
   }
 ]

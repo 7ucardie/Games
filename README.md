@@ -11,6 +11,7 @@
 | Game | Folder | Play directly |
 |---|---|---|
 | Can We Fix This? | `can-we-fix-this` | [Start](https://7ucardie.github.io/Games/can-we-fix-this/) |
+| Is It Dead Yet? | `is-it-dead-yet` | [Start](https://7ucardie.github.io/Games/is-it-dead-yet/) |
 
 ## Lobby controls
 
