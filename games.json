@@ -7,10 +7,25 @@
     "image": "lobby/img/can-we-fix-this.jpg"
   },
   {
+    "folder": "is-it-dead-yet",
+    "name": "Is It Dead Yet?",
+    "text": "Examine masked villagers in a candlelit cellar and decide who is really dead. Three mistakes and you are out.",
+    "color": "#8fc46a",
+    "image": "lobby/img/is-it-dead-yet.jpg"
+  },
+  {
+    "folder": "the-endless-stairs",
+    "name": "The Endless Stairs",
+    "text": "Go down one rotten step at a time. Test with your toe, listen for the crack, and keep your candle burning.",
+    "color": "#7fb4c8",
+    "door": "basement"
+  },
+  {
     "folder": "the-east-wing",
     "name": "The East Wing",
     "text": "Find your way through a wing that keeps moving, and find out what happened to the owner of this house.",
     "color": "#c23a30",
-    "image": "lobby/img/the-east-wing.jpg"
+    "image": "lobby/img/the-east-wing.jpg",
+    "door": "east"
   }
 ]

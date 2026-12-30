@@ -2,11 +2,15 @@
 import * as T from 'three';
 import * as X from './textures.js';
 import {paint,canvasOf} from './portraits.js';
-import {U,V,R,rnd,NOISE,alive,box,lathe,cyl,tube,ext,arch,Bouw,sky,mist,flames,mirrorFloor,ghost} from './kit.js';
+import {U,V,R,rnd,NOISE,alive,box,lathe,cyl,tube,ext,arch,Bouw,sky,mist,flames,mirrorFloor,ghost,deadTree,crow} from './kit.js';
 export const B=2.75,STAP=5;
 export function hal(tx,games,r){
  const family=paint(r);
- const n=Math.max(6,games.length+2+games.length%2),rows=Math.ceil(n/2),L=rows*STAP+5,H=5,s=new T.Scene();s.fog=new T.FogExp2('#0a0a12',.035);s.background=new T.Color('#040408');s.add(sky({value:V(-.012,.085,-1).normalize()},.062));
+ const n=Math.max(6,games.length+2+games.length%2),rows=Math.ceil(n/2),L=rows*STAP+5,H=5,s=new T.Scene();s.fog=new T.FogExp2('#0a0a12',.035);s.background=new T.Color('#040408');s.add(sky({value:V(-.55,.62,-.6).normalize()},.05));
+ // outside the window: a dead tree in the moonlight, with crows
+ const kraai=new T.MeshStandardMaterial({color:'#14161f',roughness:.38,metalness:.2,side:T.DoubleSide}),bast=alive(new T.MeshStandardMaterial({...tx.wood,color:'#8b857e'}),'boom'),boom=new T.Mesh(deadTree(),bast);boom.scale.setScalar(.82);boom.position.set(.35,-1.6,2-L-4.2);boom.castShadow=true;s.add(boom);const tak=new T.Mesh(tube([[-3.4,2.15,0],[-1.9,2.35,.1],[-.5,2.28,-.05],[.5,2.5,.05],[1.6,2.45,0]],.055,30,8),bast);tak.position.z=2-L-2.6;tak.castShadow=true;s.add(tak);
+ const waas=new T.Mesh(new T.PlaneGeometry(26,18),new T.ShaderMaterial({depthWrite:false,uniforms:{t:U.t},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 u;uniform float t;${NOISE}void main(){vec2 p=(u-vec2(.42,.62))*vec2(1.44,1.);float r=length(p),c=fb(u*vec2(5.,8.)+vec2(t*.02,0.));gl_FragColor=vec4(mix(vec3(.035,.05,.09),vec3(.42,.53,.74),exp(-r*4.6))*(.55+.8*c),1.);}`}));waas.position.set(0,5,2-L-13);s.add(waas);
+ const crows=[[-.82,2.56,-2.6,.5],[-.22,2.5,-2.62,-.35],[.72,2.74,-2.55,.2]].map(([x,y,z,r])=>{const c=crow(kraai);c.scale.setScalar(1.75);c.position.set(x,y,2-L+z);c.rotation.y=r;c.traverse(o=>o.castShadow=true);c.userData.home=c.position.clone();c.userData.ry=r;s.add(c);return c});const buitenlicht=new T.SpotLight('#b4ccff',620,18,.75,.8,1.5);buitenlicht.position.set(-4.2,6.6,2-L-1.2);buitenlicht.target.position.set(.3,2.4,2-L-3.4);s.add(buitenlicht,buitenlicht.target);let weg=6,vl2=-1;
  const staand=w=>{const o={};for(const k in w){o[k]=w[k].clone();o[k].rotation=Math.PI/2;o[k].needsUpdate=true}return o},hout=staand(tx.wood),nk=new T.Vector2(.55,.55);
  const std=o=>new T.MeshStandardMaterial(o),muur=alive(std(tx.damask),'hal'),wood=std({...tx.wood,color:'#8a5a3c',normalScale:nk}),donker=std({...tx.wood,color:'#54382a',normalScale:nk}),vloer=std({...tx.wood,color:'#7a5038',roughness:.8,normalScale:nk}),goud=std({color:'#b98d45',metalness:.75,roughness:.55}),ijzer=std({color:'#15130f',metalness:.8,roughness:.45}),was=std({color:'#d9cfb4',roughness:.55,emissive:'#ff8a30',emissiveIntensity:.25});
  const b=new Bouw(),mz=2-L/2,fl=[],lichten=[];
@@ -56,5 +60,6 @@ export function hal(tx,games,r){
    kroon.forEach(({g},i)=>{g.rotation.z=Math.sin(t*.9+i*2)*.05*U.life.value;g.rotation.x=Math.cos(t*.7+i)*.035*U.life.value});
    for(const o of ogen){o.p.worldToLocal(wp.copy(cam.position)).normalize();o.m.userData.look.value.set(T.MathUtils.clamp(wp.x*1.1,-1,1),T.MathUtils.clamp(wp.y*1.2,-.6,.6));o.m.userData.shut.value=Math.sin(t*.7+o.seed)>.992?1:0}
    for(const D of deuren){D.open+=(D.naar-D.open)*(1-Math.exp(-dt*3.2));const d=Math.abs(cam.position.z-D.z);D.tril=D.game?Math.max(0,1-d/3)*U.life.value:0;D.as.rotation.y=-D.k*Math.PI/2-D.open*1.75-D.tril*.025*Math.max(0,Math.sin(t*3.1+D.i))*(1-D.open);D.gloed.material.uniforms.o.value=D.open}
+   crows.forEach((c,i)=>{const u=c.userData,q=Math.floor(t*.8+i*1.7),h=v=>{const x=Math.sin(v*127.1+i*31.7)*43758.5;return x-Math.floor(x)};u.head.rotation.y+=((h(q)-.5)*2.2-u.head.rotation.y)*Math.min(1,dt*11);u.head.rotation.z=(h(q+9)-.5)*.5;let f=0;if(i===1&&vl2>=0){f=Math.sin(Math.min(1,vl2/5)*Math.PI);c.position.set(u.home.x+Math.sin(vl2*1.25)*2.1*f,u.home.y+1.1*f+Math.sin(vl2*8)*.05*f,u.home.z-1.6*f);c.rotation.y=u.ry+Math.sin(vl2*1.25+1.2)*1.6*f}else c.position.y=u.home.y+Math.max(0,Math.sin(t*2.6+i*2)-.96)*.7;u.wings.forEach((w,j)=>w.rotation.z=u.e[j]*(f>.03?Math.sin(vl2*17)*.9:-1.28))});weg-=dt;if(weg<0&&vl2<0)vl2=0;if(vl2>=0){vl2+=dt;if(vl2>5){vl2=-1;weg=rnd(7,15)}}
    gt+=dt;if(gt>0){geest.visible=true;const q=gt/11;geest.position.set(Math.sin(gt*.5)*.7,.12+Math.sin(gt*1.7)*.07,2-L+2.5+q*4);geest.material.uniforms.o.value=Math.sin(Math.min(1,q)*Math.PI)*.8;if(q>1){gt=-rnd(7,16);geest.visible=false}}}};
 }
