@@ -5,5 +5,12 @@
     "text": "Rescue smoking gadgets in a night-time repair shop before the customer walks out.",
     "color": "#ff8a3c",
     "image": "lobby/img/can-we-fix-this.jpg"
+  },
+  {
+    "folder": "the-endless-stairs",
+    "name": "The Endless Stairs",
+    "text": "Go down one rotten step at a time. Test with your toe, listen for the crack, and keep your candle burning.",
+    "color": "#7fb4c8",
+    "door": "basement"
   }
 ]

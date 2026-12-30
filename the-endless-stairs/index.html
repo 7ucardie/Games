@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Endless Stairs</title>
+<meta name="description" content="A 3D horror game. Go down a rotten spiral staircase one step at a time: test each step with your toe, listen for the crack, and do not let your candle go out.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+// All code is loaded with a version number, so an update never mixes old and new files. Raise it after a change.
+{const q='?v=1',m={"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"};
+for(const f of['game','world','rules','audio','kit','portraits','textures','post'])m['./js/'+f+'.js']='./js/'+f+'.js'+q;
+document.write('<link rel="stylesheet" href="css/style.css'+q+'"><script type="importmap">'+JSON.stringify({imports:m})+'<\/script>')}
+</script>
+</head>
+<body data-state="MENU">
+<canvas id="gl" aria-label="A spiral staircase going down into the dark"></canvas>
+<div id="dark"></div>
+<header id="hud"><div><b id="depth">0</b><span id="metres">0.0 m down</span></div><div><div id="lives"><i></i><i></i><i></i></div><div id="candle" aria-label="Candle"></div></div><span class="sp"></span><button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h5l6 5V4L8 9z"/><path d="M17 8q3 4 0 8M19.500 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="pau" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></header>
+<div id="msg" role="status"></div><div id="t1" class="tag"></div><div id="t2" class="tag"></div>
+<nav id="pad"><fieldset><legend>Next step</legend><button id="b1">Test</button><button id="b2">Step</button></fieldset><fieldset><legend>One further</legend><button id="b3">Test</button><button id="b4">Skip to</button></fieldset></nav>
+<div id="ov"></div>
+<div id="load">Lighting a candle…</div>
+<script type="module">import './js/game.js'</script>
+</body>
+</html>

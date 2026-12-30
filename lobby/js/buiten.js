@@ -1,7 +1,7 @@
 // The haunted house from outside: house, garden, fence, trees, bats.
 import * as T from 'three';
 import * as X from './textures.js';
-import {U,V,R,rnd,NOISE,MOVE,alive,depthOf,box,lathe,cyl,tube,ext,arch,Bouw,sky,mist,bats,roomBehind} from './kit.js';
+import {U,V,R,rnd,NOISE,MOVE,alive,depthOf,box,lathe,cyl,tube,ext,arch,Bouw,sky,mist,bats,roomBehind,deadTree} from './kit.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const hill=(x,z)=>{const p=X.smooth(1.5,5,Math.abs(x))*X.smooth(4,9,Math.abs(x)+Math.max(0,z-3)*.6);return(X.fbm((x+40)/80%1,(z+60)/120%1,9,4)-.42)*2.6*p+Math.max(0,Math.abs(x)-12)*.06};
 export function buiten(tx){
@@ -62,7 +62,7 @@ export function buiten(tx){
  for(const k of[-1,1]){w.add(graf,box(.75,1.95,.75),.1+k*2.15,.93,HZ);w.add(graf,box(.95,.18,.95),.1+k*2.15,1.95,HZ);w.add(graf,new T.IcosahedronGeometry(.3,2),.1+k*2.15,2.3,HZ)}w.done(s);
  const poort=[-1,1].map(k=>{const g=new T.Group(),c=new Bouw();for(let i=0;i<7;i++){const h=1.5+.55*Math.sin(i/6*1.57);c.add(ijzer,cyl(.018,.018,h,5),-k*(.1+i*.25),h/2+.15,0);c.add(ijzer,new T.ConeGeometry(.045,.2,5),-k*(.1+i*.25),h+.22,0)}for(const y of[.35,1.3])c.add(ijzer,box(1.65,.05,.04),-k*.85,y,0);c.add(ijzer,new T.TorusGeometry(.3,.02,6,24),-k*.85,.83,0);c.done(g);g.position.set(.1+k*1.75,0,HZ);g.userData.k=k;s.add(g);return g});
  // dead trees
- const bast=alive(std({...tx.wood,color:'#4a4440'}),'boom');for(const[x,z,sc]of[[-9.5,3,1.25],[9.8,1,1.15],[-14,-8,1.5],[15,-7,1.6],[7.6,12.6,.8]]){const l=[],grow=(p,d,r,n)=>{const q=[p.clone()];let c=p.clone(),e=d.clone();const L=r*rnd(11,16);for(let i=0;i<3;i++){e.add(V(rnd(-.32,.32),rnd(-.05,.2),rnd(-.32,.32))).normalize();c=c.clone().addScaledVector(e,L/3);q.push(c)}const g=new T.TubeGeometry(new T.CatmullRomCurve3(q),n>2?6:3,r,n>2?8:5).toNonIndexed(),P=g.attributes.position,u=g.attributes.uv,cv=new T.CatmullRomCurve3(q),v=V(0,0,0),o=V(0,0,0);for(let i=0;i<P.count;i++){const t=u.getX(i);cv.getPoint(t,o);v.fromBufferAttribute(P,i).sub(o).multiplyScalar(1-t*.42).add(o);P.setXYZ(i,v.x,v.y,v.z);u.setXY(i,t*L,u.getY(i)*r*6)}l.push(g);if(n>0)for(let i=0,m=n>3?4:rnd(2,3.6)|0;i<m;i++){const a=cv.getPoint(rnd(.5,1)),nd=e.clone().add(V(rnd(-1,1),rnd(-.25,.65),rnd(-1,1))).normalize();grow(i?a:c,nd,r*rnd(.5,.66),n-1)}};grow(V(0,-.3,0),V(rnd(-.15,.15),1,0),.3,4);const m=new T.Mesh(mergeGeometries(l),bast);m.position.set(x,hill(x,z),z);m.scale.setScalar(sc);m.castShadow=true;m.customDepthMaterial=depthOf('boom');s.add(m)}
+ const bast=alive(std({...tx.wood,color:'#4a4440'}),'boom');for(const[x,z,sc]of[[-9.5,3,1.25],[9.8,1,1.15],[-14,-8,1.5],[15,-7,1.6],[7.6,12.6,.8]]){const m=new T.Mesh(deadTree(),bast);m.position.set(x,hill(x,z),z);m.scale.setScalar(sc);m.castShadow=true;m.customDepthMaterial=depthOf('boom');s.add(m)}
  // dry grass
  const N=7000,bl=new T.ConeGeometry(.028,1,3,3,true).translate(0,.5,0),gras=new T.InstancedMesh(bl,alive(std({color:'#3b4238',roughness:.85,side:T.DoubleSide}),'gras'),N),m4=new T.Matrix4(),q4=new T.Quaternion();for(let i=0;i<N;i++){let x,z;do{x=rnd(-17,17);z=rnd(-4,25)}while(Math.abs(x)<1.7||(Math.abs(x)<6.2&&z<3.6)||X.fbm((x+20)/40,(z+6)/40,7,3,5)<.42);gras.setMatrixAt(i,m4.compose(V(x,hill(x,z)-.05,z),q4.setFromEuler(new T.Euler(rnd(-.35,.35),R()*6,rnd(-.35,.35))),V(1,rnd(.25,.75),1)))}gras.receiveShadow=true;gras.frustumCulled=false;s.add(gras);
  // pumpkins
