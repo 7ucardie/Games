@@ -1,17 +1,17 @@
 # The Haunted House
 
-[![A haunted house with lit windows in front of a huge full moon](lobby/img/spookhuis.jpg)](https://7ucardie.github.io/Games/)
+[![A haunted house with lit windows in front of a huge full moon](lobby/img/spookhuis.jpg)](https://games.evandervecht.nl/)
 
-**[Step inside](https://7ucardie.github.io/Games/)**. The haunted house is the lobby for all these games. You enter the grand hall, go through the West Wing door, and find a game behind every door in that corridor. Careful, the house is alive. It breathes, blinks and watches you.
+**[Step inside](https://games.evandervecht.nl/)**. The haunted house is the lobby for all these games. You enter the grand hall, go through the West Wing door, and find a game behind every door in that corridor. Careful, the house is alive. It breathes, blinks and watches you.
 
-[![The grand hall with a closed staircase, two statues and a moonlit window](lobby/img/grand-hall.jpg)](https://7ucardie.github.io/Games/#hall)
+[![The grand hall with a closed staircase, two statues and a moonlit window](lobby/img/grand-hall.jpg)](https://games.evandervecht.nl/#hall)
 
 ## Games
 
 | Game | Folder | Play directly |
 |---|---|---|
-| Can We Fix This? | `can-we-fix-this` | [Start](https://7ucardie.github.io/Games/can-we-fix-this/) |
-| Is It Dead Yet? | `is-it-dead-yet` | [Start](https://7ucardie.github.io/Games/is-it-dead-yet/) |
+| Can We Fix This? | `can-we-fix-this` | [Start](https://games.evandervecht.nl/can-we-fix-this/) |
+| Is It Dead Yet? | `is-it-dead-yet` | [Start](https://games.evandervecht.nl/is-it-dead-yet/) |
 
 ## Lobby controls
 
