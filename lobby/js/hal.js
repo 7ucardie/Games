@@ -1,9 +1,8 @@
 // The hall: every door is a game. The corridor grows with games.json.
 import * as T from 'three';
-import {Reflector} from 'three/addons/objects/Reflector.js';
 import * as X from './textures.js';
 import {paint,canvasOf} from './portraits.js';
-import {U,V,R,rnd,NOISE,alive,box,lathe,cyl,tube,ext,arch,Bouw,sky,mist,flames} from './kit.js';
+import {U,V,R,rnd,NOISE,alive,box,lathe,cyl,tube,ext,arch,Bouw,sky,mist,flames,mirrorFloor,ghost} from './kit.js';
 export const B=2.75,STAP=5;
 export function hal(tx,games,r){
  const family=paint(r);
@@ -43,13 +42,13 @@ export function hal(tx,games,r){
  b.done(s);const vl=flames(fl);s.add(vl);
  // light: a fixed pool that follows the visitor along the door pairs
  const pool=[0,1,2,3].map(()=>{const l=new T.PointLight('#ff9b52',0,9,1.8);s.add(l);return l});
- const maan=new T.SpotLight('#8fb0ff',110,L+18,.42,.7,1.6);maan.position.set(-1.2,6.8,2-L-7);maan.target.position.set(.4,0,2-L+11);maan.castShadow=true;maan.shadow.bias=-.0005;maan.shadow.normalBias=.03;maan.shadow.camera.near=2;s.add(maan,maan.target);s.add(new T.HemisphereLight('#3b4a6c','#3a2012',.9));
- const straal=new T.Mesh(new T.CylinderGeometry(1.1,2.3,11,36,1,true).rotateX(Math.PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{t:U.t},vertexShader:'varying vec3 nn,e;varying vec2 u;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);nn=normalMatrix*normal;e=-p.xyz;gl_Position=projectionMatrix*p;}',fragmentShader:`varying vec3 nn,e;varying vec2 u;uniform float t;${NOISE}void main(){float f=pow(abs(dot(normalize(nn),normalize(e))),2.);gl_FragColor=vec4(vec3(.35,.48,.8)*f*smoothstep(0.,.25,u.y)*smoothstep(1.,.6,u.y)*(.05+.13*fb(vec2(u.x*14.,u.y*3.+t*.06))),1.);}`}));straal.position.set(0,1.9,2-L+5);straal.rotation.x=.22;s.add(straal);
+ const maan=new T.SpotLight('#8fb0ff',70,L+18,.42,.7,1.6);maan.position.set(-1.2,6.8,2-L-7);maan.target.position.set(.4,0,2-L+11);maan.castShadow=true;maan.shadow.bias=-.0005;maan.shadow.normalBias=.03;maan.shadow.camera.near=2;s.add(maan,maan.target);s.add(new T.HemisphereLight('#3b4a6c','#3a2012',.9));
+ const straal=new T.Mesh(new T.CylinderGeometry(1.1,2.3,11,36,1,true).rotateX(Math.PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{t:U.t},vertexShader:'varying vec3 nn,e;varying vec2 u;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);nn=normalMatrix*normal;e=-p.xyz;gl_Position=projectionMatrix*p;}',fragmentShader:`varying vec3 nn,e;varying vec2 u;uniform float t;${NOISE}void main(){float f=pow(abs(dot(normalize(nn),normalize(e))),2.);f*=smoothstep(2.5,7.,length(e));gl_FragColor=vec4(vec3(.35,.48,.8)*f*smoothstep(0.,.25,u.y)*smoothstep(1.,.6,u.y)*(.05+.13*fb(vec2(u.x*14.,u.y*3.+t*.06))),1.);}`}));straal.position.set(0,1.9,2-L+5);straal.rotation.x=.22;s.add(straal);
  // polished floor: a real reflection beside the carpet
- const spiegel=new Reflector(new T.PlaneGeometry(B*2,L),{textureWidth:512,textureHeight:512,multisample:0,shader:{name:'vloer',uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null}},vertexShader:'uniform mat4 textureMatrix;varying vec4 q;varying vec3 w,e;void main(){q=textureMatrix*vec4(position,1.);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;e=cameraPosition-p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:`uniform sampler2D tDiffuse;varying vec4 q;varying vec3 w,e;${NOISE}void main(){vec2 u=q.xy/q.w;float g=fb(w.xz*vec2(9.,1.3));vec2 j=(vec2(n(w.xz*vec2(26.,5.)),n(w.xz*vec2(26.,5.)+9.))-.5)*.002;vec3 c=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*2.4;c+=min(texture2D(tDiffuse,u+j+vec2(cos(a),sin(a)*2.)*sqrt(float(i)/8.)*.009).rgb,vec3(1.1));}c/=8.;float f=.05+.95*pow(1.-max(normalize(e).y,0.),4.);float k=clamp(f*1.1,0.,.85)*(.55+.6*g)*smoothstep(.93,.97,abs(w.x));gl_FragColor=vec4(c*k,k*.6);}`}});spiegel.rotation.x=-Math.PI/2;spiegel.position.set(0,.006,mz);Object.assign(spiegel.material,{transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor});s.add(spiegel);
+ const spiegel=mirrorFloor(B*2,L,.95);spiegel.position.set(0,.006,mz);s.add(spiegel);
  const nevel=mist(Math.min(30,rows*5),[-1.8,1.8,2-L+1,0],.12,[4,.9],'#56658c',.2);s.add(nevel);
  // the resident ghost
- const gg=lathe([[0,1.95],[.1,1.93],[.19,1.82],[.2,1.66],[.16,1.52],[.27,1.38],[.33,1.1],[.36,.7],[.46,.1]],40,1),geest=new T.Mesh(gg,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:U.t,o:{value:0}},vertexShader:'varying vec3 n,e;varying vec3 w;uniform float t;void main(){vec3 p=position;float k=smoothstep(1.4,0.,p.y);p.x+=sin(t*1.6+p.y*4.)*.09*k;p.z+=cos(t*1.3+p.y*3.)*.07*k;float a=atan(p.z,p.x);p.xz*=1.+k*.16*sin(a*7.+t);w=p;vec4 q=modelViewMatrix*vec4(p,1.);n=normalMatrix*normal;e=-q.xyz;gl_Position=projectionMatrix*q;}',fragmentShader:'varying vec3 n,e,w;uniform float o;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(e))),1.7);float ey=smoothstep(.045,.02,length((w.xy-vec2(sign(w.x)*.065,1.72))*vec2(1.,.75)))*step(0.,w.z);gl_FragColor=vec4(vec3(.5,.75,1.)*(f*.9+.07)*smoothstep(0.,.6,w.y)*o*(1.-ey),1.);}'}));geest.visible=false;s.add(geest);
+ const geest=ghost();s.add(geest);
  let gt=-6;const wp=V(0,0,0);
  return{scene:s,deuren,L,spiegel,maan,vl,kroon,nevel,hidden:[nevel,geest,straal,spiegel],
   frame(t,dt,cam){const f=i=>1+.16*Math.sin(t*(8+i)+i*2)*Math.sin(t*3.7+i);

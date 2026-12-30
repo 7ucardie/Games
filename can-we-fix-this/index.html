@@ -5,8 +5,12 @@
 <title>Can We Fix This?</title>
 <meta name="claude:search" content="3D arcade and time-management game in a night-time 1990s electronics repair shop. The player unscrews devices, measures parts, solders, puts out fires and gives a jump-start or an R.I.P. stamp. Realistic WebGL visuals with rain on the window, lamplight, a wet workbench, smoke and sparks. Repair game, simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="css/style.css">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<script>
+// All code is loaded with a version number, so an update never mixes old and new files. Raise it after a change.
+{const q='?v=2',m={"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"};
+for(const f of['game','view','models','textures','post','audio'])m['./js/'+f+'.js']='./js/'+f+'.js'+q;
+document.write('<link rel="stylesheet" href="css/style.css'+q+'"><script type="importmap">'+JSON.stringify({imports:m})+'<\/script>')}
+</script>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -36,6 +40,6 @@
 <div id="flash"></div>
 <div id="ov"></div>
 <div id="load">Opening the workshop…</div>
-<script type="module" src="js/game.js"></script>
+<script type="module">import './js/game.js'</script>
 </body>
 </html>
