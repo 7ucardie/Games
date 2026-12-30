@@ -1,0 +1,78 @@
+// Lobby: spelen begint buiten, gaat door de voordeur de hal in en eindigt achter een deur (= een game).
+import * as T from 'three';
+import * as X from './textures.js';
+import {Post} from './post.js';
+import {U,V,calm,rnd} from './kit.js';
+import {buiten} from './buiten.js';
+import {hal,B} from './hal.js';
+import {G as Geluid} from './geluid.js';
+const $=i=>document.getElementById(i),clamp=T.MathUtils.clamp,ease=t=>t*t*(3-2*t);
+let r,post,cam,bui,ha,games=[],waar='buiten',level=2,ratio=1,W=1,H=1,D0=22,vlucht=null,gekozen=null;
+let loop=0,snel=0,kijk=0,kijkNaar=0,mx=0,my=0,sleep=null,flits=0,volgFlits=7,knip=4,vorigeStap=0;
+const pos=V(0,2,22),oog=V(0,5.5,0),HOOG=1.68;
+const buitenPos=()=>V(0,2.1,D0),buitenOog=()=>V(.1,W/H<.8?6.6:6.3,0);
+/** camera langs punten laten vliegen; bij verminderde beweging in één keer */
+function vlieg(ps,ogen,duur,klaar){if(calm){pos.copy(ps.at(-1));oog.copy(ogen.at(-1));klaar?.();return}vlucht={p:new T.CatmullRomCurve3([pos.clone(),...ps]),o:new T.CatmullRomCurve3([oog.clone(),...ogen]),t:0,duur,klaar}}
+const doek=(aan,na)=>{$('doek').className=aan?'aan':'';if(na)setTimeout(na,calm?60:650)};
+const onthoud=h=>{try{history.replaceState(null,'',h||location.pathname)}catch{}};
+
+function toon(){document.body.dataset.waar=waar;$('kaart').hidden=waar!=='deur'}
+export function naarBinnen(){if(waar!=='buiten')return;waar='onderweg';toon();Geluid.start();setTimeout(()=>Geluid.kraak(),calm?0:1500);bui.gaOpen=1;
+ vlieg([V(.1,2,D0*.55),V(.1,2.1,7),V(.1,2.55,2.6)],[V(.1,4.6,0),V(.1,2.7,0),V(.1,2.4,-3)],4.6);setTimeout(()=>doek(true,inHal),calm?0:3900)}
+function inHal(){waar='hal';vlucht=null;loop=0;snel=0;kijk=kijkNaar=0;pos.set(0,HOOG,.9);oog.set(0,HOOG,-6);onthoud('#hal');maat();toon();doek(false)}
+function naarBuiten(){if(waar!=='hal'&&waar!=='deur')return;doek(true,()=>{waar='buiten';sluitDeur();bui.gaOpen=0;bui.open=0;vlucht=null;pos.copy(buitenPos());oog.copy(buitenOog());onthoud('');maat();toon();doek(false)})}
+function sluitDeur(){if(gekozen)gekozen.naar=0;gekozen=null;document.querySelectorAll('#lijst button').forEach(b=>b.removeAttribute('aria-current'))}
+function naarDeur(d){if(waar!=='hal'&&waar!=='deur')return;if(!d.game){Geluid.kraak();zeg('Deze deur zit nog dicht. Hier komt een volgende game.');return}
+ sluitDeur();gekozen=d;waar='deur';$('kNaam').textContent=d.game.naam;$('kTekst').textContent=d.game.tekst||'';$('speel').href=d.game.map+'/';document.querySelectorAll('#lijst button')[games.indexOf(d.game)]?.setAttribute('aria-current','true');toon();
+ const x=-d.k*(W/H<.8?2.1:1.25);vlieg([V(x*.4,HOOG,(pos.z+d.z)/2),V(x,HOOG,d.z)],[V(d.k*1.2,HOOG,d.z-1),V(d.k*B,W/H<.8?1.25:1.62,d.z)],1.7,()=>{if(gekozen===d)$('speel').focus({preventScroll:true})})}
+function terug(){if(waar!=='deur')return;const z=gekozen.z;sluitDeur();waar='hal';toon();loop=clamp(-z-2.6,0,ha.L-7);snel=0;vlieg([V(0,HOOG,.9-loop)],[V(0,HOOG,-6-loop)],1.2)}
+function speel(e){if(!gekozen||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const d=gekozen,url=$('speel').href;if(d.naar)return;d.naar=1;Geluid.start();Geluid.kraak();document.body.dataset.waar='weg';setTimeout(()=>{if(gekozen===d)vlieg([V(d.k*(B-.3),HOOG,d.z)],[V(d.k*(B+3),HOOG,d.z)],1.1)},calm?0:750);setTimeout(()=>doek(true,()=>location.href=url),calm?0:1250)}
+let zegT;const zeg=t=>{$('zeg').textContent=t;$('zeg').className='aan';clearTimeout(zegT);zegT=setTimeout(()=>$('zeg').className='',2600)};
+
+/* ---------- invoer ---------- */
+const ray=new T.Raycaster(),nd=new T.Vector2();
+const raak=(x,y)=>{cam.updateMatrixWorld();nd.set(x/W*2-1,1-y/H*2);ray.setFromCamera(nd,cam);const h=ray.intersectObjects(waar==='buiten'?[bui.plaat]:waar==='hal'||waar==='deur'?ha.deuren.map(d=>d.hit):[])[0];return h?.object};
+function invoer(){const c=$('gl');
+ c.addEventListener('pointerdown',e=>{sleep={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,ver:0};c.setPointerCapture(e.pointerId)});
+ addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5;if(sleep){const dx=e.clientX-sleep.x,dy=e.clientY-sleep.y;sleep.x=e.clientX;sleep.y=e.clientY;sleep.ver+=Math.abs(dx)+Math.abs(dy);if(waar==='hal'&&sleep.ver>8){snel+=dy*.028;kijkNaar=clamp(kijkNaar+dx*.005,-1.35,1.35)}}else if(e.pointerType==='mouse')c.style.cursor=raak(e.clientX,e.clientY)?'pointer':''});
+ const los=e=>{if(!sleep)return;const tik=sleep.ver<9&&e.type==='pointerup';sleep=null;if(!tik)return;const o=raak(e.clientX,e.clientY);if(!o)return;if(waar==='buiten')naarBinnen();else if(o.userData.deur!==gekozen)naarDeur(o.userData.deur)};c.addEventListener('pointerup',los);c.addEventListener('pointercancel',los);
+ addEventListener('wheel',e=>{if(waar==='hal')snel+=clamp(e.deltaY,-120,120)*.018},{passive:true});
+ const vast=new Set();addEventListener('keydown',e=>{if(e.key==='Escape')return waar==='deur'?terug():naarBuiten();vast.add(e.key.toLowerCase())});addEventListener('keyup',e=>vast.delete(e.key.toLowerCase()));addEventListener('blur',()=>vast.clear());
+ $('binnen').onclick=naarBinnen;$('buiten').onclick=naarBuiten;$('terug').onclick=terug;$('speel').onclick=speel;$('geluid').onclick=e=>{Geluid.start();Geluid.zet(!Geluid.aan);e.currentTarget.setAttribute('aria-pressed',Geluid.aan)};
+ addEventListener('resize',maat);
+ addEventListener('pageshow',e=>{if(e.persisted){sluitDeur();inHal()}});/* terug uit een game: je staat weer in de hal */
+ return vast}
+
+/* ---------- maat en kwaliteit ---------- */
+function maat(){W=innerWidth;H=innerHeight;const a=W/H,b=waar==='buiten'||waar==='onderweg',f=b?44:a<.8?66:54;cam.fov=f;cam.aspect=a;const tn=Math.tan(f*Math.PI/360);if(b)D0=clamp(Math.max(24.5/(2*tn),13.4/(2*tn*a)),24,35);cam.updateProjectionMatrix();if(waar==='buiten'&&!vlucht){pos.copy(buitenPos());oog.copy(buitenOog())}
+ const d=Math.min(devicePixelRatio||1,[.75,1,1.25,1.5][level])*ratio;r.setPixelRatio(d);r.setSize(W,H);post.size(W*d|0,H*d|0,level);const k=H*d/(2*tn);if(ha){ha.vl.material.uniforms.k.value=k;ha.kroon.forEach(q=>q.f.material.uniforms.k.value=k)}}
+function kwaliteit(q){level=q;for(const l of[bui.moon,ha.maan]){const s=q>1?2048:1024;if(l.shadow.mapSize.x!==s){l.shadow.mapSize.set(s,s);l.shadow.map?.dispose();l.shadow.map=null}}ha.spiegel.visible=q>1;bui.gras.count=[1500,3000,5500,7000][q];maat()}
+let traag=0,gezien=0;function pas(ms){if(document.hidden||ms>400)return;if(++gezien<90)return;traag+=(ms-traag)*.04;if(traag<27)return;traag=14;gezien=0;if(level>0)kwaliteit(level-1);else if(ratio>.6){ratio-=.15;maat()}}
+
+/* ---------- per frame ---------- */
+let laatst=performance.now(),vast;
+function frame(nu){requestAnimationFrame(frame);const echt=(nu-laatst)/1000,dt=Math.min(.05,echt);laatst=nu;pas(echt*1000);const t=U.t.value+=dt,b=waar==='buiten'||waar==='onderweg';
+ // het huis leeft: het knippert, kijkt je na en trekt onweer aan
+ knip-=dt;U.blink.value=knip<0?Math.sin(Math.min(1,-knip/.32)*Math.PI):0;if(knip<-.32)knip=Math.random()<.25?.12:rnd(2.5,6.5);
+ const wil=b?.55+.45*Math.sin(t*.37):0;U.eye.value+=((waar==='onderweg'?1:clamp(wil*1.7,0,1))-U.eye.value)*Math.min(1,dt*2);U.look.value.x+=((waar==='onderweg'?0:mx+Math.sin(t*.6)*.25)-U.look.value.x)*Math.min(1,dt*5);U.look.value.y+=((waar==='onderweg'?-.7:-my-.35)-U.look.value.y)*Math.min(1,dt*5);
+ volgFlits-=dt;if(volgFlits<0){flits=1;volgFlits=rnd(11,24);Geluid.donder()}flits=Math.max(0,flits-dt*1.7);const fl=calm?0:flits*(Math.sin(t*46)>-.2?1:.25)*flits;U.flash.value=fl;
+ if(vlucht){vlucht.t+=dt/vlucht.duur;const q=ease(Math.min(1,vlucht.t));vlucht.p.getPoint(q,pos);vlucht.o.getPoint(q,oog);if(waar==='onderweg')pos.y+=Math.sin(vlucht.t*30)*.035;if(vlucht.t>=1){const k=vlucht.klaar;vlucht=null;k?.()}}
+ else if(waar==='hal'){const f=(vast.has('w')||vast.has('arrowup')?1:0)-(vast.has('s')||vast.has('arrowdown')?1:0),d=(vast.has('d')||vast.has('arrowright')?1:0)-(vast.has('a')||vast.has('arrowleft')?1:0);snel+=f*dt*16;kijkNaar=clamp(kijkNaar+d*dt*1.7,-1.35,1.35);snel*=Math.exp(-dt*4.5);const max=ha.L-6.5;loop+=snel*dt;if(loop<0||loop>max){loop=clamp(loop,0,max);snel=0}kijk+=(kijkNaar-kijk)*(1-Math.exp(-dt*6));const wob=calm?0:Math.sin(loop*4.1)*.035*Math.min(1,Math.abs(snel)*.6);pos.set(Math.sin(loop*2.05)*.03,HOOG+wob,.9-loop);oog.set(pos.x+Math.sin(kijk)*6,HOOG+.12,pos.z-Math.cos(kijk)*6);if(Math.floor(loop/1.5)!==vorigeStap){vorigeStap=Math.floor(loop/1.5);Geluid.stap()}}
+ cam.position.copy(pos);const zw=calm||waar==='onderweg'?0:1;cam.position.x+=(mx*(b?1.6:.22)+Math.sin(t*.31)*(b?.35:.02))*zw;cam.position.y+=(-my*(b?.5:.1)+Math.sin(t*.42)*(b?.1:.012))*zw;cam.lookAt(oog);
+ if(b){const op=bui.gaOpen||0;bui.stand=(bui.stand||0)+(op-(bui.stand||0))*Math.min(1,dt*(vlucht&&vlucht.t<.35?0:2.2));if(!op)bui.stand=0;bui.open=bui.stand;bui.frame(t,dt,fl);post.ap=.3;post.render(bui.scene,cam,Math.max(3,cam.position.z+1),t)}
+ else{ha.frame(t,dt,cam);post.ap=.65;post.render(ha.scene,cam,waar==='deur'?Math.max(2,Math.abs(cam.position.x-gekozen.k*B)):5.5,t)}}
+
+/** nachtlicht en weerkaatsing uit de scène zelf */
+function bak(o,p,sterk){const g=new T.PMREMGenerator(r),v=o.hidden.map(h=>h.visible);o.hidden.forEach(h=>h.visible=false);const e=g.fromScene(o.scene,.03,.1,150,{position:p});o.hidden.forEach((h,i)=>h.visible=v[i]);o.scene.environment=e.texture;o.scene.environmentIntensity=sterk;g.dispose()}
+const mooi=()=>new Promise(k=>requestAnimationFrame(()=>setTimeout(k)));
+async function start(){
+ games=(await(await fetch('games.json',{cache:'no-cache'})).json()).filter(g=>/^[\w-]+$/.test(g.map)&&g.naam);
+ $('lijst').replaceChildren(...games.map(g=>{const a=document.createElement('button');a.textContent=g.naam;a.onclick=()=>naarDeur(ha.deuren.find(d=>d.game===g));return a}));
+ $('nood').replaceChildren(...games.map(g=>{const a=document.createElement('a');a.href=g.map+'/';a.textContent=g.naam;return a}));
+ r=new T.WebGLRenderer({canvas:$('gl'),antialias:false,powerPreference:'high-performance'});r.toneMapping=T.NoToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;cam=new T.PerspectiveCamera(44,1,.1,200);post=new Post(r);
+ const tx={};for(const k of['siding','shingle','stone','wood','earth','carpet','damask'])tx[k]=(await mooi(),X[k]());
+ bui=buiten(tx);await mooi();ha=hal(tx,games);bui.frame(0,0,0);ha.frame(0,0,cam);bak(bui,V(0,3,9),1.7);bak(ha,V(0,2,-4),1.1);
+ const g=r.getContext(),x=g.getExtension('WEBGL_debug_renderer_info'),gpu=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'',klein=matchMedia('(pointer:coarse)').matches||Math.min(innerWidth,innerHeight)<500;
+ vast=invoer();kwaliteit(/swiftshader|llvmpipe|software/i.test(gpu)?0:klein?1:3);await r.compileAsync(bui.scene,cam);await r.compileAsync(ha.scene,cam);
+ if(location.hash==='#hal')inHal();toon();$('laden').remove();window.LOBBY={r,kwaliteit,naarBinnen,inHal,naarDeur,cam,get ha(){return ha},get bui(){return bui},get waar(){return waar},zet(l){loop=l},flits(){flits=1}};requestAnimationFrame(frame)}
+start().catch(e=>{console.error(e);document.body.dataset.waar='nood';$('laden')?.remove()});
