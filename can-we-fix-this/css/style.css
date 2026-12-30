@@ -65,7 +65,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 }
 @media(min-width:680px) and (max-height:480px) and (orientation:landscape){#app{padding:8px;grid-template-rows:auto 84px minmax(0,1fr) auto}#tools button{min-height:58px;font-size:13px}#tools img{width:34px;height:34px}#acts small{display:none}#acts button{min-height:48px}#acts span{font-size:22px}#say{font-size:13px;padding:4px 8px}#pat span{display:none}#pat{padding:6px 8px}}
 #app:has(~#ov.show),#tags:has(~#ov.show){visibility:hidden}
-/* menu, pauze en kassabon boven de levende 3D-scène */
+/* menu, pause and receipt over the live 3D scene */
 #ov{position:fixed;inset:0;z-index:10;overflow:auto;display:none;padding:18px}
 #ov.show{display:flex}
 #ov>*{margin:auto}

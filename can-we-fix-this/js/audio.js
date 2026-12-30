@@ -1,6 +1,6 @@
-// Ongewijzigde synthesizer uit de 2D-versie.
+// Unchanged synthesizer from the 2D version.
 const R=Math.random;
-/* ============ 2. AUDIO (Web Audio, alles synthetisch) ============ */
+/* ============ 2. AUDIO (Web Audio, all synthesized) ============ */
 export const A={c:null,on:true,
  init(){if(A.c){if(A.c.state!=='running')A.c.resume().catch(()=>{});return}
   const K=window.AudioContext||window.webkitAudioContext;if(!K)return;

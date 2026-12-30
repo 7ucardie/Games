@@ -1,4 +1,4 @@
-// Beeldketen: HDR-scene -> AO + scherptediepte -> bloom -> ACES, korrel, vignet.
+// Image chain: HDR scene -> AO + depth of field -> bloom -> ACES, grain, vignette.
 import * as T from 'three';
 import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';

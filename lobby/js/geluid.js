@@ -1,4 +1,4 @@
-// Alles gesynthetiseerd: wind, hartslag van het huis, krakende deur, donder.
+// All synthesized: wind, the house's heartbeat, creaking door, thunder.
 let c,m,hart;export const G={aan:true,
  start(){if(c){c.resume().catch(()=>{});return}const K=window.AudioContext||window.webkitAudioContext;if(!K)return;c=new K();m=c.createGain();m.gain.value=G.aan?.6:0;m.connect(c.destination);
   const w=G.ruis(true),f=c.createBiquadFilter(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();f.type='bandpass';f.frequency.value=420;f.Q.value=2.2;g.gain.value=.16;l.frequency.value=.09;lg.gain.value=230;l.connect(lg).connect(f.frequency);w.connect(f).connect(g).connect(m);w.start();l.start();
