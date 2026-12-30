@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Is It Dead Yet? 3D</title>
+<meta name="claude:search" content="A realistic-looking 3D browser game set in a candlelit medieval cellar. The player is a coroner who examines masked villagers with a feather, mirror, ear horn and poker, then stamps each one dead or alive. Endless days, three mistakes and the run ends. A dark comedy deduction game in the spirit of Papers, Please.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+// All code is loaded with a version number, so an update never mixes old and new files. Raise it after a change.
+{const q='?v=1',m={"three":"./lib/three.module.js"};
+for(const f of['main','rules','scene','models','textures','post','audio'])m['./js/'+f+'.js']='./js/'+f+'.js'+q;
+document.write('<link rel="stylesheet" href="css/fonts.css'+q+'"><link rel="stylesheet" href="css/style.css'+q+'"><script type="importmap">'+JSON.stringify({imports:m})+'<\/script>')}
+</script>
+</head>
+<body class="laden">
+<canvas id="c" aria-label="Examination table in a cellar"></canvas>
+<div id="app" inert>
+  <header id="hud">
+    <div id="links"><b id="dag">Day 1</b><span id="munt"><i></i><span id="goud">50</span></span></div>
+    <div id="fouten" role="img" aria-label="0 of 3 mistakes"><i></i><i></i><i></i></div>
+    <div id="rechts"><button id="bNotes">Notes</button><button id="bGeluid" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9v6h4l6 5V4L7 9Z" fill="currentColor"/><path id="golfjes" d="M16.5 8.5q3 3.5 0 7M19 5.5q5.5 6.5 0 13"/></svg></button></div>
+    <div id="kaars" role="timer" aria-label="Time left"><i></i></div>
+  </header>
+  <div id="wie"><b id="naam"></b><span id="verhaal"></span></div>
+  <div id="teksten" aria-hidden="true"></div>
+  <footer id="onder">
+    <div id="meld"><canvas id="golf" width="560" height="110" hidden></canvas><div id="log" role="status"></div></div>
+    <div id="knoppen"><div id="tools" role="group" aria-label="Tools"></div>
+    <div id="stempels"><button class="stempel" id="sDood"><svg viewBox="0 0 32 32"><path fill-rule="evenodd" d="M16 2C8 2 3 7 3 14c0 5 3 7 5 9v5h4v-3h2v3h4v-3h2v3h4v-5c2-2 5-4 5-9C29 7 24 2 16 2Zm-5 9a3.6 3.6 0 1 1 0 7.2a3.6 3.6 0 0 1 0-7.2Zm10 0a3.6 3.6 0 1 1 0 7.2a3.6 3.6 0 0 1 0-7.2Zm-5 7 2.2 4h-4.4Z"/></svg>Dead</button>
+    <button class="stempel" id="sLeeft"><svg viewBox="0 0 32 32"><path d="M16 29C6 21 2 16 2 10.5 2 6 5.5 3 9.2 3c3 0 5.3 1.5 6.8 4.2C17.5 4.5 19.8 3 22.8 3 26.5 3 30 6 30 10.5 30 16 26 21 16 29Z"/></svg>Alive</button></div></div>
+  </footer>
+</div>
+<aside id="blok" aria-label="Notebook" inert><h2>Notebook</h2><h3>Observed</h3><ul id="waar"></ul><h3 id="regelkop"></h3><ul id="regels"></ul><h3>Who is lying there?</h3><ul id="gids"></ul><h3>Sometimes there is more going on</h3><ul id="rondes"></ul><h3>Rates</h3><ul id="tarief"></ul><button class="knop" id="dicht">Back to the table</button></aside>
+<section class="scherm" id="menu"><div><h1>Is It Dead Yet?</h1><p>The plague is here. Or it is just the week of the feast. You are the coroner, so you get to find out.</p></div>
+  <div><p id="laadtekst">Furnishing the cellar…</p><div id="laadbalk"><i></i></div><div id="start" hidden><p>Three mistakes and you are out. How many days can you last?</p><div class="rij"><button class="knop" id="nieuw">Down to the cellar</button><button class="knop stil" id="verder" hidden></button></div><p class="fijn" id="record"></p></div></div></section>
+<section class="scherm donker" id="rapport" hidden><div class="vel" id="rapportvel"></div></section>
+<section class="scherm donker licht" id="einde" hidden><div class="vel" id="eindvel"></div></section>
+<script type="module">import './js/main.js'</script>
+</body>
+</html>

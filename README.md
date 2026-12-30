@@ -38,6 +38,7 @@
 | Game | Folder | Play directly |
 |---|---|---|
 | Can We Fix This? | `can-we-fix-this` | [Start](https://games.evandervecht.nl/can-we-fix-this/) |
+| Is It Dead Yet? | `is-it-dead-yet` | [Start](https://games.evandervecht.nl/is-it-dead-yet/) |
 | The Endless Stairs (basement) | `the-endless-stairs` | [Start](https://games.evandervecht.nl/the-endless-stairs/) |
 
 ## Lobby controls
