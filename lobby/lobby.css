@@ -7,17 +7,17 @@ body{color:var(--ink);font:16px/1.45 var(--tekst)}
 button,.knop{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:none}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
 .vlak{position:fixed;z-index:2;transition:opacity .4s;pointer-events:none}.vlak>*{pointer-events:auto}
-body:not([data-waar=buiten]) #titel,body:not([data-waar=hal]):not([data-waar=deur]) #hal{opacity:0;visibility:hidden}
+body:not([data-waar=buiten]) #titel,body:not([data-waar=foyer]) #zaal,body:not([data-waar=hal]):not([data-waar=deur]) #hal{opacity:0;visibility:hidden}
 #titel{left:0;right:0;bottom:0;padding:70px 20px max(26px,env(safe-area-inset-bottom));text-align:center;background:linear-gradient(#04050a00,#04050ae0 65%)}
 #titel h1{font:700 clamp(38px,6vw,62px)/1 var(--kop);margin:0 0 6px;text-shadow:0 3px 28px #000,0 0 2px #000}
 #titel p{margin:0 auto 14px;max-width:60ch;text-shadow:0 1px 8px #000}
 .knop,#binnen{display:inline-block;border:1px solid #ffcf9a66;border-radius:8px;padding:15px 28px;font:700 19px/1 var(--kop);background:linear-gradient(#a8481a,#5f1f0a);box-shadow:0 8px 30px #000c,inset 0 1px #ffd9b055}
 .knop:hover,#binnen:hover{filter:brightness(1.2)}
-#hal{left:0;right:0;bottom:0;padding:14px 14px max(16px,env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;overflow-x:auto}
+#hal,#zaal{left:0;right:0;bottom:0;padding:14px 14px max(16px,env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;overflow-x:auto}
 body[data-waar=deur] #hal{opacity:0;visibility:hidden}
 #lijst{display:flex;gap:8px;margin:0 auto}
-#hal button{flex:none;min-height:46px;padding:8px 18px;border-radius:8px;background:var(--glas);border:1px solid var(--lijn);font:700 17px/1.1 var(--kop)}
-#hal button:hover{border-color:var(--vlam)}#hal #buiten{font:15px/1 var(--tekst)}
+#hal button,#zaal button{flex:none;min-height:46px;padding:8px 18px;border-radius:8px;background:var(--glas);border:1px solid var(--lijn);font:700 17px/1.1 var(--kop)}
+#hal button:hover,#zaal button:hover{border-color:var(--vlam)}#zaalknop,#hal #zaalknop,#zaal #buiten{font:15px/1 var(--tekst)}
 #kaart{left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 28px));padding:18px 20px;background:var(--glas);border:1px solid var(--lijn);border-radius:12px;text-align:center}
 body[data-waar=weg] #kaart{opacity:0}
 #kaart h2{font:700 29px/1.1 var(--kop);margin:0 0 5px}#kaart p{margin:0 0 15px}
@@ -28,3 +28,4 @@ body[data-waar=weg] #kaart{opacity:0}
 #laden{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#04050a;font:20px var(--kop)}
 #nood{display:none}body[data-waar=nood] #noodvak{display:grid}#noodvak{display:none;position:fixed;inset:0;z-index:8;place-content:center;gap:14px;padding:24px;text-align:center;background:#04050a}body[data-waar=nood] #nood{display:grid;gap:10px}#nood a{color:var(--vlam);font:700 22px var(--kop)}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+#zaal{justify-content:center}#zaal #west{background:linear-gradient(#a8481a,#5f1f0a);border-color:#ffcf9a66;padding-inline:26px}

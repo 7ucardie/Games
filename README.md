@@ -2,9 +2,9 @@
 
 [![A haunted house with lit windows in front of a huge full moon](lobby/img/spookhuis.jpg)](https://7ucardie.github.io/Games/)
 
-**[Step inside](https://7ucardie.github.io/Games/)**. The haunted house is the lobby for all these games: there is one behind every door in the hall. Careful, the house is alive. It breathes, blinks and watches you.
+**[Step inside](https://7ucardie.github.io/Games/)**. The haunted house is the lobby for all these games. You enter the grand hall, go through the West Wing door, and find a game behind every door in that corridor. Careful, the house is alive. It breathes, blinks and watches you.
 
-[![The hall with doors, candles and portraits](lobby/img/hal.jpg)](https://7ucardie.github.io/Games/#hall)
+[![The grand hall with a closed staircase, two statues and a moonlit window](lobby/img/grand-hall.jpg)](https://7ucardie.github.io/Games/#hall)
 
 ## Games
 
@@ -15,8 +15,9 @@
 ## Lobby controls
 
 - **Outside:** tap the house or "Step inside".
-- **In the hall:** drag up or down, scroll, or use W/S to walk. Drag sideways or use A/D to look around.
-- **Play:** tap a door, or a name at the bottom, and choose "Play". Your browser's back button returns you to the hall.
+- **Inside:** drag up or down, scroll, or use W/S to walk. Drag sideways or use A/D to look around.
+- **Grand hall:** tap the West Wing door on the left to go in. The notice beside it lists the games. The staircase and the East Wing are closed for now.
+- **Play:** tap a door, or a name at the bottom, and choose "Play". Your browser's back button returns you to the West Wing.
 
 ## Add a game
 
@@ -24,7 +25,7 @@
 2. Put `index.html` directly in that folder and use relative paths only.
 3. Write all text in the game in English.
 4. For saved scores, use a key that contains the folder name: all games share one web address.
-5. Add a block to `games.json`. The door appears by itself, and the corridor grows when needed.
+5. Add a block to `games.json`. The door and the name on the notice appear by themselves, and the corridor grows when needed.
 6. Add a row to the table above.
 
 ```json
@@ -38,6 +39,10 @@
 ```
 
 You can leave out `image`; the first letter of the name then appears on the door.
+
+## Change the lobby
+
+After a change in `lobby/`, raise the version number in both `index.html` and `version.txt`. Visitors then never get a mix of old and new files. Adding a game to `games.json` does not need this.
 
 ## Run it locally
 

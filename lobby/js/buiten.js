@@ -1,7 +1,7 @@
 // The haunted house from outside: house, garden, fence, trees, bats.
 import * as T from 'three';
 import * as X from './textures.js';
-import {U,V,R,rnd,NOISE,MOVE,alive,depthOf,box,lathe,cyl,tube,ext,arch,Bouw,sky,mist} from './kit.js';
+import {U,V,R,rnd,NOISE,MOVE,alive,depthOf,box,lathe,cyl,tube,ext,arch,Bouw,sky,mist,bats,roomBehind} from './kit.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const hill=(x,z)=>{const p=X.smooth(1.5,5,Math.abs(x))*X.smooth(4,9,Math.abs(x)+Math.max(0,z-3)*.6);return(X.fbm((x+40)/80%1,(z+60)/120%1,9,4)-.42)*2.6*p+Math.max(0,Math.abs(x)-12)*.06};
 export function buiten(tx){
@@ -50,13 +50,7 @@ export function buiten(tx){
  const deurM=std({...tx.wood,color:'#6b4a35'}),deur=new T.Group();{const c=new Bouw(),br=std({color:'#4a3a22',metalness:.6,roughness:.7});c.add(deurM,ext(arch(1.5,2.85),.1,.015),.75,0,-.05);for(const x of[.4,1.1])for(const[y,h]of[[.25,.8],[1.2,1]])c.add(deurM,box(.5,h,.05),x,y+h/2,.08);c.add(br,new T.TorusGeometry(.11,.02,8,24),.75,1.55,.13);c.add(br,new T.SphereGeometry(.055,14,10),1.36,1.25,.12);for(const y of[.4,2])c.add(br,box(.75,.06,.02),.4,y,.115);c.done(deur)}deur.position.set(-.65,.92,.2);s.add(deur);
  const fr=new Bouw();{const q=arch(1.95,3.15);q.holes.push(arch(1.55,2.88,T.Path));fr.add(M.trim,ext(q,.24,.02),.1,.9,.02)}fr.done(s);
  // view into the hall behind the front door: a box traced per pixel, so it has real depth
- const gat=new T.Mesh(new T.ShapeGeometry(arch(1.56,2.89)),new T.ShaderMaterial({uniforms:{t:U.t},vertexShader:'varying vec3 p,c;void main(){p=position;c=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 p,c;uniform float t;${NOISE}void main(){
-   vec3 d=normalize(p-c),lo=vec3(-1.7,0.,-13.),hi=vec3(1.7,3.6,0.);vec3 k=(mix(lo,hi,step(0.,d))-p)/d;k.z=(lo.z-p.z)/min(d.z,-.001);float s=min(k.x,min(k.y,k.z));vec3 q=p+d*s,col;
-   if(s==k.z){vec2 w=q.xy-vec2(0.,.75);float a=max(abs(w.x)*1.15,max(-w.y,0.)+1.)*step(0.,w.y)+9.*step(w.y,0.);a=max(a*step(abs(w.x),.86)+9.*step(.86,abs(w.x)),w.y>1.35?length(vec2(w.x*1.15,(w.y-1.35)*.95)):0.);col=mix(vec3(.05,.015,.015),vec3(.42,.52,.75)*(1.+1.6*smoothstep(.42,.36,length(q.xy-vec2(.15,2.1)))),smoothstep(1.02,1.,a))*mix(1.,step(.03,abs(fract(q.x*1.7+.5)-.5))*step(.03,abs(fract(q.y*1.1)-.5)),step(a,1.));}
-   else if(s==k.y){float w=.55+.45*n(vec2(q.x*22.,q.z*2.));col=d.y<0.?mix(vec3(.13,.065,.035)*w,vec3(.17,.018,.02)*(.8+.3*n(q.xz*30.)),smoothstep(.72,.68,abs(q.x))):vec3(.05,.028,.018)*w*(.4+.6*smoothstep(.1,.16,abs(fract(q.z*.4)-.5)));}
-   else{col=q.y<1.1?vec3(.12,.055,.03)*(.6+.5*n(vec2(q.z*3.,q.y*30.))):vec3(.12,.028,.028)*(.6+.5*fb(q.zy*3.));}
-   float l=0.;for(int i=0;i<4;i++){float z=-1.6-float(i)*3.2,f=.85+.15*sin(t*9.+float(i)*2.)*sin(t*4.1);for(int e=-1;e<2;e+=2){vec3 r=q-vec3(float(e)*1.45,2.2,z);l+=f*.75/(.25+dot(r,r));}}
-   col*=vec3(1.,.6,.3)*l*.95+vec3(.05,.06,.1);gl_FragColor=vec4(col,1.);}`}));gat.position.set(.1,.91,.125);s.add(gat);
+ const gat=roomBehind(new T.ShapeGeometry(arch(1.56,2.89)),{w:6.5,h:9,d:16,win:3.6,size:1.9,carpet:1.05,gain:9});gat.position.set(.1,.91,.125);s.add(gat);
  const plaat=new T.Mesh(new T.PlaneGeometry(11,15),new T.MeshBasicMaterial({visible:false}));/* the whole house is clickable */plaat.position.set(.1,7.4,2.9);s.add(plaat);
  // garden
  const gg=new T.PlaneGeometry(110,110,130,130).rotateX(-Math.PI/2),gp=gg.attributes.position,gu=gg.attributes.uv;for(let i=0;i<gp.count;i++){gp.setY(i,hill(gp.getX(i),gp.getZ(i))-.02);gu.setXY(i,gp.getX(i),gp.getZ(i))}gg.computeVertexNormals();const grond=new T.Mesh(gg,std(tx.earth));grond.receiveShadow=true;s.add(grond);
@@ -82,12 +76,10 @@ export function buiten(tx){
  const fill=new T.DirectionalLight('#7f9fe6',1.5);fill.position.set(-10,11,20);s.add(fill);const bl2=new T.DirectionalLight('#dfe8ff',0);bl2.position.set(12,18,10);s.add(bl2);
  const nevel=mist(26,[-16,16,-3,19],.5,[10,2.6],'#5f7296',.13);s.add(nevel);
  // bats
- const bw=new T.BufferGeometry();{const p=[],W=[[0,.05],[.18,.13],[.42,.2],[.8,.08],[.62,-.02],[.55,-.14],[.36,-.04],[.27,-.17],[.12,-.05],[0,-.14]];for(const k of[-1,1])for(let i=1;i<W.length-1;i++){const t=[W[0],W[i],W[i+1]];if(k<0)t.reverse();for(const v of t)p.push(k*v[0],0,-v[1])}bw.setAttribute('position',new T.Float32BufferAttribute(p,3))}
- const bats=new T.InstancedMesh(bw,new T.ShaderMaterial({side:T.DoubleSide,uniforms:{t:U.t},vertexShader:'uniform float t;void main(){vec3 p=position;float a=sin(t*15.+instanceMatrix[3].x*.6+float(gl_InstanceID)*2.)*.85,x=abs(p.x);p.y+=sin(a)*x;p.x*=mix(1.,cos(a),.8);gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(p,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(.004,.005,.009,1.);}'}),16);bats.frustumCulled=false;s.add(bats);
- const seeds=[...Array(16)].map(()=>[rnd(5,14),rnd(.18,.4)*(R()<.5?-1:1),R()*6.3,rnd(9.5,19),rnd(.7,1.3)]);
- const o=new T.Object3D();let open=0;
- return{scene:s,plaat,gras,nevel,moon,set open(v){open=v},hidden:[nevel,bats],
-  frame(t,dt,fl){seeds.forEach(([r,w,p,y,k],i)=>{const a=p+t*w;o.position.set(Math.cos(a)*r,y+Math.sin(t*.9+p*3)*1.1,Math.sin(a)*r*.7-3);o.rotation.set(0,-a+(w>0?Math.PI:0),Math.sin(t+p)*.35);o.scale.setScalar(k);o.updateMatrix();bats.setMatrixAt(i,o.matrix)});bats.instanceMatrix.needsUpdate=true;
+ const flock=bats(16,()=>[rnd(5,14),rnd(.18,.4)*(R()<.5?-1:1),R()*6.3,rnd(9.5,19),rnd(.7,1.3)],.7,-3);s.add(flock);
+ let open=0;
+ return{scene:s,plaat,gras,nevel,moon,set open(v){open=v},hidden:[nevel,flock],
+  frame(t,dt,fl){flock.fly(t);
    const f=.8+.25*Math.sin(t*7.3)*Math.sin(t*3.1)+.08*Math.sin(t*23);porch.intensity=40*f;eyeL.intensity=eyeR.intensity=9*(1-U.blink.value)*(.9+.1*f);pk.intensity=7*(.8+.3*Math.sin(t*11)*Math.sin(t*5));pm.emissiveIntensity=4.4+1.4*Math.sin(t*11)*Math.sin(t*5);bl2.intensity=fl*5;
    deur.rotation.y=-open*1.75-(1-open)*Math.max(0,Math.sin(t*.5))*.05*U.life.value;poort.forEach(g=>g.rotation.y=g.userData.k*(1.15+.09*Math.sin(t*.7+g.userData.k)*U.life.value))}};
 }

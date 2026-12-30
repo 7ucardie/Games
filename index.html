@@ -5,13 +5,21 @@
 <title>The Haunted House: games</title>
 <meta name="description" content="A living 3D haunted house under a full moon. Step inside and pick a door: there is a game behind every one.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="lobby/lobby.css">
-<script type="importmap">{"imports":{"three":"./lobby/vendor/three.module.min.js","three/addons/":"./lobby/vendor/addons/"}}</script>
+<script>
+// Every visitor gets matching files after an update: version.txt is never cached, and all code is loaded with ?v=<version>.
+// Changed something in lobby/ ? Raise the number here and in version.txt.
+self.VERSION='5';
+fetch('version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():VERSION).then(v=>{v=v.trim();if(/^\d+$/.test(v)&&v!==VERSION&&!location.search.includes('v='+v))location.replace('?v='+v+location.hash)}).catch(()=>{});
+{const q='?v='+VERSION,m={"three":"./lobby/vendor/three.module.min.js","three/addons/":"./lobby/vendor/addons/"};
+for(const f of['main','kit','textures','post','portraits','buiten','foyer','hal','geluid'])m['./lobby/js/'+f+'.js']='./lobby/js/'+f+'.js'+q;
+document.write('<link rel="stylesheet" href="lobby/lobby.css'+q+'"><script type="importmap">'+JSON.stringify({imports:m})+'<\/script>')}
+</script>
 </head>
 <body>
 <canvas id="gl" aria-label="A haunted house under a full moon"></canvas>
 <section id="titel" class="vlak"><h1>The Haunted House</h1><p>Behind every door is a game. The house already knows you are here.</p><button id="binnen">Step inside</button></section>
-<nav id="hal" class="vlak" aria-label="Games"><button id="buiten">Go outside</button><div id="lijst"></div></nav>
+<nav id="zaal" class="vlak rij" aria-label="Grand hall"><button id="buiten">Go outside</button><button id="west">West Wing</button></nav>
+<nav id="hal" class="vlak rij" aria-label="Games"><button id="zaalknop">Grand hall</button><div id="lijst"></div></nav>
 <section id="kaart" class="vlak" hidden><h2 id="kNaam"></h2><p id="kTekst"></p><a id="speel" class="knop" href="#">Play</a><button id="terug">Back</button></section>
 <button id="geluid" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9v6h5l6 5V4L8 9z"/><path d="M17 8q3 4 0 8M19.500 5q5 7 0 14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
 <div id="zeg" role="status"></div>
@@ -19,6 +27,6 @@
 <div id="doek"></div>
 <div id="laden">The moon is rising…</div>
 <noscript>Turn on JavaScript, or open directly: <a href="can-we-fix-this/">Can We Fix This?</a></noscript>
-<script type="module" src="lobby/js/main.js"></script>
+<script type="module">import './lobby/js/main.js'</script>
 </body>
 </html>
