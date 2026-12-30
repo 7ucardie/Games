@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The East Wing</title>
+<meta name="claude:search" content="First-person survival mystery in a haunted house maze. Search a dark, candlelit wing whose corridors rearrange themselves, read letters and diaries, solve puzzles with a clock, a piano and a safe, save in guest books, and avoid the steward who walks in the dark. Realistic 3D in the browser, in the style of classic mansion survival horror games.">
+<meta name="description" content="The East Wing is closed. Nobody in the house will tell you why.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<canvas id="game" aria-label="The East Wing"></canvas>
+<div id="dot"></div>
+<div id="prompt"><kbd class="mouse">E</kbd><span></span></div>
+<div id="line" role="status"></div>
+<div id="ammo" aria-hidden="true"></div>
+<div id="buttons">
+  <button data-k="use" id="tUse">Use</button><button data-k="lamp">Lamp</button><button data-k="lighter">Flame</button><button data-k="crank">Crank</button><button data-k="shoot" id="tShoot">Fire</button><button data-k="bag">Bag</button>
+</div>
+
+<section class="screen on" id="title"><div>
+  <h1>The East Wing</h1>
+  <p>It has been closed for as long as anyone remembers. Nobody in the house will tell you why. You only wanted a quick look.</p>
+  <div class="row"><button class="main" id="new" disabled>The candles are being lit</button><button id="continue" hidden>Continue</button></div>
+  <dl class="mouse"><dt>WASD, mouse</dt><dd>Walk and look, Shift to run</dd><dt>E</dt><dd>Use, read, take</dd><dt>F or right mouse</dt><dd>Flashlight</dd><dt>Space</dt><dd>Hold to crank it. He can hear that.</dd><dt>Tab, M</dt><dd>Bag and notes, map</dd><dt>1, H, left mouse</dt><dd>Lighter, smelling salts, fire</dd></dl>
+  <dl class="finger"><dt>Left side</dt><dd>Drag to walk, drag far to run</dd><dt>Right side</dt><dd>Drag to look</dd><dt>Bag</dt><dd>Items, notes and map</dd></dl>
+  <p class="small">Best with headphones. Loud noises, jump scares and flickering light.</p>
+</div></section>
+
+<section class="screen" id="pause"><div class="mid"><h2>Paused</h2><p>Click to go on</p></div></section>
+<section class="screen dim" id="reader"><article><h2></h2><p class="by"></p><div class="text"></div></article><button class="close">Put it down</button></section>
+<section class="screen dim" id="bag"><div class="panel">
+  <nav><button data-tab="items">Bag</button><button data-tab="notes">Notes</button><button data-tab="map">Map</button><button class="close">Close</button></nav>
+  <div id="items"><div id="cond"><svg viewBox="0 0 200 40" preserveAspectRatio="none"><path/></svg><b></b></div><div id="grid"></div><p id="about"></p><button id="useItem" hidden>Use</button></div>
+  <div id="notes"><div><h3>What you know</h3><ul id="leads"></ul></div><div><h3>What you found</h3><ul id="docs"></ul></div></div>
+  <div id="map"><canvas width="900" height="900"></canvas></div>
+</div></section>
+<section class="screen dim" id="puzzle"><div class="panel"><h2></h2><p class="hint"></p><div class="body"></div><button class="close">Step back</button></div></section>
+<section class="screen black" id="over"><div class="mid"><h2>He took the lamp</h2><p>Mr Rook said he was sorry. He sounded as if he meant it.</p><div class="row"><button class="main" id="again">Back to the guest book</button><button id="fresh">Start over</button></div></div></section>
+<section class="screen black" id="ending"><div class="mid"><h2></h2><div class="text"></div><ul></ul><div class="row"><button class="main" id="back">Walk through it again</button></div></div></section>
+<p id="error" role="alert" hidden></p>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

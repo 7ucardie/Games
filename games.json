@@ -5,5 +5,12 @@
     "text": "Rescue smoking gadgets in a night-time repair shop before the customer walks out.",
     "color": "#ff8a3c",
     "image": "lobby/img/can-we-fix-this.jpg"
+  },
+  {
+    "folder": "the-east-wing",
+    "name": "The East Wing",
+    "text": "Find your way through a wing that keeps moving, and find out what happened to the owner of this house.",
+    "color": "#c23a30",
+    "image": "lobby/img/the-east-wing.jpg"
   }
 ]

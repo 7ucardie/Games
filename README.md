@@ -11,6 +11,7 @@
 | Game | Folder | Play directly |
 |---|---|---|
 | Can We Fix This? | `can-we-fix-this` | [Start](https://games.evandervecht.nl/can-we-fix-this/) |
+| The East Wing | `the-east-wing` | [Start](https://games.evandervecht.nl/the-east-wing/) |
 
 ## Lobby controls
 
