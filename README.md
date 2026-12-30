@@ -40,13 +40,13 @@
 | Can We Fix This? | `can-we-fix-this` | [Start](https://games.evandervecht.nl/can-we-fix-this/) |
 | Is It Dead Yet? | `is-it-dead-yet` | [Start](https://games.evandervecht.nl/is-it-dead-yet/) |
 | The Endless Stairs (basement) | `the-endless-stairs` | [Start](https://games.evandervecht.nl/the-endless-stairs/) |
-| The East Wing | `the-east-wing` | [Start](https://games.evandervecht.nl/the-east-wing/) |
+| The East Wing (its own door) | `the-east-wing` | [Start](https://games.evandervecht.nl/the-east-wing/) |
 
 ## Lobby controls
 
 - **Outside:** tap the house or "Step inside".
 - **Inside:** drag up or down, scroll, or use W/S to walk. Drag sideways or use A/D to look around.
-- **Grand hall:** tap the West Wing door on the left to go in. The notice beside it lists the games. The basement door is on the right, behind the pillar. The staircase and the East Wing are closed for now.
+- **Grand hall:** tap the West Wing door on the left to go in. The notice beside it lists the games. On the right are the East Wing door and, behind the pillar, the basement door. The staircase is closed for now.
 - **Play:** tap a door, or a name at the bottom, and choose "Play". Your browser's back button returns you to the West Wing.
 
 ## Add a game
@@ -68,7 +68,7 @@
 }
 ```
 
-You can leave out `image`; the first letter of the name then appears on the door. Games appear in the West Wing, except the one with `"door": "basement"`.
+You can leave out `image`; the first letter of the name then appears on the door. Games appear in the West Wing, unless they have `"door": "basement"` or `"door": "east"`. Those doors in the grand hall hold one game each.
 
 ## Change the lobby
 
