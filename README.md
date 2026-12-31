@@ -99,6 +99,10 @@ The Garden Nights is made to grow. Each night is one area, and the menu, unlocki
 
 A new enemy needs a line in `FOES` (rules.js) and a figure in `models.js`. Weapons, spells, upgrades and things from chests are lists at the top of `rules.js`. That file draws nothing, so a script can play it thousands of times to check whether a night is still fair.
 
+## The voice of the house
+
+The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
+
 ## Change the lobby
 
 After a change in `lobby/` or `shared/`, raise the version number in both `index.html` and `version.txt`. Visitors then never get a mix of old and new files. Adding a game to `games.json` does not need this.

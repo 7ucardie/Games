@@ -4,7 +4,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import * as X from './textures.js';
 export const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-export const U={t:{value:0},life:{value:calm?0:1},flash:{value:0},look:{value:new T.Vector2()},blink:{value:0},eye:{value:0},moon:{value:new T.Vector3(-.16,.4,-1).normalize()}};
+export const U={t:{value:0},life:{value:calm?0:1},flash:{value:0},look:{value:new T.Vector2()},blink:{value:0},eye:{value:0},stem:{value:0},moon:{value:new T.Vector3(-.16,.4,-1).normalize()}};
 export const V=(x,y,z)=>new T.Vector3(x,y,z),R=Math.random,rnd=(a,b)=>a+R()*(b-a);
 const NOISE='float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+17.;a*=.5;}return s;}';
 export {NOISE};

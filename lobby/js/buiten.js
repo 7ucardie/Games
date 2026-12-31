@@ -38,12 +38,12 @@ export function buiten(tx,tuin=[]){
  raam(-3.4,1.7,1.72,1.35,2.1);raam(-3.4,8.6,1.75,.62,1.2,0,0,false);raam(tur[0]+Math.sin(-.15)*1.8,1.8,tur[1]+Math.cos(-.15)*1.8,.95,2,-.15,0,false);raam(tur[0]+Math.sin(.95)*1.8,5.4,tur[1]+Math.cos(.95)*1.8,.8,1.9,.95,0,false);raam(tur[0]+Math.sin(.95)*1.8,1.8,tur[1]+Math.cos(.95)*1.8,.8,1.9,.95,0,false);
  raam(.15,5.05,.03,.95,1.8);raam(.15,10.1,-.28,.95,1.9);raam(-5.02,3,-3,.9,1.9,-Math.PI/2);raam(5.02,3,-4,.9,1.9,Math.PI/2);raam(1.67,10.2,-1.75,.8,1.6,Math.PI/2);raam(-1.37,10.2,-1.75,.8,1.6,-Math.PI/2);
  b.done(s,'huis');
- const gl=new T.ShaderMaterial({uniforms:{uT:U.t,uLife:U.life,look:U.look,blink:U.blink,eye:U.eye},vertexShader:`attribute vec2 q;varying vec2 u;varying vec2 k2;uniform float uT,uLife;void main(){u=uv;k2=q;vec3 transformed=position;${MOVE.huis}gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.);}`,
-  fragmentShader:`varying vec2 u,k2;uniform float uT,eye,blink;uniform vec2 look;${NOISE}void main(){float id=k2.x,f=.72+.28*n(vec2(uT*2.3,id*9.))+.12*n(vec2(uT*11.,id*3.));vec3 c=mix(vec3(1.,.3,.04),vec3(1.,.66,.24),smoothstep(.95,.15,length((u-vec2(.5,.35))*vec2(1.1,.9))));
+ const gl=new T.ShaderMaterial({uniforms:{uT:U.t,uLife:U.life,look:U.look,blink:U.blink,eye:U.eye,stem:U.stem},vertexShader:`attribute vec2 q;varying vec2 u;varying vec2 k2;uniform float uT,uLife;void main(){u=uv;k2=q;vec3 transformed=position;${MOVE.huis}gl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.);}`,
+  fragmentShader:`varying vec2 u,k2;uniform float uT,eye,blink,stem;uniform vec2 look;${NOISE}void main(){float id=k2.x,f=.72+.28*n(vec2(uT*2.3,id*9.))+.12*n(vec2(uT*11.,id*3.));vec3 c=mix(vec3(1.,.3,.04),vec3(1.,.66,.24),smoothstep(.95,.15,length((u-vec2(.5,.35))*vec2(1.1,.9))));
    float cu=smoothstep(.27,.1,abs(u.x-(u.x<.5?.0:1.)))*(.75+.25*sin(u.x*70.+sin(u.y*5.)));c*=1.-.65*cu*smoothstep(.0,.5,u.y);
    float ph=fract(uT*.021+h(vec2(id,2.)));vec2 p=vec2(u.x-(ph*7.-1.),u.y);float fig=max(smoothstep(.15,.12,length((p-vec2(0.,.62))*vec2(1.,.75))),smoothstep(.27,.23,abs(p.x)+max(0.,p.y-.36)*.7)*step(p.y,.55));c*=1.-.93*fig*step(k2.y,.5);
    float e=eye*step(.5,k2.y);vec2 o=u-vec2(.5,.45)-look*vec2(.2,.13);float pu=smoothstep(.02,-.02,length(o*vec2(2.6,1.))-.24);c=mix(c,mix(vec3(1.,.42,.05),vec3(1.,.8,.3),smoothstep(.5,.1,length(o)))*1.35,e);c*=1.-.98*pu*clamp(e*1.8,0.,1.);
-   float bl=step(.5,k2.y)*blink,l=abs(u.y-.42)/(.62-.25*pow(abs(u.x-.5)*2.,2.));c*=smoothstep(0.,.05,(1.-bl)*1.35-l);
+   c*=1.+stem*(.45+.75*step(.5,k2.y));float bl=step(.5,k2.y)*blink,l=abs(u.y-.42)/(.62-.25*pow(abs(u.x-.5)*2.,2.));c*=smoothstep(0.,.05,(1.-bl)*1.35-l);
    gl_FragColor=vec4(c*c*f*2.1+.004,1.);}`});
  const gm=new T.Mesh(mergeGeometries(glows),gl);gm.frustumCulled=false;s.add(gm);
  // front door on a hinge
@@ -84,6 +84,6 @@ export function buiten(tx,tuin=[]){
  let open=0;
  return{scene:s,plaat,borden,bord:V(BX,by,BZ),extra:paal-2.75,gras,nevel,moon,set open(v){open=v},hidden:[nevel,flock],
   frame(t,dt,fl){flock.fly(t);
-   const f=.8+.25*Math.sin(t*7.3)*Math.sin(t*3.1)+.08*Math.sin(t*23);porch.intensity=40*f;licht.intensity=9*(.85+.2*Math.sin(t*6.1)*Math.sin(t*2.3));eyeL.intensity=eyeR.intensity=9*(1-U.blink.value)*(.9+.1*f);pk.intensity=7*(.8+.3*Math.sin(t*11)*Math.sin(t*5));pm.emissiveIntensity=4.4+1.4*Math.sin(t*11)*Math.sin(t*5);bl2.intensity=fl*5;
-   deur.rotation.y=-open*1.75-(1-open)*Math.max(0,Math.sin(t*.5))*.05*U.life.value;poort.forEach(g=>g.rotation.y=g.userData.k*(1.15+.09*Math.sin(t*.7+g.userData.k)*U.life.value))}};
+   const f=.8+.25*Math.sin(t*7.3)*Math.sin(t*3.1)+.08*Math.sin(t*23);const st=U.stem.value;porch.intensity=40*f*(1+st*3.6);licht.intensity=9*(.85+.2*Math.sin(t*6.1)*Math.sin(t*2.3));eyeL.intensity=eyeR.intensity=9*(1-U.blink.value)*(.9+.1*f)*(1+st*3);pk.intensity=7*(.8+.3*Math.sin(t*11)*Math.sin(t*5));pm.emissiveIntensity=4.4+1.4*Math.sin(t*11)*Math.sin(t*5);bl2.intensity=fl*5;
+   deur.rotation.y=-open*1.75-(1-open)*(Math.max(0,Math.sin(t*.5))*.05+st*(.05+.03*Math.sin(t*47)))*U.life.value;poort.forEach(g=>g.rotation.y=g.userData.k*(1.15+.09*Math.sin(t*.7+g.userData.k)*U.life.value))}};
 }

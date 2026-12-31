@@ -1,0 +1,96 @@
+"""The voice of the house. Makes the recordings in lobby/voice/.
+
+An open speech model (Kokoro, Apache 2.0) says the line. After that it is taken apart and rebuilt lower and larger,
+with a growl, a beast one octave below, a whisper around it and a big hall. Just before the first word the hall breathes in.
+
+  pip install kokoro-onnx soundfile pyworld scipy numpy        (and ffmpeg for the mp3 files)
+  Put kokoro-v1.0.onnx and voices-v1.0.bin next to this file:
+  https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
+
+  python voice.py ghost            all lines (the other two voices are beast and count)
+  python voice.py ghost who,in     only these lines
+
+A new line: add it to LINES, run this, and play it with Geluid.stem('name') in lobby/js/main.js.
+"""
+import os, sys, warnings, numpy as np, soundfile as sf, pyworld as pw, scipy.signal as ss; warnings.filterwarnings('ignore')
+from kokoro_onnx import Kokoro
+K=Kokoro('kokoro-v1.0.onnx','voices-v1.0.bin'); SR=44100; rng=np.random.default_rng(5)
+def style(mix): return sum(w*K.get_voice_style(v) for v,w in mix.items())
+def speak(parts,mix,lang='en-gb'):
+    """parts: (text, speed, pause after it in seconds)"""
+    out=[]
+    for text,speed,pause in parts:
+        a,sr=K.create(text,voice=style(mix),speed=speed,lang=lang); a=a.astype(np.float64); e=np.abs(a)>.012; i=np.flatnonzero(e); a=a[max(0,i[0]-600):i[-1]+1400]; n=300; a[:n]*=np.linspace(0,1,n); a[-1200:]*=np.linspace(1,0,1200)
+        out+=[a,np.zeros(int(pause*sr))]
+    return np.concatenate(out),sr
+def wider(a,sr,gap):  # make the real pauses longer, leave the short stops inside words alone
+    e=np.convolve(np.abs(a),np.ones(480)/480,'same')<.008; cut=[]; s0=None
+    for j,v in enumerate(e):
+        if v and s0 is None: s0=j
+        if not v and s0 is not None:
+            if j-s0>.12*sr and s0>.2*sr: cut.append((s0+j)//2)
+            s0=None
+    out=[]; p=0
+    for c in cut: out+=[a[p:c],np.zeros(int(gap*sr))]; p=c
+    return np.concatenate(out+[a[p:]])
+def slow(n,hz,fr=200):  # slow random line, one value per frame
+    x=rng.standard_normal(n+200); b,a=ss.butter(2,hz/(fr/2)); y=ss.lfilter(b,a,x)[200:]; return y/(y.std()+1e-9)
+class Body:
+    def __init__(s,a,sr,stretch=1.):
+        s.sr=sr; s.stretch=stretch; s.f,t=pw.harvest(a,sr,f0_floor=62,f0_ceil=290,frame_period=5); s.f=pw.stonemask(a,s.f,t,sr); s.sp=pw.cheaptrick(a,s.f,t,sr); s.ap=pw.d4c(a,s.f,t,sr); s.med=np.median(s.f[s.f>0])
+    def make(s,hz,formant,span=.5,shake=.02,breath=0,fall=0,whisper=False):
+        T=5.*s.stretch
+        n=len(s.f); bins=s.sp.shape[1]; q=np.arange(bins)/formant; sp=np.array([np.interp(q,np.arange(bins),r,right=r[-1]*.02) for r in s.sp]); ap=np.array([np.interp(q,np.arange(bins),r) for r in s.ap])
+        if whisper: f=np.zeros(n); ap=np.ones_like(ap)
+        else:
+            v=s.f>0; f=np.where(v,hz*(np.where(v,s.f,s.med)/s.med)**span,0); f*=1+shake*slow(n,9)+shake*.7*slow(n,28); f*=np.linspace(1+fall,1-fall,n); f=np.where(v,np.maximum(f,30),0); ap=np.clip(ap+breath*np.linspace(.2,1,bins)[None],1e-3,1)
+        y=pw.synthesize(f,sp.copy(order='C'),ap.copy(order='C'),s.sr,T); s.last=f; y=ss.resample_poly(y,SR//300,s.sr//300); return y
+    def growl(s,y,k,sub=2):  # roughness at a fraction of the pitch: false vocal folds
+        t=np.arange(len(y))/SR; f=np.interp(t,np.arange(len(s.last))*.005*s.stretch,np.where(s.last>0,s.last,60)); ph=np.cumsum(f/sub)/SR*2*np.pi; return y*(1-k+k*(.5+.5*np.sin(ph+.6*np.sin(ph*.5)))**1.6*1.6)
+def band(y,lo=None,hi=None,o=2):
+    if lo: y=ss.sosfilt(ss.butter(o,lo,'highpass',fs=SR,output='sos'),y)
+    if hi: y=ss.sosfilt(ss.butter(o,hi,'lowpass',fs=SR,output='sos'),y)
+    return y
+def peak(y,f,db,q=1.):
+    A=10**(db/40); w=2*np.pi*f/SR; al=np.sin(w)/(2*q); return ss.lfilter([1+al*A,-2*np.cos(w),1-al*A],[1+al/A,-2*np.cos(w),1-al/A],y)
+def hall(sec=2.6,dark=2600,pre=.035):
+    n=int(sec*SR*1.25); t=np.arange(n)/SR; r=[]
+    for c in(0,1):
+        x=rng.standard_normal(n)*10**(-3*t/sec); lo=band(x,120,dark); mid=band(x,400,dark*2.2)*np.exp(-t*3.2); y=lo+.5*mid
+        for _ in range(9): y[int((.006+rng.random()*.05)*SR)]+=rng.choice([-1,1])*6*rng.random()
+        y=np.concatenate([np.zeros(int(pre*SR)),y]); r.append(y/np.sqrt((y**2).sum()))
+    return r
+def fit(y,n): return y[:n] if len(y)>=n else np.concatenate([y,np.zeros(n-len(y))])
+def shift(y,s): return np.concatenate([np.zeros(int(s*SR)),y])
+def rms(y): e=np.abs(y)>np.abs(y).max()*.05; return np.sqrt((y[e]**2).mean())
+def horror(a,sr,o):
+    global rng; rng=np.random.default_rng(5)  # the same line always sounds the same
+    b=Body(a,sr,o.get('stretch',1.15)); P={'hz':72,'formant':.86,'beast':.5,'whisper':.34,'wet':.36,'swell':.55,'growl':.42,'tail':2.2,'lead':.75,**o}
+    main=b.growl(b.make(P['hz'],P['formant'],.5,.018,.1,.05),P['growl']); main/=rms(main)
+    beast=b.growl(b.make(P['hz']/2,P['formant']*.84,.4,.03,.05,.05),.55,1); beast=band(np.tanh(beast/rms(beast)*1.6),90,1100); beast/=rms(beast)
+    wh=[band(b.make(0,P['formant']*k,whisper=True),900,9000) for k in(1.02,1.12)]; wh=[w/rms(w) for w in wh]
+    dbl=b.make(P['hz']*1.035,P['formant']*1.04,.5,.02,.15,.05); dbl/=rms(dbl)
+    lead=int(P['lead']*SR); n=lead+len(main)+int(P['tail']*SR); put=lambda y,s=0: fit(np.concatenate([np.zeros(lead),shift(y,s)]),n)
+    mid=put(main)+P['beast']*put(beast,.004); mid=peak(peak(np.tanh(mid*.85)*1.05,190,2.5,.8),2300,4.5,.9)
+    side=[P['whisper']*put(wh[0],.028)+.3*put(dbl,.019),P['whisper']*put(wh[1],.047)+.3*put(dbl,.034)]
+    dry=[mid+s for s in side]; ir=hall(o.get('hall',2.6)); wet=[fit(ss.fftconvolve(band(mid+.8*side[c],140),ir[c]),n) for c in(0,1)]
+    # the hall breathes in before the first word
+    m=int(.8*SR); first=mid[lead:lead+m][::-1]*np.linspace(0,1,m); sw=[]
+    for c in(0,1): w=ss.fftconvolve(first+.5*side[c][lead:lead+m][::-1],ir[c])[:m+lead][::-1]; w=band(w,200,5200); g=np.zeros(n); q=w[-lead-int(.03*SR):]; q=q*np.linspace(0,1,len(q))**1.7; g[lead+int(.03*SR)-len(q):lead+int(.03*SR)]=q[:]; sw.append(g/(np.abs(g).max()+1e-9)*np.abs(mid).max())
+    y=np.stack([dry[c]*(1-P['wet']*.4)+wet[c]*P['wet']/rms(wet[c])*rms(mid)+P['swell']*.6*sw[c] for c in(0,1)],1)
+    f=int(.5*SR); y[-f:]*=np.linspace(1,0,f)[:,None]**2; y=np.tanh(y/np.abs(y).max()*1.35); return y/np.abs(y).max()*.89
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','lobby','voice')
+# name: (what it says, speed, extra pause at the dots in seconds)
+LINES={'who':('Who... is calling... at this hour?',.7,.22),
+ 'in':('Come in... Mind the stairs.',.7,.4),
+ 'back1':('You... came back.',.7,.25),
+ 'back2':('The house... has missed you.',.72,.25),
+ 'back3':('Still alive? Come in, then.',.72,.3)}
+KINDS={
+ 'count':({'bm_lewis':.45,'bm_george':.35,'am_onyx':.2},{'hz':80,'formant':.92,'beast':.26,'growl':.2,'whisper':.3,'wet':.42,'swell':.45,'hall':3.0}),
+ 'beast':({'bm_lewis':.4,'am_onyx':.6},{'hz':62,'formant':.84,'beast':.42,'growl':.46,'whisper':.55,'wet':.27,'swell':.6,'hall':2.4}),
+ 'ghost':({'bm_lewis':.6,'am_onyx':.4},{'hz':74,'formant':.9,'beast':.2,'growl':.3,'whisper':1.15,'wet':.62,'swell':.75,'hall':3.6,'tail':2.8})}
+if __name__=='__main__':
+    k=sys.argv[1]; names=sys.argv[2].split(',') if len(sys.argv)>2 else list(LINES)
+    mix,o=KINDS[k]; os.makedirs(OUT,exist_ok=True)
+    for n in names: t,v,g=LINES[n]; a,sr=speak([(t,v,0)],mix); a=wider(a,sr,g); y=horror(a,sr,o); sf.write('line.wav',y,SR); os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame -q:a 4 {OUT}/{n}.mp3'); os.remove('line.wav'); print(k,n,'%.1f s'%(len(y)/SR))
