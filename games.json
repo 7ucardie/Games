@@ -27,5 +27,50 @@
     "color": "#c23a30",
     "image": "lobby/img/the-east-wing.jpg",
     "door": "east"
+  },
+  {
+    "folder": "the-family-portraits",
+    "name": "The Family Portraits",
+    "text": "The paintings change when the candles go out. Spot what is different before somebody climbs out of the frame.",
+    "color": "#d8a94a",
+    "image": "lobby/img/the-family-portraits.jpg"
+  },
+  {
+    "folder": "dinner-with-count-vesper",
+    "name": "Dinner with Count Vesper",
+    "text": "Play cards against the family. Each of them gives something away when they bluff.",
+    "color": "#c0384a",
+    "image": "lobby/img/dinner-with-count-vesper.jpg"
+  },
+  {
+    "folder": "the-clockmaker",
+    "name": "The Clockmaker",
+    "text": "Rebuild the house clock from loose gears, so the hand turns at exactly the right speed.",
+    "color": "#e0b868",
+    "image": "lobby/img/the-clockmaker.jpg"
+  },
+  {
+    "folder": "the-night-porter",
+    "name": "The Night Porter",
+    "text": "Knock on doors at night. The dead always lie, the living never do. Work out who is who before dawn.",
+    "color": "#8fd6b4",
+    "image": "lobby/img/the-night-porter.jpg",
+    "door": "upper-left"
+  },
+  {
+    "folder": "the-last-seance",
+    "name": "The Last Séance",
+    "text": "Question a murdered spirit with a glass on a letter board. It lies about one thing only.",
+    "color": "#9aa4ff",
+    "image": "lobby/img/the-last-seance.jpg",
+    "door": "upper-right"
+  },
+  {
+    "folder": "the-crow-keeper",
+    "name": "The Crow Keeper",
+    "text": "Trade shiny things with the crows for hints, and dig up the right grave before sunrise.",
+    "color": "#7f9fe6",
+    "image": "lobby/img/the-crow-keeper.jpg",
+    "door": "garden"
   }
 ]

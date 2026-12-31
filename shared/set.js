@@ -1,0 +1,36 @@
+// Set pieces: the same wood, wallpaper, brass and candles as in the lobby.
+import * as T from 'three';
+import {V,R,rnd,box,lathe,cyl,tube,ext,arch,Bouw,flames,mist,bats,sky,alive,crow,deadTree,ghost} from '../lobby/js/kit.js';
+import {canvas,pbr,fbm,noise,smooth} from '../lobby/js/textures.js';
+import {paint,canvasOf,FAMILY} from '../lobby/js/portraits.js';
+export {V,R,rnd,box,lathe,cyl,tube,ext,arch,Bouw,flames,mist,bats,sky,alive,crow,deadTree,ghost,canvas,paint,canvasOf,FAMILY,T};
+export const F='"Palatino Linotype",Palatino,Georgia,"Times New Roman",serif';
+export function materials(G){const std=o=>new T.MeshStandardMaterial(o),nk=new T.Vector2(.5,.5),w=G.tx('wood'),up={};for(const k in w){up[k]=w[k].clone();up[k].rotation=Math.PI/2;up[k].needsUpdate=true}
+ const M={std,wood:std({...w,color:'#7a4a31',normalScale:nk}),dark:std({...w,color:'#4c3022',normalScale:nk}),door:std({...up,color:'#8a4f33',normalScale:nk}),pale:std({...w,color:'#a8784c',normalScale:nk}),gold:std({color:'#b98d45',metalness:.75,roughness:.5}),iron:std({color:'#17140f',metalness:.8,roughness:.45}),wax:std({color:'#d9cfb4',roughness:.55,emissive:'#ff8a30',emissiveIntensity:.25}),velvet:new T.MeshPhysicalMaterial({color:'#5a0a14',roughness:.85,sheen:1,sheenRoughness:.4,sheenColor:new T.Color('#c0384a'),side:T.DoubleSide})};
+ if(G.tx('damask'))M.wall=std(G.tx('damask'));if(G.tx('marble'))M.marble=std(G.tx('marble'));if(G.tx('stone'))M.stone=std({...G.tx('stone'),color:'#c3b8a4',roughness:.9});if(G.tx('carpet'))M.rug=std({...G.tx('carpet'),color:'#d0a4a4'});if(G.tx('earth'))M.earth=std(G.tx('earth'));return M}
+/** a panelled room, open towards the camera; z runs from 0 (back wall) to d */
+export function room(G,M,{w=6,h=3.6,d=6,floor='marble',tint}={}){const b=new Bouw();if(tint)M.wall.color.set(tint);G.scene.background=new T.Color('#030307');G.scene.fog=new T.FogExp2('#0b0b14',.02);
+ b.add(floor==='marble'?M.marble:M.dark,box(w,.1,d,2),0,-.05,d/2);b.add(M.dark,box(w,.1,d,3),0,h+.05,d/2);for(let z=.8;z<d;z+=1.8)b.add(M.dark,box(w,.26,.26),0,h-.1,z);
+ b.add(M.wall,box(w,h,.2,1.5),0,h/2,-.1);b.add(M.wood,box(w,1.02,.1),0,.51,.03);b.add(M.wood,box(w,.1,.18),0,1.05,.05);b.add(M.wood,box(w,.2,.16),0,h-.12,.05);for(let x=-w/2+.6;x<w/2;x+=1.05)b.add(M.dark,box(.8,.62,.04),x,.54,.085);
+ for(const k of[-1,1]){b.add(M.wall,box(.2,h,d,1.5),k*(w/2+.1),h/2,d/2);b.add(M.wood,box(.1,1.02,d),k*(w/2-.03),.51,d/2);b.add(M.wood,box(.18,.1,d),k*(w/2-.05),1.05,d/2);b.add(M.wood,box(.16,.2,d),k*(w/2-.05),h-.12,d/2);for(let z=.7;z<d;z+=1.05)b.add(M.dark,box(.04,.62,.8),k*(w/2-.085),.54,z)}
+ return b}
+/** a high-backed chair with velvet and brass studs; w and h are the size of the back */
+export function chair(b,M,x,z,ry=0,w=.56,h=1.3){const c=Math.cos(ry),s=Math.sin(ry),put=(m,g,lx,ly,lz,rx=0)=>b.add(m,g,x+c*lx+s*lz,ly,z-s*lx+c*lz,ry,rx),d=.5;
+ for(const k of[-1,1]){put(M.dark,lathe([[.032,0],[.045,.04],[.026,.12],[.036,.3],[.03,.46],[.034,.5],[.028,.56],[.04,h*.62],[.028,h*.8],[.036,h],[.05,h+.03],[.02,h+.07],[.045,h+.12],[0,h+.17]],14),k*w/2,0,-d/2);put(M.dark,lathe([[.026,0],[.04,.05],[.024,.14],[.038,.34],[.034,.46]],12),k*(w/2-.02),0,d/2-.03);put(M.dark,box(.045,.05,d),k*w/2,.43,0)}
+ const q=new T.Shape();q.moveTo(-w/2,0);q.lineTo(w/2,0);q.lineTo(w/2,h-.72);q.quadraticCurveTo(w*.3,h-.6,0,h-.48);q.quadraticCurveTo(-w*.3,h-.6,-w/2,h-.72);put(M.dark,ext(q,.045,.008),0,.56,-d/2-.02);const v=new T.Shape(),a=w/2-.07;v.moveTo(-a,.07);v.lineTo(a,.07);v.lineTo(a,h-.8);v.quadraticCurveTo(a*.6,h-.7,0,h-.6);v.quadraticCurveTo(-a*.6,h-.7,-a,h-.8);put(M.velvet,ext(v,.03,.018),0,.56,-d/2+.03);
+ for(let i=0;i<7;i++)for(const k of[-1,1])put(M.gold,new T.SphereGeometry(.012,8,6),k*(a+.012),.66+i*(h-.95)/6,-d/2+.07);put(M.velvet,box(w-.05,.08,d-.02),0,.49,.01);put(M.dark,box(w,.06,.05),0,.43,d/2-.03)}
+/** weathered gravestone and garden soil, for outside */
+export const tomb=()=>pbr(512,(u,v)=>{const a=fbm(u,v,4,6,3),b=noise(u,v,90,90,8),l=smooth(.56,.7,fbm(u,v,6,5,41)),c=smooth(.02,0,Math.abs(fbm(u,v,3,4,77)-.5)),k=.42+a*.34+b*.1;return[a*.5+b*.12-c*.35+l*.06,k*.62-c*.2+l*.05,k*.64-c*.2+l*.09,k*.66-c*.2-l*.05,.94]},{bump:1.3,rep:1});
+export const soil=()=>pbr(512,(u,v)=>{const a=fbm(u,v,5,6,5),b=fbm(u,v,34,3,71),p=smooth(.7,.78,noise(u,v,40,40,9)),k=.3+a*.55+b*.3;return[a*.6+b*.5+p*.3,k*.24+p*.12,k*.2+p*.12,k*.15+p*.11,.97]},{bump:1.6,rep:.55});
+/** dry grass; free(x,z) says where blades may grow */
+export function grass(G,n,area,free,color='#4a5340'){const g=new T.ConeGeometry(.02,1,3,2,true).translate(0,.5,0),o=new T.InstancedMesh(g,alive(new T.MeshStandardMaterial({color,roughness:.9,side:T.DoubleSide}),'gras'),n),m=new T.Matrix4(),q=new T.Quaternion();o.receiveShadow=true;o.frustumCulled=false;o.fill=ok=>{for(let i=0;i<n;i++){let x,z,t=0;do{x=rnd(area[0],area[1]);z=rnd(area[2],area[3])}while(!ok(x,z)&&++t<40);o.setMatrixAt(i,m.compose(V(x,-.04,z),q.setFromEuler(new T.Euler(rnd(-.4,.4),R()*6,rnd(-.4,.4))),V(1,t<40?rnd(.12,.42):0,1)))}o.instanceMatrix.needsUpdate=true};o.fill(free);G.scene.add(o);return o}
+/** candle: wax goes to b, the flame position to the list fl */
+export const candle=(b,M,fl,x,y,z,h=.2,k=1)=>{b.add(M.wax,cyl(.024*k,.028*k,h,12),x,y+h/2,z);fl.push([x,y+h+.08*k,z])};
+export const candlestick=(b,M,fl,x,y,z,h=.26,k=1)=>{b.add(M.gold,lathe([[.1,0],[.1,.02],[.035,.045],[.022,.1],[.034,.15],[.022,.2],[.05,.24],[.05,.26],[0,.26]].map(p=>[p[0]*k,p[1]*k]),20),x,y,z);candle(b,M,fl,x,y+.25*k,z,h,k)};
+export const sconce=(b,M,fl,x,y,z)=>{b.add(M.iron,box(.13,.38,.04),x,y+.08,z+.03);b.add(M.iron,tube([[x,y,z+.03],[x,y-.08,z+.18],[x,y+.08,z+.26]],.016,10,6));b.add(M.iron,lathe([[0,0],[.08,.02],[.09,.05],[.04,.05]],14),x,y+.08,z+.26);candle(b,M,fl,x,y+.12,z+.26,.2)};
+export function light(G,x,y,z,i,range=8,color='#ff9b52',shadow){const l=new T.PointLight(color,i,range,1.8);l.position.set(x,y,z);l.userData.i=i;if(shadow){l.castShadow=true;l.shadow.bias=-.002;l.shadow.normalBias=.03;l.shadow.camera.near=.1}G.scene.add(l);G.lights.push(l);return l}
+export const lit=(G,fl)=>{const f=flames(fl);G.scene.add(f);G.flames.push(f);return f};
+export const table=(b,M,x,z,w,d,h=.78)=>{b.add(M.wood,box(w,.06,d),x,h-.03,z);b.add(M.dark,box(w-.14,.12,d-.14),x,h-.12,z);for(const i of[-1,1])for(const j of[-1,1])b.add(M.dark,lathe([[.035,0],[.05,.05],[.03,.12],[.055,.35],[.035,.5],[.06,.66],[.06,h-.1]],14),x+i*(w/2-.1),0,z+j*(d/2-.1))};
+export const paper=(w,h,fn,o={})=>new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:canvas(1024,Math.round(1024*h/w),fn),roughness:.8,...o}));
+/** a living portrait in a gold frame */
+export function portrait(M,f,w=1.05){const g=new T.Group(),h=w*4/3,m=canvasOf(f),p=new T.Mesh(new T.PlaneGeometry(w,h,24,32),m),b=new Bouw(),q=w/1.05;p.receiveShadow=true;g.add(p);const mat=M.gold.clone();for(const[a,c,x,y]of[[w+.25*q,.13*q,0,h/2+.06*q],[w+.25*q,.13*q,0,-h/2-.06*q],[.13*q,h,w/2+.06*q,0],[.13*q,h,-w/2-.06*q,0]]){b.add(mat,box(a,c,.1),x,y,.02);b.add(mat,box(a-(a>c?.1:.06),c-(a>c?.06:.1),.13),x,y,.02)}for(const i of[-1,1])for(const j of[-1,1])b.add(mat,new T.SphereGeometry(.085*q,14,10).scale(1,1,.7),i*(w/2+.06*q),j*(h/2+.06*q),.05);b.done(g);g.userData={plane:p,m,look:m.userData.look.value,shut:m.userData.shut,frame:mat,f};return g}

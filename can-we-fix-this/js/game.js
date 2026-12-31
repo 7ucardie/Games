@@ -1,6 +1,9 @@
 // Rules, input and HUD. The rules match the 2D version; everything you see lives in view.js.
 import * as View from './view.js';
 import {A} from './audio.js';
+/* progress is kept per player name, asked at the front door of the house */
+const who=(()=>{try{return JSON.parse(localStorage.getItem('haunted-house'))?.player}catch{}})(),mine=k=>who?k+'@'+who:k;
+const noteBest=(f,v)=>{try{const b=JSON.parse(localStorage.getItem('haunted-house')),p=b?.players?.[b.player];if(p&&v>(p.best?.[f]||0)){p.best={...p.best,[f]:v};localStorage.setItem('haunted-house',JSON.stringify(b))}}catch{}};
 /* ============ 1. CONFIG (follows openspec) ============ */
 const SHIFT_SEC=90,SHOCK_SEC=5,START_CASH=50,CLOSE_AT=-100;
 const LEDGER={revive:[40,'revived'],speed:[15,'speed bonus'],ewaste:[20,'correct R.I.P.'],part:[-5,'parts'],boom:[-50,'exploded'],wrong:[-25,'wrongly scrapped'],walk:[-20,'customer left']};
@@ -27,7 +30,7 @@ const CLAIM=['It fell in the toilet.','It smokes a little. Is that bad?','My lit
 
 /* ============ 3. STATE ============ */
 const G={st:'MENU',tool:0,shift:1,bank:START_CASH,score:0,best:0,left:SHIFT_SEC,stats:null,dev:null,cust:null,served:0,pause:false,lock:0,down:false,mouse:false,over:false,x:-99,y:-99,sweep:0,wait:0,shake:0,arc:0,read:null,readT:0,needle:0};
-try{G.best=+localStorage.getItem('can-we-fix-this-best')||0}catch{}
+try{G.best=+localStorage.getItem(mine('can-we-fix-this-best'))||0}catch{}
 const setState=s=>{G.st=s;G.down=false;A.hush();draw.hud()};
 const newStats=()=>Object.fromEntries(Object.keys(LEDGER).map(k=>[k,0]));
 const profit=()=>Object.entries(LEDGER).reduce((n,[k,[v]])=>n+v*G.stats[k],0);
@@ -77,7 +80,7 @@ function endShift(closed){
  const p=profit(),h=closed?0:rent(G.shift);G.bank-=h;G.score+=p;const over=closed||G.bank<0;
  setState(over?'GAME_OVER':'SHIFT_SUMMARY');G.read=null;
  if(!over){A.bell();A.tone(660,.5,{t:'triangle',v:.2,at:.25});return bon('Shift '+G.shift+' done!','Receipt, still in business',p,h,'Start shift '+(G.shift+1),()=>{G.shift++;startShift()})}
- if(G.score>G.best){G.best=G.score;try{localStorage.setItem('can-we-fix-this-best',G.best)}catch{}}
+ if(G.score>G.best){G.best=G.score;try{localStorage.setItem(mine('can-we-fix-this-best'),G.best)}catch{}noteBest('can-we-fix-this',G.best)}
  A.fail();bon('Out of business',closed?'Too much damage. The fire department shut you down.':'You could not pay the rent.',p,h,'Start over',newGame)}
 
 function explode(why){

@@ -5,8 +5,11 @@ import {U,V,calm,rnd} from './kit.js';
 import {Run,RULES,candleLife,darkTime} from './rules.js';
 import {world,at,A,RISE,RI,STAND,EYE} from './world.js';
 import {Snd} from './audio.js';
+/* progress is kept per player name, asked at the front door of the house */
+const who=(()=>{try{return JSON.parse(localStorage.getItem('haunted-house'))?.player}catch{}})(),mine=k=>who?k+'@'+who:k;
+const noteBest=(f,v)=>{try{const b=JSON.parse(localStorage.getItem('haunted-house')),p=b?.players?.[b.player];if(p&&v>(p.best?.[f]||0)){p.best={...p.best,[f]:v};localStorage.setItem('haunted-house',JSON.stringify(b))}}catch{}};
 const $=i=>document.getElementById(i),clamp=T.MathUtils.clamp,lerp=T.MathUtils.lerp,small=matchMedia('(pointer:coarse)').matches||Math.min(innerWidth,innerHeight)<500;
-const store={get(k,d){try{return localStorage.getItem('the-endless-stairs-'+k)??d}catch{return d}},set(k,v){try{localStorage.setItem('the-endless-stairs-'+k,v)}catch{}}};
+const store={get(k,d){try{return localStorage.getItem(mine('the-endless-stairs-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem(mine('the-endless-stairs-'+k),v)}catch{}}};
 let r,cam,post,W,state='MENU',run=new Run(),w=1,h=1,level=2,ratio=1,best=+store.get('best',0)||0,scares=store.get('scares','1')==='1',pause=false;
 let cur=0,act=null,look=0,lookTo=0,shake=0,fall=null,flame=1,gust=0,beat=0,nextScare=8,scareI=0,mx=0,my=0,black=0,last=0;
 const HOW=[['Toe test','Tap a step once. A knock is safe, a creak is only old, a sharp <b>crack</b> means rotten.'],['Step or skip','Tap the same step again to stand on it. You can reach the next step and the one after it.'],['Your candle','It burns down, faster the deeper you go. Fresh candles hang on the wall. Do not stay in the dark.'],['Three lives','Twice you can still grab the railing. The third time you fall.']];
@@ -44,7 +47,7 @@ function hide(){$('ov').className='';$('ov').innerHTML='';document.activeElement
 const how=()=>'<ul>'+HOW.map(([a,b])=>`<li><b>${a}.</b> ${b}</li>`).join('')+'</ul>',opt=()=>`<label><input type="checkbox" id="scares"${scares?' checked':''}> Jump scares</label>`;
 function menu(){state='MENU';W.reach=-99;document.body.dataset.state='MENU';show(`<div class="card"><h1>The Endless Stairs</h1><p class="lead">Can you make your way down?</p>${how()}<div class="row"><button id="go" class="go">Go down</button>${opt()}</div><p class="small">${best?'Deepest so far: '+best+' steps.':'Best with sound. Turn off silent mode on your phone.'}</p></div>`,start)}
 function start(){run=new Run();cur=0;act=null;fall=null;flame=1;gust=0;black=0;shake=0;look=lookTo=0;nextScare=Math.round(rnd(6,10));scareI=0;pause=false;W.showHand=true;W.watch(null);W.boot(null);W.place(run,0);state='PLAY';W.reach=0;W.place(run,0);document.body.dataset.state='PLAY';hide();hud();tags();Snd.light();say('Tap a step to test it with your toe.')}
-function over(){state='OVER';document.body.dataset.state='OVER';const n=run.n,rec=n>best;if(rec){best=n;store.set('best',best)}Snd.crash(1);show(`<div class="card end"><h1>You fell.</h1><p class="big">${n} <span>steps down</span></p><p class="lead">${(n*RISE).toFixed(1)} metres. ${rec?'Your deepest yet.':'Your deepest: '+best+' steps.'} The bottom was still nowhere in sight.</p><div class="row"><button id="go" class="go">Try again</button>${opt()}</div><p class="small"><a href="../#hall">Back to the haunted house</a></p></div>`,start)}
+function over(){state='OVER';document.body.dataset.state='OVER';const n=run.n,rec=n>best;if(rec){best=n;store.set('best',best);noteBest('the-endless-stairs',best)}Snd.crash(1);show(`<div class="card end"><h1>You fell.</h1><p class="big">${n} <span>steps down</span></p><p class="lead">${(n*RISE).toFixed(1)} metres. ${rec?'Your deepest yet.':'Your deepest: '+best+' steps.'} The bottom was still nowhere in sight.</p><div class="row"><button id="go" class="go">Try again</button>${opt()}</div><p class="small"><a href="../#hall">Back to the haunted house</a></p></div>`,start)}
 function setPause(v){if(state!=='PLAY'||v===pause)return;pause=v;if(v)show(`<div class="card"><h1>Paused</h1>${how()}<div class="row"><button id="go" class="go">Continue</button>${opt()}</div><p class="small"><a href="../#hall">Back to the haunted house</a></p></div>`,()=>setPause(false));else hide()}
 
 /* ---------- input ---------- */

@@ -4,15 +4,27 @@ import * as X from './textures.js';
 import {paint,canvasOf} from './portraits.js';
 import {U,V,R,rnd,NOISE,alive,box,lathe,cyl,tube,ext,arch,Bouw,sky,mist,flames,mirrorFloor,ghost,deadTree,crow} from './kit.js';
 export const B=2.75,STAP=5;
-export function hal(tx,games,r){
- const family=paint(r);
+export function hal(tx,games,r,o={}){
+ const family=o.family||paint(r);
  const n=Math.max(6,games.length+2+games.length%2),rows=Math.ceil(n/2),L=rows*STAP+5,H=5,s=new T.Scene();s.fog=new T.FogExp2('#0a0a12',.035);s.background=new T.Color('#040408');s.add(sky({value:V(-.55,.62,-.6).normalize()},.05));
  // outside the window: a dead tree in the moonlight, with crows
  const kraai=new T.MeshStandardMaterial({color:'#14161f',roughness:.38,metalness:.2,side:T.DoubleSide}),bast=alive(new T.MeshStandardMaterial({...tx.wood,color:'#8b857e'}),'boom'),boom=new T.Mesh(deadTree(),bast);boom.scale.setScalar(.82);boom.position.set(.35,-1.6,2-L-4.2);boom.castShadow=true;s.add(boom);const tak=new T.Mesh(tube([[-3.4,2.15,0],[-1.9,2.35,.1],[-.5,2.28,-.05],[.5,2.5,.05],[1.6,2.45,0]],.055,30,8),bast);tak.position.z=2-L-2.6;tak.castShadow=true;s.add(tak);
  const waas=new T.Mesh(new T.PlaneGeometry(26,18),new T.ShaderMaterial({depthWrite:false,uniforms:{t:U.t},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 u;uniform float t;${NOISE}void main(){vec2 p=(u-vec2(.42,.62))*vec2(1.44,1.);float r=length(p),c=fb(u*vec2(5.,8.)+vec2(t*.02,0.));gl_FragColor=vec4(mix(vec3(.035,.05,.09),vec3(.42,.53,.74),exp(-r*4.6))*(.55+.8*c),1.);}`}));waas.position.set(0,5,2-L-13);s.add(waas);
  const crows=[[-.82,2.56,-2.6,.5],[-.22,2.5,-2.62,-.35],[.72,2.74,-2.55,.2]].map(([x,y,z,r])=>{const c=crow(kraai);c.scale.setScalar(1.75);c.position.set(x,y,2-L+z);c.rotation.y=r;c.traverse(o=>o.castShadow=true);c.userData.home=c.position.clone();c.userData.ry=r;s.add(c);return c});const buitenlicht=new T.SpotLight('#b4ccff',620,18,.75,.8,1.5);buitenlicht.position.set(-4.2,6.6,2-L-1.2);buitenlicht.target.position.set(.3,2.4,2-L-3.4);s.add(buitenlicht,buitenlicht.target);let weg=6,vl2=-1;
+ // the upper wings look out on something else: 'forest' = misty woods seen from above, 'glass' = a stained glass window
+ if(o.end){for(const x of[boom,tak,...crows])x.visible=false;buitenlicht.intensity=0}
+ if(o.end==='forest')waas.material=new T.ShaderMaterial({depthWrite:false,uniforms:{t:U.t},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 u;uniform float t;${NOISE}
+  float firs(float x,float s,float seed){float y=0.;for(int i=0;i<2;i++){float k=x*s*(1.+float(i)*.37)+seed*7.+float(i)*3.3,c=floor(k),f=fract(k)-.5,z=.45+.55*h(vec2(c,seed));y=max(y,z*max(0.,1.-abs(f+(h(vec2(c,seed+5.))-.5)*.3)*(2.3+.5*sin(f*60.))));}return y/s;}
+  void main(){vec2 p=vec2(u.x*26.,u.y*18.);vec3 c=mix(vec3(.2,.27,.42),vec3(.03,.045,.09),smoothstep(7.,14.,p.y))*(.75+.5*fb(p*vec2(.16,.4)+vec2(t*.01,0.)));
+   for(int i=0;i<5;i++){float k=float(i),d=1.-k*.2,y=8.6-k*1.35+1.5*(fb(vec2(p.x*.11+k*9.,k))-.5)*2.+firs(p.x+k*4.,1.1-k*.17,k)*(1.1+k*.12);float m=smoothstep(.035+k*.01,-.03,p.y-y);vec3 w=mix(vec3(.004,.007,.012),vec3(.16,.22,.34),d*d*.85);float fog=smoothstep(1.7,0.,y-p.y)*.0+smoothstep(.2,2.4,y-p.y)*(.5+.6*fb(vec2(p.x*.3+t*.03*(k+1.),p.y*.7+k*3.)))*d;c=mix(c,w+vec3(.17,.23,.36)*fog*.9,m);}gl_FragColor=vec4(c,1.);}`});
+ if(o.end==='glass'){waas.visible=false;const g=new T.Mesh(new T.ShapeGeometry(arch(2.7,3.7)),new T.ShaderMaterial({side:T.DoubleSide,uniforms:{t:U.t},vertexShader:'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 p;uniform float t;${NOISE}
+  void main(){vec2 q=p-vec2(0.,2.2);float r=length(q),a=atan(q.x,q.y),line=9.,id=0.;
+   if(r<.3){id=1.;line=.3-r;}else if(r<1.12){float s=6.2832/8.,k=floor(a/s+.5),b=abs(a-k*s);id=2.+mod(k+8.,2.);line=min(min(r-.3,1.12-r),(s*.5-b)*r);float e=abs(r-.72)-.012;if(b*r<.2*sin(clamp((r-.36)/.7,0.,1.)*3.1416)){id=4.;line=min(line,.2*sin(clamp((r-.36)/.7,0.,1.)*3.1416)-b*r);}line=min(line,max(e,0.)+(id==4.?9.:0.));}
+   else{vec2 w=vec2(p.x+p.y,p.x-p.y)*1.6,f=abs(fract(w)-.5);id=5.+mod(floor(w.x)+floor(w.y),2.);line=min(r-1.12,(.5-max(f.x,f.y))*.45);}
+   vec3 c=id==1.?vec3(1.,.72,.2):id==2.?vec3(.08,.12,.62):id==3.?vec3(.3,.05,.5):id==4.?vec3(.75,.05,.09):id==5.?vec3(.05,.24,.3):vec3(.1,.12,.36);
+   c*=(.55+.7*fb(p*5.))*(.75+.4*n(p*31.))*(1.2-.35*length(p-vec2(.2,2.3))*.5);c+=vec3(.03,.04,.08);c*=smoothstep(.012,.03,line);gl_FragColor=vec4(c*1.5,1.);}`}));g.position.set(0,.85,2-L);s.add(g)}
  const staand=w=>{const o={};for(const k in w){o[k]=w[k].clone();o[k].rotation=Math.PI/2;o[k].needsUpdate=true}return o},hout=staand(tx.wood),nk=new T.Vector2(.55,.55);
- const std=o=>new T.MeshStandardMaterial(o),muur=alive(std(tx.damask),'hal'),wood=std({...tx.wood,color:'#8a5a3c',normalScale:nk}),donker=std({...tx.wood,color:'#54382a',normalScale:nk}),vloer=std({...tx.wood,color:'#7a5038',roughness:.8,normalScale:nk}),goud=std({color:'#b98d45',metalness:.75,roughness:.55}),ijzer=std({color:'#15130f',metalness:.8,roughness:.45}),was=std({color:'#d9cfb4',roughness:.55,emissive:'#ff8a30',emissiveIntensity:.25});
+ const std=o=>new T.MeshStandardMaterial(o),muur=alive(std({...tx.damask,color:o.tint||'#ffffff'}),'hal'),wood=std({...tx.wood,color:'#8a5a3c',normalScale:nk}),donker=std({...tx.wood,color:'#54382a',normalScale:nk}),vloer=std({...tx.wood,color:'#7a5038',roughness:.8,normalScale:nk}),goud=std({color:'#b98d45',metalness:.75,roughness:.55}),ijzer=std({color:'#15130f',metalness:.8,roughness:.45}),was=std({color:'#d9cfb4',roughness:.55,emissive:'#ff8a30',emissiveIntensity:.25});
  const b=new Bouw(),mz=2-L/2,fl=[],lichten=[];
  for(const k of[-1,1]){b.add(muur,box(.3,H,L+2,.5),k*(B+.15),H/2,mz);b.add(wood,box(.12,1.15,L),k*(B-.03),.57,mz);b.add(wood,box(.2,.1,L),k*(B-.05),1.18,mz);b.add(wood,box(.18,.24,L),k*(B-.05),.12,mz);b.add(wood,box(.34,.3,L),k*(B-.12),H-.12,mz);for(let z=1.4;z>2-L;z-=1)b.add(donker,box(.04,.72,.72),k*(B-.1),.65,z)}
  b.add(vloer,box(B*2,.1,L),0,-.05,mz);b.add(donker,box(B*2,.1,L),0,H+.05,mz);for(let z=1;z>2-L;z-=2.5)b.add(donker,box(B*2,.28,.3),0,H-.1,z);
@@ -46,15 +58,15 @@ export function hal(tx,games,r){
  b.done(s);const vl=flames(fl);s.add(vl);
  // light: a fixed pool that follows the visitor along the door pairs
  const pool=[0,1,2,3].map(()=>{const l=new T.PointLight('#ff9b52',0,9,1.8);s.add(l);return l});
- const maan=new T.SpotLight('#8fb0ff',70,L+18,.42,.7,1.6);maan.position.set(-1.2,6.8,2-L-7);maan.target.position.set(.4,0,2-L+11);maan.castShadow=true;maan.shadow.bias=-.0005;maan.shadow.normalBias=.03;maan.shadow.camera.near=2;s.add(maan,maan.target);s.add(new T.HemisphereLight('#3b4a6c','#3a2012',.9));
- const straal=new T.Mesh(new T.CylinderGeometry(1.1,2.3,11,36,1,true).rotateX(Math.PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{t:U.t},vertexShader:'varying vec3 nn,e;varying vec2 u;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);nn=normalMatrix*normal;e=-p.xyz;gl_Position=projectionMatrix*p;}',fragmentShader:`varying vec3 nn,e;varying vec2 u;uniform float t;${NOISE}void main(){float f=pow(abs(dot(normalize(nn),normalize(e))),2.);f*=smoothstep(2.5,7.,length(e));gl_FragColor=vec4(vec3(.35,.48,.8)*f*smoothstep(0.,.25,u.y)*smoothstep(1.,.6,u.y)*(.05+.13*fb(vec2(u.x*14.,u.y*3.+t*.06))),1.);}`}));straal.position.set(0,1.9,2-L+5);straal.rotation.x=.22;s.add(straal);
+ const maan=new T.SpotLight(o.end==='glass'?'#b48cff':'#8fb0ff',70,L+18,.42,.7,1.6);maan.position.set(-1.2,6.8,2-L-7);maan.target.position.set(.4,0,2-L+11);maan.castShadow=true;maan.shadow.bias=-.0005;maan.shadow.normalBias=.03;maan.shadow.camera.near=2;s.add(maan,maan.target);s.add(new T.HemisphereLight('#3b4a6c','#3a2012',.9));
+ const straal=new T.Mesh(new T.CylinderGeometry(1.1,2.3,11,36,1,true).rotateX(Math.PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{t:U.t},vertexShader:'varying vec3 nn,e;varying vec2 u;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);nn=normalMatrix*normal;e=-p.xyz;gl_Position=projectionMatrix*p;}',fragmentShader:`varying vec3 nn,e;varying vec2 u;uniform float t;${NOISE}void main(){float f=pow(abs(dot(normalize(nn),normalize(e))),2.);f*=smoothstep(2.5,7.,length(e));gl_FragColor=vec4(${o.end==='glass'?'vec3(.5,.34,.85)':'vec3(.35,.48,.8)'}*f*smoothstep(0.,.25,u.y)*smoothstep(1.,.6,u.y)*(.05+.13*fb(vec2(u.x*14.,u.y*3.+t*.06))),1.);}`}));straal.position.set(0,1.9,2-L+5);straal.rotation.x=.22;s.add(straal);
  // polished floor: a real reflection beside the carpet
  const spiegel=mirrorFloor(B*2,L,.95);spiegel.position.set(0,.006,mz);s.add(spiegel);
  const nevel=mist(Math.min(30,rows*5),[-1.8,1.8,2-L+1,0],.12,[4,.9],'#56658c',.2);s.add(nevel);
  // the resident ghost
  const geest=ghost();s.add(geest);
  let gt=-6;const wp=V(0,0,0);
- return{scene:s,deuren,L,spiegel,maan,vl,kroon,nevel,hidden:[nevel,geest,straal,spiegel],
+ return{scene:s,deuren,L,family,spiegel,maan,vl,kroon,nevel,hidden:[nevel,geest,straal,spiegel],
   frame(t,dt,cam){const f=i=>1+.16*Math.sin(t*(8+i)+i*2)*Math.sin(t*3.7+i);
    const near=lichten.map(z=>[Math.abs(z-cam.position.z+2.5),z]).sort((a,b)=>a[0]-b[0]);pool.forEach((l,i)=>{const q=near[i];if(!q)return l.intensity=0;l.position.set(Math.sin(q[1])*.2,2.75,q[1]);l.intensity=24*f(q[1]&7)*Math.max(0,1-Math.max(0,q[0]-9)/5)});
    kroon.forEach(({g},i)=>{g.rotation.z=Math.sin(t*.9+i*2)*.05*U.life.value;g.rotation.x=Math.cos(t*.7+i)*.035*U.life.value});

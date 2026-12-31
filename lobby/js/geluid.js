@@ -9,4 +9,6 @@ let c,m,vlaag,voet=0;export const G={aan:true,
  donder(){if(!c)return;const n=c.currentTime+.6,s=G.ruis(true),f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.setValueAtTime(420,n);f.frequency.exponentialRampToValueAtTime(50,n+3.5);g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(.7,n+.12);g.gain.exponentialRampToValueAtTime(.001,n+4);s.connect(f).connect(g).connect(m);s.start(n);s.stop(n+4.1)},
  /** heel, then toe, left and right a little apart */
  stap(){if(!c)return;const k=.9+Math.random()*.22,p=c.createStereoPanner();p.pan.value=(voet^=1)?.15:-.15;p.connect(m);for(const[at,type,f,v,d]of[[0,'lowpass',1500,.42,.045],[.1,'bandpass',1050,.22,.05]]){const s=G.ruis(false),q=c.createBiquadFilter(),g=c.createGain(),n=c.currentTime+at;q.type=type;q.frequency.setValueAtTime(f*k,n);q.frequency.exponentialRampToValueAtTime(f*k*.4,n+d);g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v,n+.004);g.gain.exponentialRampToValueAtTime(.0005,n+d);s.connect(q).connect(g).connect(p);s.start(n);s.stop(n+d+.02)}G.toon(175*k,.055,.1,0,120)},
+ /** the front door bell: two strokes on an old brass bell */
+ bel(){if(!c)return;for(const[at,f]of[[0,659],[.55,523]])for(const[k,v,d]of[[1,.2,2.2],[2.01,.09,1.5],[2.76,.07,1.1],[5.4,.03,.5]])G.toon(f*k,d,v,at,f*k*.995)},
  zet(v){G.aan=v;if(m)m.gain.value=v?.6:0}};

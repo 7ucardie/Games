@@ -86,7 +86,7 @@ export const POSES = [[-1.9, -.5, 1.2, .9, -2.75, -.5, 2.65, .8, .35], [-.6, -.9
 export const REACH = [-.25, -.15, 1, -1.5, -2.7, .9, 2.9, -.3, 0], RANGE = 11, HALF = Math.PI / 6;
 export const G = { state: 'TITLE', t: 0, paused: false, doors: {}, p: null, m: null };
 export const keys = {}, stick = { mx: 0, my: 0, dyn: false };
-const SAVE = 'the-east-wing-save';
+const SAVE = 'the-east-wing-save' + (() => { try { const p = JSON.parse(localStorage.getItem('haunted-house'))?.player; return p ? '@' + p : ''; } catch { return ''; } })(); // one saved game per player name
 export const readSave = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catch { return null; } };
 export function newWorld(s) { // s = saved game, or nothing for a new one
   Object.assign(G, { t: s?.t || 0, seed: s?.seed || Math.floor(rnd(1, 2e9)), shift: s?.shift || 0, saves: s?.saves || 0, ended: false, ending: null, shake: 0, pulse: 0, heart: 0, breathT: 1, breathIn: true, envT: 9, spikeT: 0, stepT: 0, endT: 0, shiftT: 0, hurt: 0, flare: null, rats: [], lines: [], eyes: null, gust: 0, black: 0,
