@@ -48,6 +48,7 @@
 | The Crow Keeper (garden) | `the-crow-keeper` | [Start](https://games.evandervecht.nl/the-crow-keeper/) |
 | The Garden Nights (garden) | `the-garden-nights` | [Start](https://games.evandervecht.nl/the-garden-nights/) |
 | The Endless Stairs (basement) | `the-endless-stairs` | [Start](https://games.evandervecht.nl/the-endless-stairs/) |
+| The Cellar Below (basement) | `the-cellar-below` | [Start](https://games.evandervecht.nl/the-cellar-below/) |
 | The East Wing (its own door) | `the-east-wing` | [Start](https://games.evandervecht.nl/the-east-wing/) |
 
 ## Lobby controls
@@ -83,12 +84,12 @@ You can leave out `image`; the first letter of the name then appears on the door
 | `"upper-left"` | Upper floor, left wing | as many as you like |
 | `"upper-right"` | Upper floor, right wing | as many as you like |
 | `"garden"` | A board on the signpost in the garden | as many as you like, the post grows with them |
-| `"basement"` | Basement door in the grand hall | one |
+| `"basement"` | Basement door in the grand hall | as many as you like, you choose on the card |
 | `"east"` | East Wing door in the grand hall | one |
 
 ### The same look and sound
 
-The eight newest games are built on `shared/`. It holds the title and loading screen, buttons, camera, sounds and set pieces, and it uses the wood, wallpaper, candles and portraits of the house itself. A new game then needs three files: `index.html`, `game.js` and `rules.js`. Copy `the-family-portraits/` for a short example. These games take their version from `version.txt`, so raise that number after a change.
+The nine newest games are built on `shared/`. It holds the title and loading screen, buttons, camera, sounds and set pieces, and it uses the wood, wallpaper, candles and portraits of the house itself. A new game then needs three files: `index.html`, `game.js` and `rules.js`. Copy `the-family-portraits/` for a short example. These games take their version from `version.txt`, so raise that number after a change.
 
 ### More nights in the garden
 
@@ -103,6 +104,15 @@ Weapons, spells, upgrades, gear (`ITEMS`), characters (`HEROES`) and their power
 Everybody in the garden is a small file in `the-garden-nights/cast/`, and `tools/cast/make.sh` builds them. The heroes are in `heroes.py`, the enemies and bosses in `foes.py`. People start as a human body from [MakeHuman](https://github.com/makehumancommunity/makehuman) (its bodies are CC0, free for any use) and get clothes, hair, hats and tools; the wolf, the bat and the crow are modelled from scratch. How they walk, strike and fall is in `shared/people.js`, a short function per movement. A new enemy needs a figure in `foes.py`, a line in `CAST` (people.js) and a line in `FOES` (rules.js).
 
 Players can change the picture themselves by the fire, under "More": brightness, contrast, colour, warmth, mist and shaking. The defaults are in `PICTURE` in `game.js`, and the colours of each night in `LOOK` in `stage.js`.
+
+### The Cellar Below
+
+A first-person puzzle with two linked portals. The first of five rooms is ready.
+
+- `world.js` holds every rule: walls, portals, falling, carrying, plates and gates. It draws nothing, so a robot can play it. Everything is a box, and a portal is a real hole in the wall: you, and whatever you carry, are half on one side and half on the other while you step through.
+- `rooms.js` holds the rooms. You start with solid rock and `cut` rooms out of it; `moon` is a slab of pale stone where portals hold. `things`, `plates`, `gates`, `marks` (where you come back after a fall), `tips` (for somebody who is stuck) and `dress` (what stands around) are lists.
+- `portals.js` draws the live view through each portal, from the place where your eye would be on the other side, up to three portals deep.
+- `look.js` makes the stone, casks, candles and doors, and `game.js` does the walking, looking, sounds and buttons.
 
 ### The Count's Chess
 
