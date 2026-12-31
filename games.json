@@ -19,5 +19,13 @@
     "text": "Go down one rotten step at a time. Test with your toe, listen for the crack, and keep your candle burning.",
     "color": "#7fb4c8",
     "door": "basement"
+  },
+  {
+    "folder": "the-east-wing",
+    "name": "The East Wing",
+    "text": "Find your way through a wing that keeps moving, and find out what happened to the owner of this house.",
+    "color": "#c23a30",
+    "image": "lobby/img/the-east-wing.jpg",
+    "door": "east"
   }
 ]

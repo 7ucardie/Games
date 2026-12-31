@@ -28,5 +28,5 @@ body[data-waar=weg] #kaart{opacity:0}
 #laden{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#04050a;font:20px var(--kop)}
 #nood{display:none}body[data-waar=nood] #noodvak{display:grid}#noodvak{display:none;position:fixed;inset:0;z-index:8;place-content:center;gap:14px;padding:24px;text-align:center;background:#04050a}body[data-waar=nood] #nood{display:grid;gap:10px}#nood a{color:var(--vlam);font:700 22px var(--kop)}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
-#zaal{justify-content:center}#zaal #west,#zaal #kelder{background:linear-gradient(#a8481a,#5f1f0a);border-color:#ffcf9a66;padding-inline:20px}
-@media(max-width:420px){#zaal button{padding-inline:14px}}
+#zaal{justify-content:center}#zaal{flex-wrap:wrap}#zaal #west,#zaal #oost,#zaal #kelder{background:linear-gradient(#a8481a,#5f1f0a);border-color:#ffcf9a66;padding-inline:20px}
+@media(max-width:420px){#zaal button{padding-inline:12px;font-size:16px}}
