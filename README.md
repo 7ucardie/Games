@@ -29,9 +29,9 @@
 
 [![A haunted house with lit windows in front of a huge full moon](lobby/img/spookhuis.jpg)](https://games.evandervecht.nl/)
 
-**[Step inside](https://games.evandervecht.nl/)**. The haunted house is the lobby for all these games. You enter the grand hall, go through the West Wing door, and find a game behind every door in that corridor. Careful, the house is alive. It breathes, blinks and watches you.
+**[Step inside](https://games.evandervecht.nl/)**. The haunted house is the lobby for all these games. You ring the bell, say your name, and find a game behind every door: in the West Wing, the East Wing, the basement, upstairs and in the garden. Careful, the house is alive. It breathes, blinks and watches you.
 
-[![The grand hall with a closed staircase, two statues and a moonlit window](lobby/img/grand-hall.jpg)](https://games.evandervecht.nl/#hall)
+[![The grand hall with an open staircase, two statues and a moonlit window](lobby/img/grand-hall.jpg)](https://games.evandervecht.nl/#hall)
 
 ## Games
 
@@ -39,22 +39,28 @@
 |---|---|---|
 | Can We Fix This? | `can-we-fix-this` | [Start](https://games.evandervecht.nl/can-we-fix-this/) |
 | Is It Dead Yet? | `is-it-dead-yet` | [Start](https://games.evandervecht.nl/is-it-dead-yet/) |
+| The Family Portraits | `the-family-portraits` | [Start](https://games.evandervecht.nl/the-family-portraits/) |
+| Dinner with Count Vesper | `dinner-with-count-vesper` | [Start](https://games.evandervecht.nl/dinner-with-count-vesper/) |
+| The Clockmaker | `the-clockmaker` | [Start](https://games.evandervecht.nl/the-clockmaker/) |
+| The Night Porter (upstairs, left wing) | `the-night-porter` | [Start](https://games.evandervecht.nl/the-night-porter/) |
+| The Last Séance (upstairs, right wing) | `the-last-seance` | [Start](https://games.evandervecht.nl/the-last-seance/) |
+| The Crow Keeper (garden) | `the-crow-keeper` | [Start](https://games.evandervecht.nl/the-crow-keeper/) |
 | The Endless Stairs (basement) | `the-endless-stairs` | [Start](https://games.evandervecht.nl/the-endless-stairs/) |
 | The East Wing (its own door) | `the-east-wing` | [Start](https://games.evandervecht.nl/the-east-wing/) |
 
 ## Lobby controls
 
-- **Outside:** tap the house or "Step inside".
+- **Outside:** tap the house or "Ring the bell". The house asks your name and keeps your progress under it, in this browser. The garden has its own button.
 - **Inside:** drag up or down, scroll, or use W/S to walk. Drag sideways or use A/D to look around.
-- **Grand hall:** tap the West Wing door on the left to go in. The notice beside it lists the games. On the right are the East Wing door and, behind the pillar, the basement door. The staircase is closed for now.
-- **Play:** tap a door, or a name at the bottom, and choose "Play". Your browser's back button returns you to the West Wing.
+- **Grand hall:** tap the West Wing door on the left to go in. The notice beside it lists the games. On the right are the East Wing door and, behind the pillar, the basement door. The staircase takes you to the upper floor, with a left wing and a right wing.
+- **Play:** tap a door, or a name at the bottom, and choose "Play". Your browser's back button returns you to the corridor you came from.
 
 ## Add a game
 
 1. Create a new folder with a unique name, in lowercase with hyphens. If the name exists, add something to tell them apart. Never overwrite an existing folder.
 2. Put `index.html` directly in that folder and use relative paths only.
 3. Write all text in the game in English.
-4. For saved scores, use a key that contains the folder name: all games share one web address.
+4. Keep progress per player name. How that works is in [docs/player-progress.md](docs/player-progress.md).
 5. Add a block to `games.json`. The door and the name on the notice appear by themselves, and the corridor grows when needed.
 6. Add a row to the table above.
 
@@ -68,11 +74,23 @@
 }
 ```
 
-You can leave out `image`; the first letter of the name then appears on the door. Games appear in the West Wing, unless they have `"door": "basement"` or `"door": "east"`. Those doors in the grand hall hold one game each.
+You can leave out `image`; the first letter of the name then appears on the door. Without `door`, a game appears in the West Wing. Other places:
+
+| `door` | Where | Room for |
+|---|---|---|
+| `"upper-left"` | Upper floor, left wing | as many as you like |
+| `"upper-right"` | Upper floor, right wing | as many as you like |
+| `"garden"` | A button outside, next to the bell | as many as you like |
+| `"basement"` | Basement door in the grand hall | one |
+| `"east"` | East Wing door in the grand hall | one |
+
+### The same look and sound
+
+The six newest games are built on `shared/`. It holds the title and loading screen, buttons, camera, sounds and set pieces, and it uses the wood, wallpaper, candles and portraits of the house itself. A new game then needs three files: `index.html`, `game.js` and `rules.js`. Copy `the-family-portraits/` for a short example. These games take their version from `version.txt`, so raise that number after a change.
 
 ## Change the lobby
 
-After a change in `lobby/`, raise the version number in both `index.html` and `version.txt`. Visitors then never get a mix of old and new files. Adding a game to `games.json` does not need this.
+After a change in `lobby/` or `shared/`, raise the version number in both `index.html` and `version.txt`. Visitors then never get a mix of old and new files. Adding a game to `games.json` does not need this.
 
 ## Run it locally
 

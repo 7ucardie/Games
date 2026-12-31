@@ -2,9 +2,12 @@
 import { createGame, CFG, TOOLS, ZONES, UPGRADES, RONDES, KAARSEN, KOM, BOUT } from './rules.js';
 import { createView, K, KWALITEIT } from './scene.js';
 import { Snd } from './audio.js';
+/* progress is kept per player name, asked at the front door of the house */
+const who=(()=>{try{return JSON.parse(localStorage.getItem('haunted-house'))?.player}catch{}})(),mine=k=>who?k+'@'+who:k;
+const noteBest=(f,v)=>{try{const b=JSON.parse(localStorage.getItem('haunted-house')),p=b?.players?.[b.player];if(p&&v>(p.best?.[f]||0)){p.best={...p.best,[f]:v};localStorage.setItem('haunted-house',JSON.stringify(b))}}catch{}};
 
 const $ = id => document.getElementById(id), coarse = matchMedia('(pointer:coarse)').matches, stil = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const store = { get(k) { try { return JSON.parse(localStorage.getItem('is-it-dead-yet-' + k)) } catch { return null } }, set(k, v) { try { localStorage.setItem('is-it-dead-yet-' + k, JSON.stringify(v)) } catch {} }, del(k) { try { localStorage.removeItem('is-it-dead-yet-' + k) } catch {} } };
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(mine('is-it-dead-yet-' + k))) } catch { return null } }, set(k, v) { try { localStorage.setItem(mine('is-it-dead-yet-' + k), JSON.stringify(v)) } catch {} }, del(k) { try { localStorage.removeItem(mine('is-it-dead-yet-' + k)) } catch {} } };
 const gt = n => (n < 0 ? '−' : '') + Math.abs(n), li = a => a.map(x => `<li>${x}</li>`).join('');
 let view, coach = 0, zag = {};
 
@@ -37,7 +40,7 @@ function rapport() {
 }
 function winkel() { $('beurs').textContent = gt(G.goud) + ' gold'; $('winkel').innerHTML = UPGRADES.map(u => `<button class="koop" data-u="${u.id}" ${G.up[u.id] || G.goud < u.prijs ? 'disabled' : ''}><b>${u.naam}</b><small>${u.uitleg}</small><i>${G.up[u.id] ? 'Bought' : u.prijs + ' gold'}</i></button>`).join('') }
 function einde() {
-  const t = G.tot, oud = store.get('best'), rec = !oud || G.score > oud.score; if (rec) store.set('best', { score: G.score, dag: G.day });
+  const t = G.tot, oud = store.get('best'), rec = !oud || G.score > oud.score; if (rec) { store.set('best', { score: G.score, dag: G.day }); noteBest('is-it-dead-yet', G.score); }
   const kop = t.moord >= 2 ? 'You were the plague' : t.begraven >= 2 ? 'Too much knocking' : t.herberg >= 2 ? 'The tavern is a graveyard' : 'Three seals broken';
   $('eindvel').innerHTML = `<h2>${kop}</h2><p>The mayor is looking for a new coroner. Tonight it is your turn on the table.</p><div style="margin-top:12px">${[['Days survived', G.day], ['Correct verdicts', t.juist], ['Buried alive', t.begraven], ['Corpses in the tavern', t.herberg], ['Poked to death', t.moord], ['Times bitten', t.beten]].map(([a, b]) => `<div class="post"><span>${a}</span><b>${b}</b></div>`).join('')}<div class="post tot"><span>Score</span><b>${gt(G.score)} gold earned</b></div></div><p style="margin-top:8px">${rec ? 'A new record.' : `Your record is ${gt(oud.score)}, on day ${oud.dag}.`}</p><div class="rij"><button class="knop" id="opnieuw">Play again</button><button class="knop stil" id="naarMenu">Menu</button></div>`;
   $('opnieuw').onclick = begin; $('naarMenu').onclick = () => { game.setState('MENU'); menu() }; hud();
