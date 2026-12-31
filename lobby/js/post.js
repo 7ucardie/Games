@@ -32,10 +32,13 @@ export class Post{
      vec4 s=sM*vec4(q,1.);s.xyz/=s.w;float lit=1.;if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.)lit=step(s.z-.0015,un(texture2D(sm,s.xy)));float L=dot(q-lampP,q-lampP);g+=k*(fogC+fogL*lit+lampC/(1.+L*.9));a+=k;}
     float m=1./float(FOG);a=1.-exp(-a*m*fogK);return c*(1.-a)+g*m*fogK*(1.-.4*a);}
    #endif
+   /* A calculation without an answer (NaN) in one pixel would spread through the glow and turn the whole picture black. That is what iPhones do, and this browser may not. So: take the pixel next to it */
+   bool bad(vec3 c){uvec3 b=floatBitsToUint(c)&0x7f800000u;return b.x==0x7f800000u||b.y==0x7f800000u||b.z==0x7f800000u;}
+   vec3 pick(vec2 u){vec3 c=texture2D(tC,u).rgb;if(bad(c))c=texture2D(tC,u+px*vec2(2.,1.)).rgb;if(bad(c))c=texture2D(tC,u-px*vec2(1.,3.)).rgb;return bad(c)?vec3(0.):c;}
    float coc(float z){return clamp((abs(z-focus)-1.3)/z*ap,0.,.72);}
-   void main(){float z=-vp(vUv).z;vec3 c=texture2D(tC,vUv).rgb;
+   void main(){float z=-vp(vUv).z;vec3 c=pick(vUv);
     #ifdef DOF
-    float w=1.,r0=coc(z),t=h12(gl_FragCoord.xy)*6.283;for(int i=0;i<DOF;i++){float f=sqrt((float(i)+.5)/float(DOF)),g=t*.35+float(i)*2.39996;vec2 u=vUv+vec2(cos(g),sin(g))*f*15.*px*SC;float zz=-vp(u).z,k=zz>z+.4?min(coc(zz),r0):coc(zz);k=smoothstep(f-.12,f+.12,k*1.05);vec3 s=min(texture2D(tC,u).rgb,vec3(5.));c+=s*k;w+=k;}c/=w;
+    float w=1.,r0=coc(z),t=h12(gl_FragCoord.xy)*6.283;for(int i=0;i<DOF;i++){float f=sqrt((float(i)+.5)/float(DOF)),g=t*.35+float(i)*2.39996;vec2 u=vUv+vec2(cos(g),sin(g))*f*15.*px*SC;float zz=-vp(u).z,k=zz>z+.4?min(coc(zz),r0):coc(zz);k=smoothstep(f-.12,f+.12,k*1.05);vec3 s=min(pick(u),vec3(5.));c+=s*k;w+=k;}c/=w;
     #endif
     if(useAO>.5){float a=0.;for(int i=0;i<9;i++)a+=texture2D(tAO,vUv+vec2(float(i%3)-1.,float(i/3)-1.)*px*2.2).r;c*=mix(vec3(.62,.6,.66)*0.+a/9.,vec3(1.),smoothstep(1.2,4.,dot(c,vec3(.33))));}
     #ifdef FOG
