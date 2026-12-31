@@ -15,7 +15,7 @@ export function wine(){const r=new Rock([-10,-14,-42],[10,11,4]);
  r.cut(-.75,0,-37,.75,2.4,-38.6);
  // things you bump into but that are drawn as what they are
  r.fill(2.35,0,-3.5,3.95,1.6,-.3,'thing').fill(-1.5,0,.55,1.5,1.95,.95,'thing').fill(2.5,0,-13.4,5.9,2.7,-11.4,'thing').fill(-5.9,0,-13.2,-3.0,1.55,-11.6,'thing').fill(-4.95,0,-24.2,-4.2,.62,-23.5,'thing');
- return{name:'The Wine Cellar',lamp:44,solids:r.solids,panels:r.panels,deep:-7.4,water:[{a:[-4,-7.1],b:[4,-3.9],y:-5.5},{a:[-5,-32.6],b:[5,-27],y:-9.6}],
+ return{name:'The Wine Cellar',lamp:54,warm:[[[-4,1.12,-2.1],[1,0,0],[0,1,0]],[[-2.4,1.12,-9.2],[0,0,1],[0,1,0]]],solids:r.solids,panels:r.panels,deep:-7.4,water:[{a:[-4,-7.1],b:[4,-3.9],y:-5.5},{a:[-5,-32.6],b:[5,-27],y:-9.6}],
   start:{p:at(0,0,-.4),yaw:0,n:0},marks:[{...zone(-2,0,-10.8,2,3,-12.4),p:at(0,0,-11.8),yaw:0,n:1},{...zone(-2,0,-23.4,2,3,-25),p:at(0,0,-24.4),yaw:0,n:2}],
   things:[{k:'cask',p:[-4.6,3.5+.37,-16.2]}],plates:[{p:[0,0,-19.6],r:.72,gate:'g'}],gates:[{id:'g',a:[-1.05,0,-22.35],b:[1.05,2.8,-22.15]}],exit:zone(-.75,0,-37.9,.75,2.4,-38.6),
   /* moonlight through the window high in the hall, and one far above the well */
