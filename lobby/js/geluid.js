@@ -1,5 +1,9 @@
 // All synthesized: a gust of wind now and then, creaking doors, thunder, footsteps. In between it is really silent.
-let c,m,vlaag,voet=0;export const G={aan:true,
+let c,m,vlaag,voet=0,oor,golf,nu;const lijnen={};export const G={aan:true,
+ /** what the house says: recordings in lobby/voice. haal() fetches one early, stem() plays it, luid() tells how loud it is right now, so the house can move with it */
+ haal(n){return lijnen[n]??=fetch(`lobby/voice/${n}.mp3?v=${self.VERSION||''}`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete lijnen[n];return null})},
+ async stem(n,na=0){if(!c)return;const t=c.currentTime+na,a=await G.haal(n);if(!a)return;try{const b=await c.decodeAudioData(a.slice(0)),s=c.createBufferSource(),g=c.createGain();if(!oor){oor=c.createAnalyser();oor.fftSize=1024;golf=new Float32Array(1024)}s.buffer=b;g.gain.value=1.25;s.connect(g).connect(m);g.connect(oor);nu?.stop();nu=s;s.onended=()=>{if(nu===s)nu=null};s.start(Math.max(c.currentTime,t))}catch{}},
+ luid(){if(!nu||!oor)return 0;oor.getFloatTimeDomainData(golf);let s=0;for(const v of golf)s+=v*v;return Math.min(1,Math.sqrt(s/1024)*3.2)},
  start(){if(c){c.resume().catch(()=>{});return}const K=window.AudioContext||window.webkitAudioContext;if(!K)return;c=new K();m=c.createGain();m.gain.value=G.aan?.6:0;m.connect(c.destination);
   const w=G.ruis(true),f=c.createBiquadFilter(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();f.type='bandpass';f.frequency.value=420;f.Q.value=2.2;g.gain.value=0;l.frequency.value=.09;lg.gain.value=230;l.connect(lg).connect(f.frequency);w.connect(f).connect(g).connect(m);w.start();l.start();
   const waai=()=>{if(!document.hidden){const n=c.currentTime,d=3+Math.random()*3;g.gain.cancelScheduledValues(n);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.05+Math.random()*.09,n+d*.45);g.gain.linearRampToValueAtTime(0,n+d)}vlaag=setTimeout(waai,14000+Math.random()*16000)};vlaag=setTimeout(waai,1500)},
