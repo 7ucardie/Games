@@ -1,5 +1,5 @@
 // Starts a game page. Every file gets the version from version.txt, so nobody ever sees a mix of old and new files.
-(()=>{const v=new URL(document.currentScript.src).search,B=document.body,m={"three":"../lobby/vendor/three.module.min.js","three/addons/":"../lobby/vendor/addons/"};
+(()=>{const v=new URL(document.currentScript.src).search,m={"three":"../lobby/vendor/three.module.min.js","three/addons/":"../lobby/vendor/addons/"};
 for(const f of['kit','textures','post','portraits'])m['../lobby/js/'+f+'.js']='../lobby/js/'+f+'.js'+v;
 for(const f of['shell','sound','set','figures','fx','sculpt','unpack','people','progress'])m['../shared/'+f+'.js']='../shared/'+f+'.js'+v;
 for(const f of['game','rules','house','pieces','table','count','stage','ui','hero','camp'])m['./'+f+'.js']='./'+f+'.js'+v;

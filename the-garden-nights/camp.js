@@ -1,14 +1,14 @@
 // The fire in the garden: who you are, what you wear and where you go. Everything here is kept between nights.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {G,$,el,btn,say,save,ask,panel,stat,Snd,V,clamp,calm} from '../shared/shell.js';
+import {G,$,el,btn,say,save,ask,panel,stat,Snd,clamp,calm} from '../shared/shell.js';
 import {flames} from '../lobby/js/kit.js';
 import {air} from '../shared/fx.js';
 import {troupe} from '../shared/people.js';
 import * as P from '../shared/progress.js';
 import {stage,PUSH} from './stage.js';
 import {icon,screen,clock} from './ui.js';
-import {AREAS,MOONS,HEROES,POWERS,GEAR,SHED,shedCost,SLOTS,ITEMS,RARITY,BAG,TOP,worth,tells,title,slotFor,sellFor,upCost,tally} from './rules.js';
+import {AREAS,MOONS,HEROES,POWERS,GEAR,SHED,shedCost,SLOTS,ITEMS,RARITY,BAG,TOP,tells,title,slotFor,sellFor,upCost,tally} from './rules.js';
 const FIRE=[-.55,-1.75],HERE=[.30,.95],SEAT=[-112,-146,178,144,110].map(a=>{const r=a*Math.PI/180;return[FIRE[0]+Math.sin(r)*2.15,FIRE[1]+Math.cos(r)*1.9]});
 const MAP=()=>{let s=9;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647},p=(k,x,z,ry=0,s=1)=>({k,x,z,ry,s,v:rnd(),r:0});return{rnd,props:[p('log',-2.9,-1.0,1.25),p('log',2.0,-3.3,-.7),p('stump',-2.0,.75,.4,.9),p('stump',2.35,-.6,2,1),p('tree',-4.6,-4.2,0,1.05),p('tree',4.4,-5.2,2,1.15),p('tree',-6.4,-.4,4,.95),p('tree',6.0,-1.6,1,1),p('tree',.9,-8.6,3,1.2),p('tree',-2.4,-9.2,5,1),p('bush',-3.7,-2.9,0,1),p('bush',3.6,-2.6,1,1.1),p('bush',3.4,1.2,2,.9),p('bush',-4.0,1.3,3,1.05),p('lantern',-2.9,-4.6,.6),p('lantern',3.0,-1.7,2.4),p('grave',-1.6,-6.6,.2,1.1),p('grave',.7,-6.9,-.15,1),p('grave',2.7,-7.3,.1,1.15),p('statue',-5.2,-7.4,.5,1)]}};
 /** stones, crossed logs and flames */

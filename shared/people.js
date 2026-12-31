@@ -1,7 +1,7 @@
 // People and beasts with a skeleton: how they walk, run, strike and fall, and how to draw a whole crowd of them at once.
 import * as T from 'three';
 import {U,V} from '../lobby/js/kit.js';
-const s=Math.sin,c=Math.cos,TAU=Math.PI*2,pos=(x,p=1)=>Math.max(0,x)**p,mix=(a,b,k)=>a+(b-a)*k,clamp=(x,a,b)=>x<a?a:x>b?b:x,sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const s=Math.sin,c=Math.cos,TAU=Math.PI*2,pos=(x,p=1)=>Math.max(0,x)**p,clamp=(x,a,b)=>x<a?a:x>b?b:x,sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 /* ---------- how they move ----------
    Everybody stands straight, arms down. A turn around x: + leans the chest forward, swings an arm or leg back and bends a knee.
    q.set(bone,x,y,z); q.up = height of the hips above standing in decimetres, q.fwd = forward */

@@ -1,6 +1,6 @@
 // The Garden Nights: draws what rules.js decides and passes on where your thumb wants to go.
 import * as T from 'three';
-import {open,G,$,el,btn,say,save,wait,clamp,calm,Snd,U,V} from '../shared/shell.js';
+import {open,G,$,el,btn,say,save,wait,clamp,calm,Snd,V} from '../shared/shell.js';
 import {R,rnd} from '../lobby/js/kit.js';
 import {Run,AREAS,FOES,HEROES,POWERS,MOONS,bring} from './rules.js';
 import * as M from '../shared/figures.js';
