@@ -50,11 +50,11 @@ export class Cellar{
  hits(o,p,W){const b=boxOf(o,p);for(const q of W)if(meet(b,q))return q;return null}
  /** already inside something: out by the shortest way. Things and people let each other go instead */
  apart(o,W){for(let k=0;k<4;k++){const b=boxOf(o),q=W.find(q=>!(q.thing||q.me)&&meet(b,q));if(!q)break;let m=.45,ax=-1,s=0;for(let i=0;i<3;i++){const u=q.b[i]-b.a[i],d=b.b[i]-q.a[i];if(u<m){m=u;ax=i;s=1}if(d<m){m=d;ax=i;s=-1}}if(ax<0)break;o.p[ax]+=s*(m+1e-4)}const b=boxOf(o);return W.filter(q=>!meet(b,q))}
- /** one axis at a time; whatever is in the way stops that axis */
- slide(o,dt,W){W=this.apart(o,W);const d=[o.v[0]*dt,o.v[1]*dt,o.v[2]*dt];o.ground=false;for(const i of[0,2,1]){if(!d[i])continue;const p=[...o.p];p[i]+=d[i];const q=this.hits(o,p,W);if(!q){o.p=p;continue}
+ /** one axis at a time. The nearest thing in the way stops that axis, and it always ends between where it was and where it wanted to go */
+ slide(o,dt,W){W=this.apart(o,W);const d=[o.v[0]*dt,o.v[1]*dt,o.v[2]*dt];o.ground=false;for(const i of[0,2,1]){if(!d[i])continue;const p=[...o.p],lo=i===1?o.lo:o.r,hi=i===1?o.hi:o.r,all=W.filter(q=>meet(boxOf(o,[0,1,2].map(k=>k===i?p[k]+d[k]:p[k])),q));p[i]+=d[i];if(!all.length){o.p=p;continue}
    // a low step: walk up instead of bumping into it
-   if(i!==1&&o.step&&(o.was||o.v[1]<=0)){const up=q.b[1]-(o.p[1]-o.lo);if(up>0&&up<=o.step){const r=[...p];r[1]+=up+.002;const l=[...o.p];l[1]=r[1];if(!this.hits(o,l,W)&&!this.hits(o,r,W)){o.p=r;o.rise=(o.rise||0)+up;continue}}}
-   const e=1e-4;if(i===1){if(d[1]<0){o.p[1]=max(p[1],q.b[1]+o.lo+e);o.ground=true;o.on=q}else o.p[1]=min(p[1],q.a[1]-o.hi-e)}else if(d[i]>0)o.p[i]=min(p[i],q.a[i]-o.r-e);else o.p[i]=max(p[i],q.b[i]+o.r+e);if(abs(o.v[i])>6&&o.me)this.ev.push({k:'bump',v:abs(o.v[i])});if(i===1&&d[1]<0&&o.v[1]<-2.4)this.ev.push({k:'land',o,v:-o.v[1]});o.v[i]=0}
+   if(i!==1&&o.step&&(o.was||o.v[1]<=0)){const up=max(...all.map(q=>q.b[1]))-(o.p[1]-o.lo);if(up>0&&up<=o.step){const r=[...p];r[1]+=up+.002;const l=[...o.p];l[1]=r[1];if(!this.hits(o,l,W)&&!this.hits(o,r,W)){o.p=r;o.rise=(o.rise||0)+up;continue}}}
+   const e=1e-4,near=all.reduce((a,q)=>d[i]>0?(q.a[i]<a.a[i]?q:a):q.b[i]>a.b[i]?q:a);o.p[i]=d[i]>0?max(o.p[i],near.a[i]-hi-e):min(o.p[i],near.b[i]+lo+e);if(i===1&&d[1]<0){o.ground=true;o.on=near}if(abs(o.v[i])>6&&o.me)this.ev.push({k:'bump',v:abs(o.v[i])});if(i===1&&d[1]<0&&o.v[1]<-2.4)this.ev.push({k:'land',o,v:-o.v[1]});o.v[i]=0}
   o.was=o.ground}
  /** did o go through a portal between p0 and where it is now? */
  pass(o,p0){if(!this.linked)return null;for(const a of this.P){const z0=a.local(p0)[2],l=a.local(o.p);if(z0>=0&&l[2]<0&&z0<3){const k=z0/(z0-l[2]||1),m=a.local(add(p0,sub(o.p,p0),k));if(!a.inside(m,-.02))continue;const b=this.P[1-a.i];o.p=through(a,b,o.p);o.v=turned(a,b,o.v);/* a push, so that nobody falls straight back in */const s=dot(o.v,b.n),need=b.n[1]>.5?5.6:b.n[1]<-.5?.4:1.1;if(s<need)o.v=add(o.v,b.n,need-s);const w=hyp(...o.v);if(w>32)o.v=o.v.map(v=>v*32/w);return{a,b}}}return null}
