@@ -7,7 +7,7 @@ import * as M from '../shared/figures.js';
 import {unpack} from '../shared/unpack.js';
 import {troupe,RIM} from '../shared/people.js';
 import {stage,paints,LOOK,PUSH} from './stage.js';
-import {Hero,HAND} from './hero.js';
+import {Hero,HAND} from '../shared/hero.js';
 import {Fx} from '../shared/fx.js';
 import {camp} from './camp.js';
 import * as S from './ui.js';

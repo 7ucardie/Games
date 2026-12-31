@@ -1,5 +1,5 @@
 // You: every bone is worked out live, so running, aiming, throwing, rolling and falling flow into each other.
-import {actor,Pose,CLIP} from '../shared/people.js';
+import {actor,Pose,CLIP} from './people.js';
 const TAU=Math.PI*2,s=Math.sin,clamp=(x,a,b)=>x<a?a:x>b?b:x,sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,k)=>a+(b-a)*k,turn=a=>a-Math.round(a/TAU)*TAU;
 const arm=(q,S,x,z,fx,fz=0,h=0)=>{const g=S==='L'?1:-1;q.set('arm'+S,x,0,g*z);q.set('fore'+S,fx,0,g*fz);q.set('hand'+S,h,0,0)},R=['armR','foreR','handR'],L=['armL','foreL','handL'],B=['spine','chest'];
 /** what arms and trunk do on top of running: t = seconds, b = which bones, f(pose, 0 to 1), grip = the tool sits firmly in the hand */
@@ -14,7 +14,7 @@ const ACT={
 /** which movement goes with which weapon */
 export const HAND={knives:'throw',stakes:'throw',water:'lob',pumpkin:'lob',spade:'swing',sparks:'raise',bolt:'call',bell:'call'};
 export class Hero{
- constructor(D,name){this.name=name;const a=this.a=actor(D,name);this.q=a.pose;this.b=new Pose(D,D.parts[0]);this.o=new Pose(D,D.parts[0]);this.sets={};for(const k in ACT)this.sets[k]=new Set(ACT[k].b.map(n=>this.q.id[n]));this.all=[];this.step=0;this.idle=Math.random();this.look=0;this.run=0;this.tw=0;this.v=0;this.sw=[[0,0],[0,0]];this.pe=[[0,0],[0,0]];this.lean=0;this.land=0;this.size=1.16;this.mesh=a.mesh}
+ constructor(D,name,cap){this.name=name;const a=this.a=actor(D,name,cap);this.q=a.pose;this.b=new Pose(D,D.parts[0]);this.o=new Pose(D,D.parts[0]);this.sets={};for(const k in ACT)this.sets[k]=new Set(ACT[k].b.map(n=>this.q.id[n]));this.all=[];this.step=0;this.idle=Math.random();this.look=0;this.run=0;this.tw=0;this.v=0;this.sw=[[0,0],[0,0]];this.pe=[[0,0],[0,0]];this.lean=0;this.land=0;this.size=1.16;this.mesh=a.mesh}
  /** starts a movement; a stronger one takes over */
  act(k){if(!ACT[k])return;const l=this.all;if(l.length&&l.at(-1).k==='power'&&k!=='hurt')return;const old=l.find(q=>q.k===k);if(old){if(old.t>ACT[k].t*.55)old.t=ACT[k].t*.12}else{if(l.length>2)l.shift();l.push({k,t:0})}}
  /** o: x, z, v = speed in metres per second, top = full speed, dir = where you walk, aim = where the nearest enemy is (or null), roll 0 to 1, fall 0 to 1, flash */
