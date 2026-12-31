@@ -98,7 +98,11 @@ The Garden Nights is made to grow. Each night is one area, and the menu, unlocki
 2. Add a layout with the same `id` to `LAYOUT`, and trees, graves or lanterns to scatter around to `FILL`, both in the same file.
 3. Add the light, mist and ground for that `id` to `LOOK` in `the-garden-nights/stage.js`.
 
-A new enemy needs a line in `FOES` (rules.js) and a figure in `shared/figures.js`. Weapons, spells, upgrades and things from chests are lists at the top of `rules.js`. That file draws nothing, so a script can play it thousands of times to check whether a night is still fair.
+Weapons, spells, upgrades, gear (`ITEMS`), characters (`HEROES`) and their powers (`POWERS`) are lists at the top of `rules.js`. That file draws nothing, so a script can play it thousands of times to check whether a night is still fair. You wear two rings and one of everything else; that rule is `SLOTS` and `slotFor`.
+
+Everybody in the garden is a small file in `the-garden-nights/cast/`, and `tools/cast/make.sh` builds them. The heroes are in `heroes.py`, the enemies and bosses in `foes.py`. People start as a human body from [MakeHuman](https://github.com/makehumancommunity/makehuman) (its bodies are CC0, free for any use) and get clothes, hair, hats and tools; the wolf, the bat and the crow are modelled from scratch. How they walk, strike and fall is in `shared/people.js`, a short function per movement. A new enemy needs a figure in `foes.py`, a line in `CAST` (people.js) and a line in `FOES` (rules.js).
+
+Players can change the picture themselves by the fire, under "More": brightness, contrast, colour, warmth, mist and shaking. The defaults are in `PICTURE` in `game.js`, and the colours of each night in `LOOK` in `stage.js`.
 
 ### The Count's Chess
 

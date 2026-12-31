@@ -46,11 +46,3 @@ def stand(V,out=.36,fwd=.10,bend=.10,root=np.zeros(3),legs=5.):
     ex={'tailL':(.9,0,0),'tailR':(-.9,0,0),'back':(0,0,-.6),'front':(0,0,.7)};h=piv[0]
     pv=[piv[0]+np.array([.8,.5,0]),piv[0]+np.array([-.8,.5,0]),piv[0]+np.array([0,.6,-.9]),piv[0]+np.array([0,.6,.9]),np.array([0,piv[ID['neck'],1]-.1,piv[ID['neck'],2]-.6]),piv[ID['head']]+np.array([0,1.6,0]),piv[ID['head']]+np.array([0,-.35,.35]),piv[ID['handL']]+np.array([0,-.95,.18]),piv[ID['handR']]+np.array([0,-.95,.18])]
     return r,P,W,np.concatenate([piv,np.array(pv)])
-if __name__=='__main__':
-    import look;from PIL import Image
-    V,T,F=person('male',.35,extra={'head/head-fat-decr':.4});r,P,W,piv=stand(V);s=look.scene(520,10);a,b,_=look.pick(P,F,['body']);look.mesh('b',a,b,look.skin(),1);print({n:piv[i].round(2).tolist() for n,i in ID.items()});print('height',P[:13380,1].max().round(2))
-    for p,q,e in(((-12,20,16),(1,.8,.6),4500),((10,12,16),(1,.8,.6),2500),((4,22,-12),(.5,.65,1),4000)):look.lamp(p,q,e,2)
-    for i,(e,t,f) in enumerate([((0,9,44),(0,8.4,0),24),((40,10,8),(0,8.4,0),24),((0,38,34),(0,8,0),24)]):look.camera(e,t,f);look.shot(f'/tmp/_{i}.png')
-    c=Image.new('RGB',(1560,520))
-    for i in range(3):c.paste(Image.open(f'/tmp/_{i}.png').convert('RGB'),(i*520,0))
-    c.save('/home/claude/count/w.png')

@@ -12,7 +12,7 @@ import {Fx} from '../shared/fx.js';
 import {camp} from './camp.js';
 import * as S from './ui.js';
 const TAU=Math.PI*2,FAR=19,TILT=1.0,data={stubs:0,up:{},won:[],best:{},hero:'watchman',worn:{},bag:[],moon:{},set:{},...save.data()},store=()=>save.store(data);
-let run,st,mats,fx,moon,hemi,lamp,hero,site=null,near=[],hold=0,demo=true,cx=0,cz=0,cvx=0,cvz=0,zoom=1,hurt=0,flash=0,flare=0,stop=0,slow=0,combo=0,dealing=false,gone=[],view={w:5,t:9,b:7},aim=null,aimT=0,traces=0;
+let run,st,mats,fx,moon,hemi,lamp,hero,site=null,near=[],hold=0,demo=true,cx=0,cz=0,cvx=0,cvz=0,zoom=1,hurt=0,flash=0,flare=0,stop=0,slow=0,combo=0,intro=0,dealing=false,gone=[],view={w:5,t:9,b:7},aim=null,aimT=0,traces=0;
 const H={},C={},FOG={k:0,color:new T.Color(),light:new T.Color(),lamp:V(0,1,0),glow:new T.Color()};
 /* ---------- figures: fetched once, when an area needs them ---------- */
 const files={},fetchFigure=n=>files[n]??=unpack(new URL(`cast/${n}.bin`,import.meta.url).href+new URL(import.meta.url).search);
@@ -30,8 +30,10 @@ function picture(L=st?.L){if(!L)return;G.grade({exp:pic('exp'),contrast:1.05*pic
 const shake=v=>{G.shake=Math.max(G.shake,v*pic('shake'))};
 function lights(L,dark){G.scene.fog=new T.FogExp2(L.fog[0],L.fog[1]*.62);G.scene.background=new T.Color(L.fog[0]);moon.color.set(L.moon[0]);moon.intensity=L.moon[1];hemi.color.set(L.sky[0]);hemi.groundColor.set(L.sky[1]);hemi.userData.i=hemi.intensity=L.sky[2];RIM.value.set(L.moon[0]).multiplyScalar(dark?.30:.40);M.RIM.value.copy(RIM.value).multiplyScalar(.65);FOG.color.set(L.fog_[1]);FOG.light.set(L.fog_[2]).multiplyScalar(.36);picture(L)}
 /* ---------- a new night ---------- */
-async function enter(ai,o={}){const a=AREAS[ai];await Promise.all([people(a),dress(o.hero||'watchman')]);st?.free();site=null;run=new Run(ai,o);st=stage(G.r,mats,a,run.map);G.scene.add(st.root);G.flames=st.flames?[st.flames]:[];const L=LOOK[a.id];lights(L,a.dark);lamp.color.set(run.who.light);FOG.glow.set(run.who.light);lamp.userData.i=34*(L.lamp||1);cx=cz=cvx=cvz=0;zoom=1;gone=[];dealing=false;fx.clear();hurt=flash=flare=stop=slow=0;aim=null;G.blur(false);G.focus=0;for(const k in H)H[k].count=0;sight()}
-async function begin(ai,m=0){hold=1;walk(false);const w=await S.gate(AREAS[ai].name);demo=false;await enter(ai,{up:data.up,hero:data.hero,worn:data.worn,moon:m});tools();await G.r.compileAsync(G.scene,G.cam);w.remove();document.body.classList.remove('busy');walk(true);hold=0;Snd.door();say(`${AREAS[ai].name}. ${AREAS[ai].text}`,'',4)}
+async function enter(ai,o={}){const a=AREAS[ai];await Promise.all([people(a),dress(o.hero||'watchman')]);st?.free();site=null;run=new Run(ai,o);st=stage(G.r,mats,a,run.map);G.scene.add(st.root);G.flames=st.flames?[st.flames]:[];const L=LOOK[a.id];lights(L,a.dark);lamp.color.set(run.who.light);FOG.glow.set(run.who.light);lamp.userData.i=34*(L.lamp||1);cx=cz=cvx=cvz=0;zoom=1;gone=[];dealing=false;fx.clear();hurt=flash=flare=stop=slow=intro=0;aim=null;G.blur(false);G.focus=0;for(const k in H)H[k].count=0;sight()}
+/** seconds the camera takes to rise from beside you to above you */
+const INTRO=2.6;
+async function begin(ai,m=0){hold=1;walk(false);const w=await S.gate(AREAS[ai].name);demo=false;await enter(ai,{up:data.up,hero:data.hero,worn:data.worn,moon:m});tools();await G.r.compileAsync(G.scene,G.cam);w.remove();Snd.door();say(`${AREAS[ai].name}. ${AREAS[ai].text}`,'',4.4);if(!calm){intro=INTRO;await wait(INTRO-.25)}document.body.classList.remove('busy');walk(true);hold=0}
 /** by the fire: choose who you are, what you wear and where you go */
 async function gather(tab){hold=1;demo=false;walk(false);const w=run?await S.gate('the fire'):null;gone=[];if(run)for(const k in H)H[k].count=0;run=null;for(const k in C)C[k].count=0;for(const l of[H,C])for(const k in l)l[k].flush();fx.clear();fx.begin();fx.end(0,G.cam,G.cam.fov,innerHeight,TILT);if(hero){hero.mesh.count=0}st?.free();
  site=await camp({mats,data,store,tab,moon,lamp,near,fetchFigure,picture,PICTURE,fx});st=site.stage;lights(LOOK.camp);document.body.classList.add('camp');w?.remove();const c=await site.done;document.body.classList.remove('camp');site.free();return begin(c.ai,c.moon)}
@@ -54,7 +56,7 @@ function controls(){const pad=el('div',{id:'pad'}),b=document.body;pad.innerHTML
  addEventListener('pointermove',e=>{if(e.pointerId===stick)drag(e);else if(mouse&&e.pointerType==='mouse')mouse=[e.clientX,e.clientY]});for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(e.pointerId===stick)drop();if(e.pointerType==='mouse')mouse=null});
  addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(KEYS[e.code]){down.add(e.code);if(!hold&&!demo)e.preventDefault()}if(hold||demo||e.repeat)return;if(e.code==='Space'){e.preventDefault();roll()}else if(e.code==='KeyE'||e.code==='KeyF'||e.code==='Enter'){e.preventDefault();power()}else if(e.code==='Escape'||e.code==='KeyP')pause()});addEventListener('keyup',e=>down.delete(e.code));addEventListener('blur',()=>{down.clear();mouse=null;drop()});document.addEventListener('visibilitychange',()=>{if(!document.hidden||demo||!run||site)return;if(run.state==='run'&&run.t>20)pay();pause()});addEventListener('resize',()=>requestAnimationFrame(()=>site?site.sight():sight()))}
 /** the power button shows the power of whoever you are */
-function tools(){const p=$('power'),P=POWERS[run.who.p];p.replaceChildren(S.icon(run.who.p),el('small',{textContent:P.n}));p.setAttribute('aria-label',P.n)}
+function tools(){const p=$('power'),P=POWERS[run.who.p];p.replaceChildren(S.icon(run.who.p),el('small',{textContent:P.n}),el('kbd',{textContent:'E'}));p.setAttribute('aria-label',P.n)}
 function roll(){if(!hold&&!demo&&run)run.roll()}
 function power(){if(!hold&&!demo&&run)run.power()}
 function steer(){let x=pull[0],z=pull[1];for(const k of down){x+=KEYS[k][0];z+=KEYS[k][1]}if(mouse){const[a,b]=G.screen(V(run.x,.6,run.z)),dx=mouse[0]-a,dy=mouse[1]-b,l=Math.hypot(dx,dy);if(l>16){x=dx/l;z=dy/l}}const l=Math.hypot(x,z);if(l>1){x/=l;z/=l}run.mx=x;run.mz=z}
@@ -102,7 +104,7 @@ function happen(e){if(demo&&!SHOW.has(e.k))return;const x=e.x??run.x,z=e.z??run.
  case'poor':say(`${e.o.k==='chest'?'This chest':'This locker'} needs ${e.n} silver`,'',1.8);sfx('poor',400,()=>Snd.wood(.9,.25,1.2));break;
  case'level':cards();break;
  case'lost':fx.burst(run.x,1,run.z,40,{v:3,up:4,c:HOT,s:.18,l:1.2});Snd.puff();Snd.bad();if(!calm)slow=1;end('lost');break;
- case'won':flash=calm?0:1;Snd.strike(2);for(const f of run.foes)gone.push({...f,t:-R()*1.2});run.foes=[];run.bad=[];run.warn=[];end('won')}}
+ case'won':flash=calm?0:1;hero.act('power');Snd.strike(2);for(const f of run.foes)gone.push({...f,t:-R()*1.2});run.foes=[];run.bad=[];run.warn=[];end('won')}}
 /** the six powers: light, smoke and sound; what they do is up to rules.js */
 function powered(e){const{x,z,r}=e;hero.act('power');freeze(.07);shake(.8);zoom=Math.min(zoom,.95);
  if(e.p==='flare'){flare=1;if(!calm)flash=1;fx.wave(x,z,r,HOT,.7);fx.wave(x,z,r*.7,HOLY,.5,0,0,0,.5);fx.burst(x,1.2,z,70,{v:8,up:4,c:HOT,s:.24,l:.8});fx.trace.add(2,x,z,2.1,2.1,0,20,[.016,.012,.010],.75);Snd.match();Snd.noise(1.1,{f:900,to:90,v:.8,type:'lowpass',a:.01})}
@@ -158,7 +160,7 @@ function show(dt,t){const light=G.level<2;for(const k in H){H[k].count=0;H[k].li
  const w=moon.shadow.camera.right*2/(moon.shadow.mapSize.x||1024),mx=Math.round(cx/w)*w,mz=Math.round((cz-1.5)/w)*w;moon.position.set(mx-9,24,mz-7);moon.target.position.set(mx,0,mz);moon.target.updateMatrixWorld();st.follow(cx,cz-1.5,innerHeight*G.r.getPixelRatio()/(2*Math.tan(G.cam.fov*Math.PI/360)));
  const l=st.spots.map(p=>[Math.hypot(p[0]-r.x,p[2]-r.z),p]).sort((a,b)=>a[0]-b[0]);near.forEach((n,i)=>{if(i===2&&boss){n.color.set(boss.mad?'#ff3a14':'#ff5a30');n.userData.i=boss.mad?26:15;n.position.set(boss.x,1.6*boss.big,boss.z+1);return}n.color.set('#ff9a48');const p=l[i];n.userData.i=p?16*clamp((13-p[0])/4,0,1):0;if(p)n.position.set(...p[1])});flash=Math.max(0,flash-dt*3.6);flare=Math.max(0,flare-dt*1.5);hemi.intensity=hemi.userData.i*(1+flash*1.8);
  fx.end(dt,G.cam,G.cam.fov,innerHeight*G.r.getPixelRatio(),TILT);
- zoom+=((boss?1.05:1)-zoom)*Math.min(1,dt*2.2);
+ zoom+=((!alive?.60:r.state==='won'?.74:boss?1.05:1)-zoom)*Math.min(1,dt*(alive&&r.state==='run'?2.2:1.5));
  // bars on the page
  if(!demo){S.bars(r);hurt=Math.max(0,hurt-dt*2.6);const low=r.hp<r.S.max*.3&&alive?.35+.15*Math.sin(t*5):0;$('hurt').style.opacity=Math.max(hurt*.9,low).toFixed(2);const[x,y]=G.screen(V(r.x,-.1,r.z)),L=$('life');L.style.transform=`translate(${(x-29).toFixed(1)}px,${(y+12).toFixed(1)}px)`;L.firstChild.style.transform=`scaleX(${Math.max(0,r.hp/r.S.max).toFixed(3)})`;L.classList.toggle('low',r.hp<r.S.max*.3);
   let c=null,cd=99;if(r.silver>=r.price)for(const o of r.things)if(o.on&&o.k==='chest'){const d=Math.hypot(o.x-r.x,o.z-r.z);if(d<cd){cd=d;c=o}}for(const s of r.souls)if(s.k==='gear'){c=s;cd=Math.hypot(s.x-r.x,s.z-r.z)}const W=$('way');W.classList.toggle('on',!!c&&cd>5);if(c&&cd>5){const a=Math.atan2(c.z-r.z,c.x-r.x);W.style.transform=`translate(${(x+Math.cos(a)*92-17).toFixed(1)}px,${(y-22+Math.sin(a)*80-17).toFixed(1)}px)`;W.style.setProperty('--a',a+'rad')}}}
@@ -169,7 +171,10 @@ function frame(dt,t){FOG.moon=moon;G.fog(G.level>0||FOG.k>0?FOG:null);if(site)re
  const real=dt;if(stop>0){stop-=dt;dt*=.05}else if(slow>0){slow-=dt;dt*=.32}
  if(demo){run.safe=9;robot(run)}else if(!hold)steer();if(!hold){run.step(dt);const e=run.ev;run.ev=[];for(const x of e)happen(x);if(run.prize&&run.state==='run'&&!hold&&!demo)prize();else if(run.find&&!hold&&!demo)found();if(!demo&&!hold)tips()}
  // the camera hangs on a spring: it follows a little late and looks ahead
- const k=34,c=11,n=Math.min(real,.04),ax=run.x+run.mx*.9,az=run.z+run.mz*.9;cvx+=(k*(ax-cx)-c*cvx)*n;cvz+=(k*(az-cz)-c*cvz)*n;cx+=cvx*n;cz+=cvz*n;const o=G.off,F=FAR*zoom;G.eye.set(cx+o[0],Math.sin(TILT)*F,cz+o[1]+Math.cos(TILT)*F);G.aim.set(cx+o[0],.4,cz+o[1]);show(dt,t)}
+ const k=34,c=11,n=Math.min(real,.04),ax=run.x+run.mx*.9,az=run.z+run.mz*.9;cvx+=(k*(ax-cx)-c*cvx)*n;cvz+=(k*(az-cz)-c*cvz)*n;cx+=cvx*n;cz+=cvz*n;const o=G.off,F=FAR*zoom;G.eye.set(cx+o[0],Math.sin(TILT)*F,cz+o[1]+Math.cos(TILT)*F);G.aim.set(cx+o[0],.4,cz+o[1]);
+ if(intro>0){intro-=real;const u=clamp(1-intro/INTRO,0,1),q=u*u*u*(u*(6*u-15)+10);LOW.set(cx+1.5-.5*u,1.35+.4*u,cz+(innerWidth>innerHeight?6.4:5));G.eye.lerpVectors(LOW,G.eye,q);LOW.set(cx,1.2,cz-.6);G.aim.lerpVectors(LOW,G.aim,q)}
+ show(dt,t)}
+const LOW=V(0,0,0);
 /** the sky, only seen as a reflection */
 function heaven(){const s=new T.Scene();s.add(new T.Mesh(new T.SphereGeometry(50,24,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){vec3 d=normalize(p);float m=smoothstep(.9900,.9955,dot(d,normalize(vec3(-.35,.9,-.3)))),h=smoothstep(.90,1.,dot(d,normalize(vec3(-.35,.9,-.3))));gl_FragColor=vec4(mix(vec3(.05,.04,.035),mix(vec3(.12,.16,.26),vec3(.03,.05,.11),d.y),smoothstep(-.1,.1,d.y))+vec3(3.6,4.2,5.4)*m+vec3(.06,.08,.12)*h*h,1.);}'})));return s}
 open({home:'#garden',sharp:true,slow:21,textures:['wood','stone','marble'],lines:['Looking for the garden gate','The gate squeaks','Something moves in the grass'],env:[0,1,0],envPower:.9,envScene:heaven,play:'Go outside',

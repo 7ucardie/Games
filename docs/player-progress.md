@@ -1,6 +1,6 @@
 # Player progress: now and later
 
-This is the design for keeping a player's progress. Part 1 is built. Parts 2 and 3 are plans.
+This is the design for keeping a player's progress. Parts 1 and 2 are built. Part 3 is a plan.
 
 ## 1. Now: in the browser
 
@@ -20,7 +20,7 @@ You ring the bell, the house asks your name, and everything you do is kept under
 The browser entry is called `haunted-house`. Rules for every game:
 
 - `best` holds one whole number per game folder. Higher is better.
-- `save` holds whatever else a game wants to remember for this player, one block per game folder. The Garden Nights keeps its candle stubs, bought tools and open nights there.
+- `save` holds whatever else a game wants to remember for this player, one block per game folder. The Garden Nights keeps its candle stubs, bought tools, open nights, gear, chosen character and picture settings there.
 - A saved game that is still going on gets its own entry: `<folder>-save@<name>`. Without a name it is `<folder>-save`.
 - Games in `shared/` get this for free through `save` in `shared/shell.js`.
 - Somebody who starts a game without ringing the bell plays as `Guest`. The first new name takes over what the guest did.
@@ -31,9 +31,11 @@ What this can't do:
 - A name is not a password. Anybody on the same device can play as Mia.
 - Safari erases what a site saved after seven days of using Safari without visiting that site. A site that was added to the home screen does not have this problem.
 
-## 2. First step later: take it with you, without a server
+## 2. Take it with you, without a server
 
-A button "Take my progress with me" turns one player into a file or a code. On the other device you choose "I have a key". Both sides are merged with the rules in part 3. This needs no server and no account, and it protects against Safari.
+By the fire in The Garden Nights, under "More", one player's progress in all games goes into a file (`haunted-house-mia.json`) or into a piece of text to copy. On the other device you load the file or paste the text. The game shows whose save it is and asks before it replaces what that browser knew about that player. Nothing is merged yet. This needs no server and no account, and it protects against Safari.
+
+The code is in `shared/progress.js`, so other games and the lobby can use it too. What comes in is checked: only numbers, words, lists and boxes, and nothing too big.
 
 ## 3. Online
 

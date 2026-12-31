@@ -1,5 +1,5 @@
 // parts/ (raw arrays from the tailor) -> a small file per figure for the game: node pack.mjs parts out-folder [names]
-import fs from 'fs';import zlib from 'zlib';import {MeshoptSimplifier as S,MeshoptEncoder as M} from '/home/claude/node_modules/meshoptimizer/index.js';
+import fs from 'fs';import zlib from 'zlib';import {MeshoptSimplifier as S,MeshoptEncoder as M} from 'meshoptimizer';
 await S.ready;await M.ready;const [,,dir,out,...only]=process.argv,J=JSON.parse(fs.readFileSync(dir+'/parts.json')),rd=(f,A)=>{const b=fs.readFileSync(`${dir}/${f}`);return new A(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))};
 let chunks=[],at=0;const put=u8=>{const o=at;chunks.push(u8);at+=u8.length;return o};
 /** whole numbers -> difference with the one before -> low bytes, then high bytes: that packs small */
