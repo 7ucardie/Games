@@ -13,14 +13,18 @@ void main(){
   for(int i=0;i<TAPS;i++){ float f=(float(i)+.5+fract((c.y*4.+c.x)*.7548))/float(TAPS), a=a0+float(i)*2.39996; vec2 q=u+vec2(cos(a),sin(a))*f*.17/(-P.z*tan2);
     vec3 v=pos(q)-P; float m=dot(v,v); o+=max(0.,dot(v,N)/sqrt(m+1e-5)-.12)*smoothstep(.09,.0,m*1.6); }
   gl_FragColor=vec4(vec3(clamp(1.-o*2.1/float(TAPS),0.,1.)),1.); }`;
+// ok(): a calculation without an answer (NaN) in one pixel would spread through the glow and turn the whole picture black, which is what iPhones do
+const OK = 'vec3 ok(vec3 c){uvec3 b=floatBitsToUint(c)&0x7f800000u;return b.x==0x7f800000u||b.y==0x7f800000u||b.z==0x7f800000u?vec3(0.):c;}';
 const DOWN = `varying vec2 u; uniform sampler2D t; uniform vec2 px; uniform float drempel;
-void main(){ vec3 c=vec3(0.); float w=0.; for(int i=0;i<4;i++){ vec3 s=min(texture2D(t,u+px*(vec2(float(i/2),float(i-(i/2)*2))*2.-1.)).rgb,vec3(30.)); float l=1./(1.+max(s.r,max(s.g,s.b))); c+=s*l; w+=l; }
+${OK}
+void main(){ vec3 c=vec3(0.); float w=0.; for(int i=0;i<4;i++){ vec3 s=min(ok(texture2D(t,u+px*(vec2(float(i/2),float(i-(i/2)*2))*2.-1.)).rgb),vec3(30.)); float l=1./(1.+max(s.r,max(s.g,s.b))); c+=s*l; w+=l; }
   c/=w; float b=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*max(0.,b-drempel)/max(b,1e-4),1.); }`;
 const BLUR = `varying vec2 u; uniform sampler2D t; uniform vec2 px; void main(){ vec3 c=texture2D(t,u).rgb*.227; c+=(texture2D(t,u+px*1.385).rgb+texture2D(t,u-px*1.385).rgb)*.316; c+=(texture2D(t,u+px*3.231).rgb+texture2D(t,u-px*3.231).rgb)*.0703; gl_FragColor=vec4(c,1.); }`;
 const EIND = `precision highp float; varying vec2 u; uniform sampler2D t,d,ao,b1,b2; uniform vec2 nf, px, aopx, scherp; uniform float tijd, bel, dof, flits, bloed;
 float lin(float x){ float z=x*2.-1.; return 2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x)); }
 float coc(vec2 p){ float z=lin(texture2D(d,p).x); return clamp(max(scherp.x-z,0.)*1.6+max(z-scherp.y,0.)*.62,0.,1.); }
-vec3 kleur(vec2 p){ vec3 c=min(texture2D(t,p).rgb,vec3(40.));
+${OK}
+vec3 kleur(vec2 p){ vec3 c=min(ok(texture2D(t,p).rgb),vec3(40.));
 #ifdef USE_AO
   float a=(texture2D(ao,p+aopx*vec2(-1.,-1.)).r+texture2D(ao,p+aopx*vec2(1.,-1.)).r+texture2D(ao,p+aopx*vec2(-1.,1.)).r+texture2D(ao,p+aopx).r)*.25; c*=mix(vec3(.05,.035,.03),vec3(1.),a);
 #endif

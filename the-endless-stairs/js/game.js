@@ -2,8 +2,8 @@
 import * as T from 'three';
 import {Post} from './post.js';
 import {U,V,calm,rnd} from './kit.js';
-import {Run,RULES,candleLife,darkTime} from './rules.js';
-import {world,at,A,RISE,RI,STAND,EYE} from './world.js';
+import {Run,RULES,darkTime} from './rules.js';
+import {world,at,RISE,STAND,EYE} from './world.js';
 import {Snd} from './audio.js';
 /* progress is kept per player name, asked at the front door of the house */
 const who=(()=>{try{return JSON.parse(localStorage.getItem('haunted-house'))?.player}catch{}})(),mine=k=>who?k+'@'+who:k;
@@ -25,13 +25,13 @@ function view(dt,t){const a=cur,e=at(a,STAND,EYE);eye.copy(e);const p=w/h<.8;loo
 /* ---------- playing ---------- */
 const busy=()=>state!=='PLAY'||pause||!!act||run.over;
 const WORD={solid:'solid',creak:'creaks',crack:'CRACK'};
-function test(d){if(busy())return;const n=run.n+d,q=run.test(d);act={type:'test',t:0,d:RULES.test,n,q,hit:false}}
-function move(d){if(busy())return;W.reach=-99;const from=run.n,o=run.move(d);act={type:'move',t:0,d:d>1?RULES.jump:RULES.step,d2:d,from,to:from+d,o};lookTo=0;if(d>1)Snd.foot(1.2)}
+function test(d){if(busy())return;const n=run.n+d,q=run.test(d);act={type:'test',t:0,d:RULES.test,n,q,hit:false};W.feet('test',n,act.d,run.n)}
+function move(d){if(busy())return;W.reach=-99;const from=run.n,o=run.move(d);act={type:'move',t:0,d:d>1?RULES.jump:RULES.step,d2:d,from,to:from+d,o};W.feet('walk',from+d,act.d);lookTo=0;if(d>1)Snd.foot(1.2)}
 /** tapping a step: first tap tests it, second tap goes there */
 function tapStep(d){if(run.stairs.get(run.n+d).heard)move(d);else test(d)}
 function land(a){const o=a.o;if(o.ok){cur=o.n;W.puff(at(o.n,STAND,.03),a.d2>1?7:3,.5,.2);if(a.d2>1)shake=Math.max(shake,2);passed(o);return}
- Snd.snap();W.chips(o.n,34);shake=13;W.dip(o.n,0);if(o.dead){fall={t:0,y:0,from:o.n};state='FALL';act=null;Snd.fall();Snd.shriek();W.showHand=false;return}
- Snd.grab();say('You caught the railing.','bad');act={type:'slip',t:0,d:1.75,from:o.n,to:o.to,o};hud()}
+ Snd.snap();W.chips(o.n,34);shake=13;W.dip(o.n,0);if(o.dead){fall={t:0,y:0,from:o.n};state='FALL';act=null;Snd.fall();Snd.shriek();W.showHand=false;W.feet();return}
+ Snd.grab();say('You caught the railing.','bad');act={type:'slip',t:0,d:1.75,from:o.n,to:o.to,o};W.feet();hud()}
 function passed(o){if(o.candles){Snd.light();flame=1;say('A fresh candle.','good')}W.watch(null);W.reach=run.n;W.place(run,cur);hud();tags();if(run.n>=nextScare)scare()}
 /* ---------- scares ---------- */
 function scare(){nextScare=run.n+Math.round(rnd(8,17));if(!scares)return;const near=W.pics.filter(g=>g.visible&&g.userData.n>=run.n+1&&g.userData.n<=run.n+6)[0],kinds=near?['lunge','lunge','bats','fall','gust','bulge']:['bats','fall','gust','bulge','whisper'];let k=kinds[Math.random()*kinds.length|0];if(scareI===0)k=near?'lunge':'fall';scareI++;doScare(k,near)}
@@ -46,7 +46,7 @@ function show(html,go){$('ov').innerHTML=html;$('ov').className='on';const b=$('
 function hide(){$('ov').className='';$('ov').innerHTML='';document.activeElement?.blur?.()}
 const how=()=>'<ul>'+HOW.map(([a,b])=>`<li><b>${a}.</b> ${b}</li>`).join('')+'</ul>',opt=()=>`<label><input type="checkbox" id="scares"${scares?' checked':''}> Jump scares</label>`;
 function menu(){state='MENU';W.reach=-99;document.body.dataset.state='MENU';show(`<div class="card"><h1>The Endless Stairs</h1><p class="lead">Can you make your way down?</p>${how()}<div class="row"><button id="go" class="go">Go down</button>${opt()}</div><p class="small">${best?'Deepest so far: '+best+' steps.':'Best with sound. Turn off silent mode on your phone.'}</p></div>`,start)}
-function start(){run=new Run();cur=0;act=null;fall=null;flame=1;gust=0;black=0;shake=0;look=lookTo=0;nextScare=Math.round(rnd(6,10));scareI=0;pause=false;W.showHand=true;W.watch(null);W.boot(null);W.place(run,0);state='PLAY';W.reach=0;W.place(run,0);document.body.dataset.state='PLAY';hide();hud();tags();Snd.light();say('Tap a step to test it with your toe.')}
+function start(){run=new Run();cur=0;act=null;fall=null;flame=1;gust=0;black=0;shake=0;look=lookTo=0;nextScare=Math.round(rnd(6,10));scareI=0;pause=false;W.showHand=true;W.watch(null);W.feet('stand',0);W.place(run,0);state='PLAY';W.reach=0;W.place(run,0);document.body.dataset.state='PLAY';hide();hud();tags();Snd.light();say('Tap a step to test it with your toe.')}
 function over(){state='OVER';document.body.dataset.state='OVER';const n=run.n,rec=n>best;if(rec){best=n;store.set('best',best);noteBest('the-endless-stairs',best)}Snd.crash(1);show(`<div class="card end"><h1>You fell.</h1><p class="big">${n} <span>steps down</span></p><p class="lead">${(n*RISE).toFixed(1)} metres. ${rec?'Your deepest yet.':'Your deepest: '+best+' steps.'} The bottom was still nowhere in sight.</p><div class="row"><button id="go" class="go">Try again</button>${opt()}</div><p class="small"><a href="../#hall">Back to the haunted house</a></p></div>`,start)}
 function setPause(v){if(state!=='PLAY'||v===pause)return;pause=v;if(v)show(`<div class="card"><h1>Paused</h1>${how()}<div class="row"><button id="go" class="go">Continue</button>${opt()}</div><p class="small"><a href="../#hall">Back to the haunted house</a></p></div>`,()=>setPause(false));else hide()}
 
@@ -76,19 +76,19 @@ function step(dt){
  if(ev==='dark'){Snd.out_();say('Your candle is out. Something is coming down.','bad')}
  if(run.candle===0&&!run.over){const k=run.dark/darkTime(run.n);W.watch(run.n-1-Math.ceil((1-k)*4)+(k>.5?4:3));beat-=dt;if(beat<0){Snd.heart(.6+k*.6);beat=1-.55*k}}else if(run.candle<.25){beat-=dt;if(beat<0){Snd.heart(.45);beat=1.1}}
  if(ev==='caught'){Snd.shriek();Snd.light();shake=12;W.watch(null);W.bulge(run.n+2);say('It touched you. You light the last stub.','bad');hud()}
- if(ev==='dead'){Snd.shriek();fall={t:0,y:0,from:run.n};state='FALL';act=null;Snd.fall();W.showHand=false;hud();return}
+ if(ev==='dead'){Snd.shriek();fall={t:0,y:0,from:run.n};state='FALL';act=null;Snd.fall();W.showHand=false;W.feet();hud();return}
  if(act){const a=act;a.t+=dt;const k=Math.min(1,a.t/a.d);
-  if(a.type==='test'){const p=at(a.n,STAND-.12,.012),dn=k<.42?(1-k/.42)*.34:k<.62?0:(k-.62)/.38*.34;W.boot(p,dn,-(a.n*A)+Math.PI);if(!a.snd&&a.t>=.42*a.d-Snd.delay){a.snd=true;Snd[a.q]()}if(k>.42&&!a.hit){a.hit=true;if(a.q==='crack'){W.puff(at(a.n,STAND,-.12),12,.7,.2);W.chips(a.n,3);shake=Math.max(shake,2)}else W.puff(at(a.n,STAND,.01),a.q==='creak'?4:2,.3,.13);tags()}W.dip(a.n,k>.42&&k<.8?{solid:.002,creak:.014,crack:.045}[a.q]*Math.sin((k-.42)/.38*Math.PI):0);W.place(run,cur)}
-  else if(a.type==='move'){if(!a.snd&&a.t>=.8*a.d-Snd.delay){a.snd=true;Snd.foot(a.d2>1?.85:1);if(a.o.ok&&run.stairs.get(a.o.n).creak)Snd.slip(.06,20,.8)}/* the shoe lands at .8 */const e=k*k*(3-2*k);cur=lerp(a.from,a.to,e);const f=at(lerp(a.from,a.to,Math.min(1,k*1.25)),STAND-.14,.012+Math.sin(Math.min(1,k*1.25)*Math.PI)*.16);W.boot(k<.85?f:null,0,-(cur*A)+Math.PI);W.place(run,cur)}
-  else if(a.type==='slip'){cur=k<.55?a.from:lerp(a.from,a.to,(k-.55)/.45);W.boot(null);W.place(run,cur)}
-  if(k>=1){act=null;W.boot(null);if(a.type==='move')land(a);else if(a.type==='slip'){cur=a.to;Snd.foot(.8);passed(a.o)}}}
+  if(a.type==='test'){if(!a.snd&&a.t>=.42*a.d-Snd.delay){a.snd=true;Snd[a.q]()}if(k>.42&&!a.hit){a.hit=true;if(a.q==='crack'){W.puff(at(a.n,STAND,-.12),12,.7,.2);W.chips(a.n,3);shake=Math.max(shake,2)}else W.puff(at(a.n,STAND,.01),a.q==='creak'?4:2,.3,.13);tags()}W.dip(a.n,k>.42&&k<.8?{solid:.002,creak:.014,crack:.045}[a.q]*Math.sin((k-.42)/.38*Math.PI):0);W.place(run,cur)}
+  else if(a.type==='move'){if(!a.snd&&a.t>=.8*a.d-Snd.delay){a.snd=true;Snd.foot(a.d2>1?.85:1);if(a.o.ok&&run.stairs.get(a.o.n).creak)Snd.slip(.06,20,.8)}/* the shoe lands at .8 */const e=k*k*(3-2*k);cur=lerp(a.from,a.to,e);W.place(run,cur)}
+  else if(a.type==='slip'){cur=k<.55?a.from:lerp(a.from,a.to,(k-.55)/.45);W.place(run,cur)}
+  if(k>=1){act=null;if(a.type==='move')land(a);else if(a.type==='slip'){cur=a.to;W.feet('stand',cur);Snd.foot(.8);passed(a.o)}}}
 }
 function frame(now){requestAnimationFrame(frame);const real=(now-last)/1000,dt=Math.min(.05,real);last=now;adapt(real*1000);const t=U.t.value+=pause?0:dt;step(dt);shake=Math.max(0,shake-dt*22);view(dt,t);W.frame(pause?0:dt,t,cam,run,cur,flame);
  $('candle').style.setProperty('--p',state==='PLAY'?run.candle:1);$('candle').classList.toggle('low',run.candle<.25);$('dark').style.opacity=Math.max(black,run.candle===0&&state==='PLAY'?.25+.2*Math.sin(t*2):0);
- if(state==='PLAY')for(const d of[1,2]){const e=$('t'+d),[x,y]=project(run.n+d,STAND-.05,.05);e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`;e.style.opacity=act&&act.type!=='test'?0:1}
+ if(state==='PLAY')for(const d of[1,2]){const e=$('t'+d),[x,y]=project(run.n+d,STAND+.32,.05)/* next to your shoe, not on it */;e.style.transform=`translate(${Math.max(42,x)}px,${y}px) translate(-50%,-50%)`;e.style.opacity=act&&act.type!=='test'?0:1}
  post.ap=.42;post.render(W.scene,cam,1.9,t)}
 async function boot(){r=new T.WebGLRenderer({canvas:G,antialias:false,powerPreference:'high-performance'});r.toneMapping=T.NoToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;cam=new T.PerspectiveCamera(62,1,.05,60);post=new Post(r);await new Promise(k=>setTimeout(k,30));W=world(r);
  {const g=new T.PMREMGenerator(r),e=new T.Scene(),b=(c,x,y,z,s)=>{const m=new T.Mesh(new T.SphereGeometry(s,16,12),new T.MeshBasicMaterial({color:c}));m.position.set(x,y,z);e.add(m)};e.background=new T.Color(.012,.012,.018);b(new T.Color(9,4.4,1.4),1.5,.5,1,.5);b(new T.Color(1.2,1.9,3.8),-4,3,-3,1.1);W.scene.environment=g.fromScene(e,.05).texture;W.scene.environmentIntensity=.8;g.dispose()}
- const g=r.getContext(),x=g.getExtension('WEBGL_debug_renderer_info'),gpu=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'';quality(/swiftshader|llvmpipe|software/i.test(gpu)?0:small?1:3);addEventListener('resize',size);W.place(run,0);await W.ready;await r.compileAsync(W.scene,cam);menu();$('load').remove();
- window.STAIRS={r,quality,get W(){return W},get run(){return run},get state(){return state},test,move,tapStep,doScare,pick,project,cam,start,setRun(o){run=o;cur=o.n;act=null;W.reach=o.n;W.place(run,cur);hud();tags()},still(dt=.02){const n=performance.now();last=n-dt*1000;const q=requestAnimationFrame;window.requestAnimationFrame=()=>0;frame(n);window.requestAnimationFrame=q}};last=performance.now();requestAnimationFrame(frame)}
+ const g=r.getContext(),x=g.getExtension('WEBGL_debug_renderer_info'),gpu=x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'';quality(/swiftshader|llvmpipe|software/i.test(gpu)?0:small?1:3);addEventListener('resize',size);W.place(run,0);await W.ready;/* the picture goes to the effects first, not to the screen: that is a different version of every shader */{const x=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType});r.setRenderTarget(x);const k=r.compileAsync(W.scene,cam);r.setRenderTarget(null);await k;x.dispose()}menu();$('load').remove();
+ window.STAIRS={r,quality,get W(){return W},get run(){return run},get state(){return state},test,move,tapStep,doScare,pick,project,cam,start,setRun(o){run=o;cur=o.n;act=null;W.feet('stand',cur);W.reach=o.n;W.place(run,cur);hud();tags()},still(dt=.02){const n=performance.now();last=n-dt*1000;const q=requestAnimationFrame;window.requestAnimationFrame=()=>0;frame(n);window.requestAnimationFrame=q}};last=performance.now();requestAnimationFrame(frame)}
 boot().catch(e=>{console.error(e);$('load').textContent='This browser cannot show the stairs (WebGL 2 required).'});

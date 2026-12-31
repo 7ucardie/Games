@@ -92,9 +92,20 @@ def ao(P,N,scene,far=1.3,n=96):
         p,m=P[i:i+4000],N[i:i+4000];h=np.where(np.abs(m[:,:1])<.8,[[1.,0,0]],[[0,1.,0]]);a=np.cross(m,h);a/=norm(a,axis=1)[:,None];b=np.cross(m,a);R=(D[None,:,0,None]*a[:,None]+D[None,:,1,None]*b[:,None]+D[None,:,2,None]*m[:,None]).reshape(-1,3);O=np.repeat(p+m*.012,n,0);d=scene.run(O.astype(np.float32),R.astype(np.float32),query='DISTANCE');o[i:i+4000]=np.clip(d/far,0,1).reshape(-1,n).mean(1)
     return o
 def noise1(x,y,f,s):return skin.fbm(np.stack([x*f,y*f,np.full_like(x,s*7.7)],-1),1.,3,s)
+def pack(parts,sc,to,M=np.ones(3)):
+    """all parts in one small file: what is in it (JSON), then the numbers; M mirrors"""
+    import json
+    J=dict(parts=[]);buf=b''
+    def put(a):
+        nonlocal buf
+        while len(buf)%4:buf+=b'\0'
+        o=len(buf);buf+=a.tobytes();return o
+    for p in parts:
+        sh=np.clip(ao(p.get('Q',p['P']),p.get('QN',p['N']),sc)*1.25,0,1)*p.get('shade',1.);pm=p['P']*M;nm=p['N']*M;t_=p['T'][:,::-1] if M.prod()<0 else p['T'];lo_,hi_=pm.min(0),pm.max(0);k=(hi_-lo_).max()/65535;b=p['uv'];ul=b.min(0);uk=np.maximum((b.max(0)-ul),1e-6)/65535
+        J['parts'].append(dict(name=p['name'],n=len(pm),t=len(t_)*3,lo=lo_.round(5).tolist(),k=float(k),ul=ul.round(5).tolist(),uk=uk.tolist(),pos=put(np.round((pm-lo_)/k).astype(np.uint16)),nor=put(np.concatenate([np.round(nm*127),np.zeros((len(nm),1))],1).astype(np.int8)),uv=put(np.round((b-ul)/uk).astype(np.uint16)),ao=put(np.uint8(sh*255+.5)),idx=put(t_.astype(np.uint16))));print(p['name'].ljust(8),len(pm),'points',len(t_),'triangles, shade %.2f'%sh.mean())
+    j=json.dumps(J,separators=(',',':')).encode();j+=b' '*(-len(j)%4);open(to,'wb').write(np.uint32([len(j)]).tobytes()+j+buf);print(os.path.basename(to),(len(buf)+len(j))//1024,'kB')
 def main(out):
     global NF
-    import json
     from embreex import rtcore_scene as rs
     from embreex.mesh_construction import TriangleMesh
     x=thumbfit();solve(BEND,x,SPLAY);off=place(r);P=r.skin(V)+off;wri=r.P['wrist.L']+off;elb=r.P['lowerarm01.L']+off;ax=un(elb-wri);NF=nailframes();M=np.array([-1,1,1.]);parts=[]
@@ -135,13 +146,5 @@ def main(out):
     sc=rs.EmbreeScene()
     for p in parts:TriangleMesh(sc,p['P'][p['T']].astype(np.float32))
     g=np.linspace(0,2*np.pi,48,endpoint=False);sp=np.array([[R_*np.cos(k),y,R_*np.sin(k)] for R_,y in((0,0),(.70,0),(.86,.13)) for k in g]);sq=np.array([[i*48+j,i*48+(j+1)%48,(i+1)*48+(j+1)%48,(i+1)*48+j] for i in range(2) for j in range(48)]);TriangleMesh(sc,sp[geo.tris(sq)].astype(np.float32))
-    J=dict(parts=[]);buf=b''
-    def put(a):
-        nonlocal buf
-        while len(buf)%4:buf+=b'\0'
-        o=len(buf);buf+=a.tobytes();return o
-    for p in parts:
-        sh=np.clip(ao(p['P'],p['N'],sc)*1.25,0,1);pm=p['P']*M;nm=p['N']*M;t_=p['T'][:,::-1];lo_,hi_=pm.min(0),pm.max(0);k=(hi_-lo_).max()/65535;b=p['uv'];ul=b.min(0);uk=np.maximum((b.max(0)-ul),1e-6)/65535
-        J['parts'].append(dict(name=p['name'],n=len(pm),t=len(t_)*3,lo=lo_.round(5).tolist(),k=float(k),ul=ul.round(5).tolist(),uk=uk.tolist(),pos=put(np.round((pm-lo_)/k).astype(np.uint16)),nor=put(np.concatenate([np.round(nm*127),np.zeros((len(nm),1))],1).astype(np.int8)),uv=put(np.round((b-ul)/uk).astype(np.uint16)),ao=put(np.uint8(sh*255+.5)),idx=put(t_.astype(np.uint16))));print(p['name'].ljust(7),len(pm),'points',len(t_),'triangles, shade %.2f'%sh.mean())
-    j=json.dumps(J,separators=(',',':')).encode();j+=b' '*(-len(j)%4);open(os.path.join(out,'hand.bin'),'wb').write(np.uint32([len(j)]).tobytes()+j+buf);print('hand.bin',(len(buf)+len(j))//1024,'kB, pictures',[os.path.getsize(os.path.join(out,f))//1024 for f in('hand.jpg','hand-n.jpg')],'kB')
+    pack(parts,sc,os.path.join(out,'hand.bin'),M);print('pictures',[os.path.getsize(os.path.join(out,f))//1024 for f in('hand.jpg','hand-n.jpg')],'kB')
 if __name__=='__main__':main(sys.argv[1] if len(sys.argv)>1 else '.')
