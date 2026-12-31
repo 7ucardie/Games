@@ -54,3 +54,4 @@ button:disabled{color:#8d8576;cursor:default;opacity:.7}
 #panel .row.fill>button{flex:1 1 150px;font-size:16px}
 /* a phone held sideways: the panel moves to the right-hand side */
 @media(orientation:landscape) and (max-height:500px){#panel{left:auto;top:62px;width:46vw;padding:8px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) 26px;background:linear-gradient(90deg,#04050a00,#04050ae6 30px);display:flex;flex-direction:column;overflow-y:auto;touch-action:pan-y}#panel>*{flex:none}#panel>:first-child{margin-top:auto}#reg{max-height:calc(100vh - 134px)}#say{left:27vw;max-width:50vw;font-size:16px}#title h1{font-size:40px}.grp{grid-template-columns:44px 1fr}}
+#panel:empty{display:none!important}

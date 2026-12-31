@@ -45,12 +45,13 @@
 | The Night Porter (upstairs, left wing) | `the-night-porter` | [Start](https://games.evandervecht.nl/the-night-porter/) |
 | The Last Séance (upstairs, right wing) | `the-last-seance` | [Start](https://games.evandervecht.nl/the-last-seance/) |
 | The Crow Keeper (garden) | `the-crow-keeper` | [Start](https://games.evandervecht.nl/the-crow-keeper/) |
+| The Garden Nights (garden) | `the-garden-nights` | [Start](https://games.evandervecht.nl/the-garden-nights/) |
 | The Endless Stairs (basement) | `the-endless-stairs` | [Start](https://games.evandervecht.nl/the-endless-stairs/) |
 | The East Wing (its own door) | `the-east-wing` | [Start](https://games.evandervecht.nl/the-east-wing/) |
 
 ## Lobby controls
 
-- **Outside:** tap the house or "Ring the bell". The house asks your name and keeps your progress under it, in this browser. The garden has its own button.
+- **Outside:** tap the house or "Ring the bell". The house asks your name and keeps your progress under it, in this browser. "Into the garden" walks you to a signpost with a board for every game out there.
 - **Inside:** drag up or down, scroll, or use W/S to walk. Drag sideways or use A/D to look around.
 - **Grand hall:** tap the West Wing door on the left to go in. The notice beside it lists the games. On the right are the East Wing door and, behind the pillar, the basement door. The staircase takes you to the upper floor, with a left wing and a right wing.
 - **Play:** tap a door, or a name at the bottom, and choose "Play". Your browser's back button returns you to the corridor you came from.
@@ -80,13 +81,23 @@ You can leave out `image`; the first letter of the name then appears on the door
 |---|---|---|
 | `"upper-left"` | Upper floor, left wing | as many as you like |
 | `"upper-right"` | Upper floor, right wing | as many as you like |
-| `"garden"` | A button outside, next to the bell | as many as you like |
+| `"garden"` | A board on the signpost in the garden | as many as you like, the post grows with them |
 | `"basement"` | Basement door in the grand hall | one |
 | `"east"` | East Wing door in the grand hall | one |
 
 ### The same look and sound
 
-The six newest games are built on `shared/`. It holds the title and loading screen, buttons, camera, sounds and set pieces, and it uses the wood, wallpaper, candles and portraits of the house itself. A new game then needs three files: `index.html`, `game.js` and `rules.js`. Copy `the-family-portraits/` for a short example. These games take their version from `version.txt`, so raise that number after a change.
+The seven newest games are built on `shared/`. It holds the title and loading screen, buttons, camera, sounds and set pieces, and it uses the wood, wallpaper, candles and portraits of the house itself. A new game then needs three files: `index.html`, `game.js` and `rules.js`. Copy `the-family-portraits/` for a short example. These games take their version from `version.txt`, so raise that number after a change.
+
+### More nights in the garden
+
+The Garden Nights is made to grow. Each night is one area, and the menu, unlocking and saving follow by themselves. For a new one:
+
+1. Add a block to `AREAS` in `the-garden-nights/rules.js`: name, size, which enemies come at what time, and the bosses. A new night at the end of the list opens when you survive the one before it.
+2. Add a layout with the same `id` to `LAYOUT`, and trees, graves or lanterns to scatter around to `FILL`, both in the same file.
+3. Add the light, mist and ground for that `id` to `LOOK` in `the-garden-nights/stage.js`.
+
+A new enemy needs a line in `FOES` (rules.js) and a figure in `models.js`. Weapons, spells, upgrades and things from chests are lists at the top of `rules.js`. That file draws nothing, so a script can play it thousands of times to check whether a night is still fair.
 
 ## Change the lobby
 
