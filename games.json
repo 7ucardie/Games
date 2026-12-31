@@ -58,6 +58,14 @@
     "door": "upper-left"
   },
   {
+    "folder": "the-counts-chess",
+    "name": "The Count's Chess",
+    "text": "Chess against Count Vesper, with pieces that walk and fight. Play the classic rules, or the house rules with hearts and powers. He cheats.",
+    "color": "#c8963e",
+    "image": "lobby/img/the-counts-chess.jpg",
+    "door": "upper-left"
+  },
+  {
     "folder": "the-last-seance",
     "name": "The Last Séance",
     "text": "Question a murdered spirit with a glass on a letter board. It lies about one thing only.",

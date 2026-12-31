@@ -1,11 +1,15 @@
 // One set of sounds for every game in the house. Everything is synthesized. Silence is the default; a gust of wind passes now and then.
-let c,m,nb,wind;const R=Math.random;
+let c,m,nb,wind,ear,ring,now;const R=Math.random,lines={};
 export const Snd={on:true,
  start(){if(c){if(c.state!=='running')c.resume().catch(()=>{});return}const K=window.AudioContext||window.webkitAudioContext;if(!K)return;c=new K();m=c.createGain();m.gain.value=Snd.on?.8:0;const l=c.createDynamicsCompressor();m.connect(l).connect(c.destination);
   nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
   const w=c.createBufferSource(),q=c.createBiquadFilter();wind=c.createGain();wind.gain.value=0;w.buffer=nb;w.loop=true;q.type='bandpass';q.frequency.value=380;q.Q.value=2.2;w.connect(q).connect(wind).connect(m);w.start();
   const blow=()=>{if(!document.hidden){const n=c.currentTime,d=3.5+R()*3;wind.gain.cancelScheduledValues(n);wind.gain.setValueAtTime(0,n);wind.gain.linearRampToValueAtTime(.05+R()*.07,n+d*.45);wind.gain.linearRampToValueAtTime(0,n+d)}setTimeout(blow,14000+R()*16000)};setTimeout(blow,3000)},
  set(v){Snd.on=v;if(m)m.gain.value=v?.8:0},
+ /** recorded lines, for instance voice/check.mp3 next to the game. fetchLine gets one early, line plays it, loud() says how loud it is right now */
+ fetchLine(u){return lines[u]??=fetch(u+(new URL(import.meta.url).search||'')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete lines[u];return null})},
+ async line(u,v=1){if(!c||!Snd.on)return;const a=await Snd.fetchLine(u);if(!a)return;try{const b=await c.decodeAudioData(a.slice(0)),s=c.createBufferSource(),g=c.createGain();if(!ear){ear=c.createAnalyser();ear.fftSize=1024;ring=new Float32Array(1024)}s.buffer=b;g.gain.value=v;s.connect(g).connect(m);g.connect(ear);now?.stop();now=s;s.onended=()=>{if(now===s)now=null};s.start()}catch{}},
+ loud(){if(!now||!ear)return 0;ear.getFloatTimeDomainData(ring);let s=0;for(const x of ring)s+=x*x;return Math.min(1,Math.sqrt(s/1024)*3.4)},
  out(pan){if(!pan||!c.createStereoPanner)return m;const p=c.createStereoPanner();p.pan.value=pan;p.connect(m);return p},
  tone(f,d,{to=f,v=.3,at=0,type='sine',pan=0,a=.005}={}){if(!c)return;const n=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v,n+a);g.gain.exponentialRampToValueAtTime(.0005,n+Math.max(d,a+.01));o.connect(g).connect(Snd.out(pan));o.start(n);o.stop(n+Math.max(d,a+.01)+.03)},
  noise(d,{f=800,to=f,q=1,v=.4,at=0,type='bandpass',a=.002,pan=0}={}){if(!c)return;const n=c.currentTime+at,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=nb;s.loop=true;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f,n);b.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v,n+a);g.gain.exponentialRampToValueAtTime(.0005,n+Math.max(d,a+.01));s.connect(b).connect(g).connect(Snd.out(pan));s.start(n,R());s.stop(n+Math.max(d,a+.01)+.03)},

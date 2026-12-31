@@ -24,7 +24,7 @@
   <img alt="JavaScript, no build step" src="https://img.shields.io/badge/JavaScript-no%20build%20step-F7DF1E.svg?logo=javascript&logoColor=black&style=for-the-badge">
   <img alt="Three.js r180" src="https://img.shields.io/badge/Three.js-r180-000000.svg?logo=threedotjs&logoColor=white&style=for-the-badge">
   <img alt="WebGL 2" src="https://img.shields.io/badge/WebGL-2-990000.svg?logo=webgl&logoColor=white&style=for-the-badge">
-  <img alt="Web Audio, no sound files" src="https://img.shields.io/badge/Web%20Audio-no%20sound%20files-009688.svg?style=for-the-badge">
+  <img alt="Web Audio, sounds made in code" src="https://img.shields.io/badge/Web%20Audio-sounds%20made%20in%20code-009688.svg?style=for-the-badge">
 </p>
 
 [![A haunted house with lit windows in front of a huge full moon](lobby/img/spookhuis.jpg)](https://games.evandervecht.nl/)
@@ -43,6 +43,7 @@
 | Dinner with Count Vesper | `dinner-with-count-vesper` | [Start](https://games.evandervecht.nl/dinner-with-count-vesper/) |
 | The Clockmaker | `the-clockmaker` | [Start](https://games.evandervecht.nl/the-clockmaker/) |
 | The Night Porter (upstairs, left wing) | `the-night-porter` | [Start](https://games.evandervecht.nl/the-night-porter/) |
+| The Count's Chess (upstairs, left wing) | `the-counts-chess` | [Start](https://games.evandervecht.nl/the-counts-chess/) |
 | The Last Séance (upstairs, right wing) | `the-last-seance` | [Start](https://games.evandervecht.nl/the-last-seance/) |
 | The Crow Keeper (garden) | `the-crow-keeper` | [Start](https://games.evandervecht.nl/the-crow-keeper/) |
 | The Garden Nights (garden) | `the-garden-nights` | [Start](https://games.evandervecht.nl/the-garden-nights/) |
@@ -87,7 +88,7 @@ You can leave out `image`; the first letter of the name then appears on the door
 
 ### The same look and sound
 
-The seven newest games are built on `shared/`. It holds the title and loading screen, buttons, camera, sounds and set pieces, and it uses the wood, wallpaper, candles and portraits of the house itself. A new game then needs three files: `index.html`, `game.js` and `rules.js`. Copy `the-family-portraits/` for a short example. These games take their version from `version.txt`, so raise that number after a change.
+The eight newest games are built on `shared/`. It holds the title and loading screen, buttons, camera, sounds and set pieces, and it uses the wood, wallpaper, candles and portraits of the house itself. A new game then needs three files: `index.html`, `game.js` and `rules.js`. Copy `the-family-portraits/` for a short example. These games take their version from `version.txt`, so raise that number after a change.
 
 ### More nights in the garden
 
@@ -97,11 +98,17 @@ The Garden Nights is made to grow. Each night is one area, and the menu, unlocki
 2. Add a layout with the same `id` to `LAYOUT`, and trees, graves or lanterns to scatter around to `FILL`, both in the same file.
 3. Add the light, mist and ground for that `id` to `LOOK` in `the-garden-nights/stage.js`.
 
-A new enemy needs a line in `FOES` (rules.js) and a figure in `models.js`. Weapons, spells, upgrades and things from chests are lists at the top of `rules.js`. That file draws nothing, so a script can play it thousands of times to check whether a night is still fair.
+A new enemy needs a line in `FOES` (rules.js) and a figure in `shared/figures.js`. Weapons, spells, upgrades and things from chests are lists at the top of `rules.js`. That file draws nothing, so a script can play it thousands of times to check whether a night is still fair.
+
+### The Count's Chess
+
+`rules.js` holds the classic rules and `house.js` the house rules. Neither draws anything, so scripts can play them against each other. The hearts, blows and powers of the pieces are short lists at the top of `house.js`; how strong each opponent plays is in `RIVALS` (classic) and `LEVELS` (house rules).
+
+Count Vesper himself is `count.bin` with four pictures of his skin. `tools/count/make.sh` builds him: a human body from [MakeHuman](https://github.com/makehumancommunity/makehuman) (its bodies are CC0, free for any use) gets his face, sits down in a coat and a cape that fall into their folds in Blender, and is painted, combed and packed. His face is a list of numbers in `tools/count/shape.py`; his moods are the list `MOOD` in `the-counts-chess/count.js`.
 
 ## The voice of the house
 
-The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
+The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. What the Count says at his chess board comes from the same script (`CHESS`). The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
 
 ## Change the lobby
 

@@ -9,6 +9,7 @@ with a growl, a beast one octave below, a whisper around it and a big hall. Just
 
   python voice.py ghost            all lines (the other two voices are beast and count)
   python voice.py ghost who,in     only these lines
+  python voice.py chess            what the Count says in The Count's Chess
 
 A new line: add it to LINES, run this, and play it with Geluid.stem('name') in lobby/js/main.js.
 """
@@ -86,11 +87,15 @@ LINES={'who':('Who... is calling... at this hour?',.7,.22),
  'back1':('You... came back.',.7,.25),
  'back2':('The house... has missed you.',.72,.25),
  'back3':('Still alive? Come in, then.',.72,.3)}
+# the Count at his chess board: closer by, so no breath of the hall and less echo
+CHESS={'sit':('Sit down... Let us play.',.74,.3),'check':('Check, my friend.',.8,0),'mate':('Checkmate, my friend.',.78,.1),'queen':('Your queen... is mine.',.74,.25),'lady':('My lady!',.78,0),'won':('Impossible.',.7,0),'caught':('You... saw nothing.',.74,.3),'stole':('What? I touched nothing.',.76,.25),'draw':('It is a draw... How very dull.',.8,.25),'king':('Your king... has fallen.',.7,.25),'midnight':('Midnight.',.62,0)}
 KINDS={
  'count':({'bm_lewis':.45,'bm_george':.35,'am_onyx':.2},{'hz':80,'formant':.92,'beast':.26,'growl':.2,'whisper':.3,'wet':.42,'swell':.45,'hall':3.0}),
  'beast':({'bm_lewis':.4,'am_onyx':.6},{'hz':62,'formant':.84,'beast':.42,'growl':.46,'whisper':.55,'wet':.27,'swell':.6,'hall':2.4}),
  'ghost':({'bm_lewis':.6,'am_onyx':.4},{'hz':74,'formant':.9,'beast':.2,'growl':.3,'whisper':1.15,'wet':.62,'swell':.75,'hall':3.6,'tail':2.8})}
 if __name__=='__main__':
-    k=sys.argv[1]; names=sys.argv[2].split(',') if len(sys.argv)>2 else list(LINES)
+    k=sys.argv[1]; mono=''
+    if k=='chess': k='count'; LINES=CHESS; OUT=os.path.join(OUT,'..','..','the-counts-chess','voice'); mono='-ac 1 -q:a 5 '; m,o=KINDS[k]; KINDS[k]=(m,{**o,'lead':.1,'swell':0,'tail':1.5,'hall':2.0,'wet':.34,'stretch':1.08})
+    names=sys.argv[2].split(',') if len(sys.argv)>2 else list(LINES)
     mix,o=KINDS[k]; os.makedirs(OUT,exist_ok=True)
-    for n in names: t,v,g=LINES[n]; a,sr=speak([(t,v,0)],mix); a=wider(a,sr,g); y=horror(a,sr,o); sf.write('line.wav',y,SR); os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame -q:a 4 {OUT}/{n}.mp3'); os.remove('line.wav'); print(k,n,'%.1f s'%(len(y)/SR))
+    for n in names: t,v,g=LINES[n]; a,sr=speak([(t,v,0)],mix); a=wider(a,sr,g); y=horror(a,sr,o); sf.write('line.wav',y,SR); os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame -q:a 4 {mono}{OUT}/{n}.mp3'); os.remove('line.wav'); print(k,n,'%.1f s'%(len(y)/SR))
