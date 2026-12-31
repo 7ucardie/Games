@@ -26,11 +26,17 @@ def egg(P,c,r):q=(P-np.asarray(c))/np.asarray(r);a=np.linalg.norm(q,axis=-1);b=n
 def bone(P,a,b,r,s=None):
     s=r if s is None else s;a,b=np.asarray(a,float),np.asarray(b,float);ab=b-a;t=np.clip(((P-a)@ab)/(ab@ab),0,1);return np.linalg.norm(P-a-t[...,None]*ab,axis=-1)-r-(s-r)*t
 def carve(f,lo,hi,d):
-    lo,hi=np.asarray(lo,float),np.asarray(hi,float);n=np.ceil((hi-lo)/d).astype(int)+1;g=np.stack(np.meshgrid(*[lo[i]+np.arange(n[i])*d for i in range(3)],indexing='ij'),-1);v,t,_,_=measure.marching_cubes(f(g),0,spacing=(d,d,d));return v+lo,t[:,::-1]
+    lo,hi=np.asarray(lo,float),np.asarray(hi,float);n=np.ceil((hi-lo)/d).astype(int)+1;g=np.stack(np.meshgrid(*[lo[i]+np.arange(n[i])*d for i in range(3)],indexing='ij'),-1);v,t,_,_=measure.marching_cubes(f(g),0,spacing=(d,d,d));return v+lo,t
 class Fig:
     def __init__(s,V,T,F,**k):
-        s.V=V;s.F=F;s.r,s.P,s.W,s.piv=stand(V,**k);s.parts=[];q=geo.quads([f for f,_ in F['body']]);s.body=q;s.N=geo.normals(s.P[:19158],geo.tris(q));t=geo.quads([f for f,_ in F['helper-tights']]);t,i=geo.compact(t);s.tq=t;s.tp=s.P[i].copy();s.tw=s.W[i];s.tn=geo.normals(s.tp,geo.tris(t));s.tree=cKDTree(s.P[:13380]);s.ta=s.tw[:,[ID[a+b] for a in('arm','fore','hand') for b in'LR']].sum(1)<.25;s.lap=None;s.H=s.P[:13380,1].max()
+        s.V=V;s.F=F;s.r,s.P,s.W,s.piv=stand(V,**k);s.parts=[];q=geo.quads([f for f,_ in F['body']]);s.body=q;s.N=geo.normals(s.P[:19158],geo.tris(q));t=geo.quads([f for f,_ in F['helper-tights']]);t,i=geo.compact(t);s.tq=t;s.tp=s.P[i].copy();s.tw=s.W[i];s.tn=geo.normals(s.tp,geo.tris(t));s.tree=cKDTree(s.P[:13380]);s.ta=s.tw[:,[ID[a+b] for a in('arm','fore','hand') for b in'LR']].sum(1)<.25;s.H=s.P[:13380,1].max();s.low=s.r.P['head'][1]-s.piv[ID['head']][1]
     def at(s,b):return s.piv[ID[b]]
+    def tip(s,q,sd):
+        """end of a finger and where it points"""
+        b=f'finger{q}-3.{sd}';d=s.r.R[b]@(s.r.tail[b]-s.r.head[b]);return s.r.P[b]+d-[0,s.low,0],nz(d)
+    def wide(s,b,y,h=.35):
+        """how thick an arm or leg is around its axis at bone b"""
+        c=s.at(b);k=(np.abs(s.P[:13380,1]-y)<h)&(np.abs(s.P[:13380,0]-c[0])<1.1)&(np.abs(s.P[:13380,2]-c[2])<1.4)&(np.sign(s.P[:13380,0])==np.sign(c[0]));Q=s.P[:13380][k];return np.percentile(np.hypot(Q[:,0]-Q[:,0].mean(),Q[:,2]-Q[:,2].mean()),92)
     def near(s,P,k=4,only=None):
         """the bones of the skin nearest to each point"""
         if only is None:d,j=s.tree.query(P,k=k);W=s.W
@@ -38,13 +44,16 @@ class Fig:
         w=1/(d+.05);w/=w.sum(1,keepdims=True);return (s.W[j]*w[...,None]).sum(1)
     def solid(s,n,b):W=np.zeros((n,len(NAMES)),np.float32);W[:,ID[b]]=1;return W
     def add(s,P,F,col,mat=(.8,0,0),W=None,bone=None,sm=True,flip=False,two=False,lod=0):
-        """col, mat: one value or one per point. mat = roughness, metal, glow"""
+        """col, mat: one value or one per point. mat = roughness, metal, glow. two: thin cloth that you also see from the inside"""
         P=np.asarray(P,float);T=geo.tris(np.asarray(F)) if np.asarray(F).shape[1]==4 else np.asarray(F)
         if flip:T=T[:,::-1]
         n=len(P);C=np.broadcast_to(np.asarray(col,float),(n,3)).copy();M=np.broadcast_to(np.asarray(mat,float),(n,3)).copy();W=s.solid(n,bone) if bone else(s.near(P) if W is None else W);assert len(W)==n,(len(W),n);N=geo.normals(P,T)
         if not sm:P=P[T].reshape(-1,3);C=C[T].reshape(-1,3);M=M[T].reshape(-1,3);W=W[T].reshape(-1,W.shape[1]);T=np.arange(len(P)).reshape(-1,3);N=geo.normals(P,T)
+        if two is not False:
+            # thin cloth is one layer; the game paints the inside: darker (.02), or in the colour of the lining (.04)
+            M[:,1]=.02 if two is True else .04
+            if two is not True:s.inner=[round(float(v),4) for v in np.asarray(two,float)]
         s.parts.append([P,T,N,C,M,W,lod])
-        if two:s.parts.append([P-N*.02,T[:,::-1],-N,C*.6,M,W,lod])
         return s
     # ---------- skin and cloth taken from the body itself ----------
     def skin(s,keep,col,mat=(.55,0,0),sub=0,push=0.,soft=0):
@@ -74,7 +83,7 @@ class Fig:
         for v in t:
             d=ring-c;l=np.linalg.norm(d,axis=1)[:,None];w=off+flare*v**.85+r(v)+deep*v**.7*np.sin(a*folds+2*np.sin(a*3+seed));p=c+d/l*(l+w[:,None]);p[:,1]=y0+(low-y0)*v;G.append(p)
         G=np.array(G);i=np.arange(G[...,0].size).reshape(nv+1,nu+1);q=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4)[:,::-1];P=G.reshape(-1,3);v=np.repeat(t,nu+1);an=np.tile(a,nv+1);W=np.zeros((len(P),len(NAMES)),np.float32);k=smooth(.05,.6,v);side=np.sin(an);fr=np.cos(an);wl=np.maximum(side,0)**2;wr=np.maximum(-side,0)**2;wf=np.maximum(fr,0)**2;wb=np.maximum(-fr,0)**2;W[:,0]=1-k;leg=.38*k;W[:,ID['tailL']]=wl*(k-leg);W[:,ID['tailR']]=wr*(k-leg);W[:,ID['front']]=wf*(k-leg);W[:,ID['back']]=wb*(k-leg);W[:,ID['legL']]=leg*smooth(-.5,.5,side);W[:,ID['legR']]=leg*(1-smooth(-.5,.5,side));return s.add(P,q,col(P,v) if callable(col) else col,mat,W,two=two)
-    def cape(s,y0,length,col,r0=1.15,width=2.6,arc=(.75,2*np.pi-.75),nu=56,nv=10,folds=7,deep=.14,lift=.42,bone='chest',arms=.55,torn=0.,mat=(.92,0,0),seed=4):
+    def cape(s,y0,length,col,r0=1.15,width=2.6,arc=(.75,2*np.pi-.75),nu=56,nv=10,folds=7,deep=.14,lift=.42,bone='chest',arms=.55,torn=0.,mat=(.92,0,0),seed=4,lining=True):
         """over the shoulders; length 3 = to the elbow"""
         a=np.linspace(arc[0],arc[1],nu+1);c=np.array([0,y0,s.at('neck')[2]-.12]);t=np.linspace(0,1,nv+1);G=[];K=s.tp[s.tp[:,1]>y0-6.5];Kn=s.tn[s.tp[:,1]>y0-6.5];L=length*(1+torn*(fbm(np.stack([np.sin(a)*4,np.cos(a)*4,a*0],1),1.4,3,seed)-.5)*2)
         d=np.stack([np.sin(a),0*a,np.cos(a)],1);p=c+d*r0*np.array([1.05,1,.95]);p[:,1]+=.05;G.append(p.copy());st=1/nv;T=cKDTree(K)
@@ -84,7 +93,7 @@ class Fig:
             q=q+d*(deep*st*3*np.sin(a*folds+seed)*v)[:,None];p=q;G.append(p.copy())
         G=np.array(G)
         for _ in range(2):G[1:-1,1:-1]=(G[1:-1,1:-1]*2+G[:-2,1:-1]+G[2:,1:-1]+G[1:-1,:-2]+G[1:-1,2:])/6
-        i=np.arange(G[...,0].size).reshape(nv+1,nu+1);q=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4)[:,::-1];P=G.reshape(-1,3);v=np.repeat(t,nu+1);W=s.near(P);k=smooth(.1,.9,v)*(1-arms);W=W*(1-k[:,None]*.9);W[:,ID['cape']]+=k*.9;return s.add(P,q,col(P,v) if callable(col) else col,mat,W,two=True)
+        i=np.arange(G[...,0].size).reshape(nv+1,nu+1);q=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4)[:,::-1];P=G.reshape(-1,3);v=np.repeat(t,nu+1);W=s.near(P);k=smooth(.1,.9,v)*(1-arms);W=W*(1-k[:,None]*.9);W[:,ID['cape']]+=k*.9;return s.add(P,q,col(P,v) if callable(col) else col,mat,W,two=lining)
     def hat(s,prof,col,at=None,n=40,brim=lambda a,r:0*a,tilt=(-.08,0,0),mat=(.85,0,0),bend=None,sc=1.):
         """turned on a lathe: (radius, height); brim(angle, radius) lifts the edge"""
         p=np.asarray(prof,float)*sc;a=np.linspace(0,2*np.pi,n,endpoint=False);r=p[:,:1];G=np.stack([np.sin(a)[None]*r*.97,np.repeat(p[:,1:],n,1)+brim(a[None]+0*r,r+0*a[None]),np.cos(a)[None]*r*1.08],-1)
@@ -99,7 +108,7 @@ class Fig:
         else:g=np.concatenate([p[:1,None].repeat(n,1),g,p[-1:,None].repeat(n,1)])
         m=len(g);i=np.arange(m*n).reshape(m,n);j=np.roll(i,-1,1);q=np.stack([i[:-1],j[:-1],j[1:],i[1:]],-1).reshape(-1,4);return s.add(g.reshape(-1,3),q,col,mat,W=None if bone or W is None else np.repeat(W,n,0),bone=bone)
     def lathe(s,c,ax,prof,col,n=18,mat=(.6,0,0),bone='hips'):
-        z=nz(ax);x=nz(np.cross([.1,.2,1],z)) if abs(z[2])<.9 else nz(np.cross([0,1,.1],z));y=np.cross(z,x);a=np.linspace(0,2*np.pi,n,endpoint=False);p=np.asarray(prof,float);g=np.asarray(c)+p[:,None,:1]*(np.cos(a)[None,:,None]*x+np.sin(a)[None,:,None]*y)+p[:,None,1:]*z;m=len(p);i=np.arange(m*n).reshape(m,n);j=np.roll(i,-1,1);q=np.stack([i[:-1],j[:-1],j[1:],i[1:]],-1).reshape(-1,4)[:,::-1];return s.add(g.reshape(-1,3),q,np.repeat(np.asarray(col,float),n,0) if np.ndim(col)==2 else col,mat if np.ndim(mat)==1 else np.repeat(np.asarray(mat,float),n,0),bone=bone)
+        z=nz(ax);x=nz(np.cross([.1,.2,1],z)) if abs(z[2])<.9 else nz(np.cross([0,1,.1],z));y=np.cross(z,x);a=np.linspace(0,2*np.pi,n,endpoint=False);p=np.asarray(prof,float);g=np.asarray(c)+p[:,None,:1]*(np.cos(a)[None,:,None]*x+np.sin(a)[None,:,None]*y)+p[:,None,1:]*z;m=len(p);i=np.arange(m*n).reshape(m,n);j=np.roll(i,-1,1);q=np.stack([i[:-1],j[:-1],j[1:],i[1:]],-1).reshape(-1,4);return s.add(g.reshape(-1,3),q,np.repeat(np.asarray(col,float),n,0) if np.ndim(col)==2 else col,mat if np.ndim(mat)==1 else np.repeat(np.asarray(mat,float),n,0),bone=bone)
     def orb(s,c,r,col,mat=(.5,0,0),bone='head',n=12,m=8,sq=(1,1,1)):
         th=np.linspace(0,np.pi,m);ph=np.linspace(0,2*np.pi,n,endpoint=False);g=np.stack([np.sin(th)[:,None]*np.sin(ph)*sq[0],np.cos(th)[:,None]*np.ones(n)*sq[1],np.sin(th)[:,None]*np.cos(ph)*sq[2]],-1)*r+np.asarray(c);i=np.arange(m*n).reshape(m,n);j=np.roll(i,-1,1);q=np.stack([i[:-1],i[1:],j[1:],j[:-1]],-1).reshape(-1,4);return s.add(g.reshape(-1,3),q,col,mat,bone=bone)
     def box(s,c,h,col,mat=(.7,0,0),bone='hips',R=np.eye(3),bev=.0):
@@ -120,4 +129,13 @@ class Fig:
         for d in R.normal(size=(72,3)):
             d/=np.linalg.norm(d);c=N@d;k=np.where(c<0,-1,1)[:,None];dd=d*k;c=np.abs(c);h=sc.run((P+N*.03+dd*.01).astype(np.float32),dd.astype(np.float32),query='DISTANCE');h=np.where(np.isfinite(h)&(h>0)&(h<4.5),h/4.5,1.);a+=c*np.sqrt(h);w+=c
         ao=np.clip(a/w*1.15,.08,1);C=np.clip(C*(.90+.20*fbm(P,1.3,3,9))[:,None],0,1);i=np.argsort(-W,1)[:,:2];ww=np.take_along_axis(W,i,1);ww/=ww.sum(1,keepdims=True)+1e-9;sk=np.stack([i[:,0],i[:,1],np.round(ww[:,0]*255)],1)
-        T=np.concatenate([T[keep==0],T[keep==1]]);nk=int((keep==1).sum());out.part(name,P*scale,N,T,None,None,np.concatenate([C**(1/2.2),ao[:,None]],1),{},tris,.02,name);d=out.d;np.asarray(sk,np.uint8).tofile(f'{d}/{name}.sk2');np.uint8(np.clip(M*255,0,255)).tofile(f'{d}/{name}.mat3');out.J['parts'][-1].update(sk2=1,mat3=1,keep=nk,**({'err':s.err} if hasattr(s,'err') else {'err':.01}),bones=np.round(s.piv*scale,4).tolist(),**extra);print(name,'points',len(P),'triangles',len(T),'of which fixed',nk,'->',tris,flush=True)
+        T=np.concatenate([T[keep==0],T[keep==1]]);nk=int((keep==1).sum());out.part(name,P*scale,N,T,None,None,np.concatenate([C**(1/2.2),ao[:,None]],1),{},tris,.02,name);d=out.d;np.asarray(sk,np.uint8).tofile(f'{d}/{name}.sk2');np.uint8(np.clip(M*255,0,255)).tofile(f'{d}/{name}.mat3');out.J['parts'][-1].update(sk2=1,mat3=1,keep=nk,**({'err':s.err} if hasattr(s,'err') else {'err':.01}),bones=np.round(s.piv*scale,4).tolist(),**({'inner':s.inner} if hasattr(s,'inner') else {}),**extra);print(name,'points',len(P),'triangles',len(T),'of which fixed',nk,'->',tris,flush=True)
+
+class Beast(Fig):
+    """not a person: its own bones, [(name, parent, pivot, end, thickness)]"""
+    def __init__(s,bones,soft=.35):
+        s.parts=[];s.nm=[b[0] for b in bones];s.id={n:i for i,n in enumerate(s.nm)};s.par=[-1 if b[1] is None else s.id[b[1]] for b in bones];s.piv=np.array([b[2] for b in bones],float);s.end=np.array([b[3] for b in bones],float);s.thick=np.array([b[4] for b in bones],float);s.soft=soft
+    def at(s,b):return s.piv[s.id[b]]
+    def solid(s,n,b):W=np.zeros((n,len(s.nm)),np.float32);W[:,s.id[b]]=1;return W
+    def near(s,P,k=4,only=None):
+        D=np.stack([bone(P,a,b+1e-3,r) for a,b,r in zip(s.piv,s.end,s.thick)],1);w=np.exp(-(D-D.min(1,keepdims=True))/s.soft);return w/w.sum(1,keepdims=True)

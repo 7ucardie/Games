@@ -33,6 +33,9 @@ export async function finish(h,p,score){save.set(score);const i=await ask(h,p+(s
 G.look=(eye,aim,w,h,s=0)=>{G.view={w,h};const e=V(...eye),a=V(...aim);if(!s||calm){fly=null;cut=G.time;G.eye.copy(e);G.aim.copy(a);fit();return Promise.resolve()}return new Promise(k=>{fly={e0:G.eye.clone(),a0:G.aim.clone(),e,a,f:cam.fov,f2:0,t:0,s,k};fit(true)})};
 /** what is under this point of the screen */
 G.pick=(x,y)=>{const n=new T.Vector2(x/W*2-1,1-y/H*2);cam.updateMatrixWorld();const c=new T.Raycaster();c.setFromCamera(n,cam);return c.intersectObjects(G.hits.filter(h=>h.visible!==false),false)[0]?.object};
+/** picture settings a game may use: how sharp, how bright, which colours */
+G.blur=v=>{if(post.sharp===!v)return;post.sharp=!v;size()};G.fog=f=>{const was=!!post.fog;post.fog=f;if(was!==!!f)size()};
+G.grade=o=>{const u=post.end.uniforms;if(o.exp!==undefined)u.exp.value=1.6*o.exp;u.grade.value.set(o.contrast??u.grade.value.x,o.color??u.grade.value.y,o.warm??u.grade.value.z);if(o.dark)u.toneA.value.set(...o.dark);if(o.bright)u.toneB.value.set(...o.bright);if(o.bloom!==undefined)post.bloom.strength=.3*o.bloom};
 G.screen=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*W,(1-q.y)/2*H]};
 G.hit=(w,h,x,y,z,tap,ry=0)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;m.userData.tap=tap;G.scene.add(m);G.hits.push(m);return m};
 /** opening angle and shift of the picture, so that the scene stays clear of the bar at the top and the buttons */
