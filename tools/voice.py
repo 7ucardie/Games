@@ -7,8 +7,8 @@ with a growl, a beast one octave below, a whisper around it and a big hall. Just
   Put kokoro-v1.0.onnx and voices-v1.0.bin next to this file:
   https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
 
-  python voice.py beast            all lines (the other two voices are count and ghost)
-  python voice.py beast who,in     only these lines
+  python voice.py ghost            all lines (the other two voices are beast and count)
+  python voice.py ghost who,in     only these lines
 
 A new line: add it to LINES, run this, and play it with Geluid.stem('name') in lobby/js/main.js.
 """

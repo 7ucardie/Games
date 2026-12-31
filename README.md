@@ -101,7 +101,7 @@ A new enemy needs a line in `FOES` (rules.js) and a figure in `models.js`. Weapo
 
 ## The voice of the house
 
-The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `beast`, `count` and `ghost`, and new lines go in the list `LINES`. The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
+The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
 
 ## Change the lobby
 
