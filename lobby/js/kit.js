@@ -79,7 +79,7 @@ export function darkRoom(geo){return new T.Mesh(geo,new T.ShaderMaterial({unifor
   vec2 f=b-vec2(sin(t*5.)*.006,F.y);f.y*=.42;float fd=length(f);col+=vec3(7.,3.2,.9)*smoothstep(.034,.012,fd)+vec3(1.,.42,.12)*.012*fl/(.02+dot(b-vec2(0.,F.y),b-vec2(0.,F.y))*1.6);
   gl_FragColor=vec4(col,1.);}`}))}
 /** a doorway that really shows another scene: `move` places this scene's camera in the other one, `z` is the door there */
-export function portal(geo,scene,hide,move,z){const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType}),c2=new T.PerspectiveCamera(),pl=new T.Plane(),v=new T.Vector4(),q=new T.Vector4(),sz=new T.Vector2(),u={m:{value:rt.texture},o:{value:0}};
+export function portal(geo,scene,hide,move,z,samples=0){const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples}),c2=new T.PerspectiveCamera(),pl=new T.Plane(),v=new T.Vector4(),q=new T.Vector4(),sz=new T.Vector2(),u={m:{value:rt.texture},o:{value:0}};
  const o=new T.Mesh(geo,new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec4 q;void main(){q=gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec4 q;uniform sampler2D m;uniform float o;void main(){gl_FragColor=vec4(texture2D(m,q.xy/q.w*.5+.5).rgb*o,1.);}'}));
  o.draw=(r,cam,on)=>{u.o.value=on;if(!on)return;r.getDrawingBufferSize(sz).multiplyScalar(.8).floor();if(rt.width!==sz.x||rt.height!==sz.y)rt.setSize(sz.x,sz.y);
   cam.updateMatrixWorld();c2.matrixWorld.multiplyMatrices(move,cam.matrixWorld).decompose(c2.position,c2.quaternion,c2.scale);c2.updateMatrixWorld();c2.projectionMatrix.copy(cam.projectionMatrix);
