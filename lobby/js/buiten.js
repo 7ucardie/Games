@@ -4,7 +4,7 @@ import * as X from './textures.js';
 import {U,V,R,rnd,NOISE,MOVE,alive,depthOf,box,lathe,cyl,tube,ext,arch,Bouw,sky,mist,bats,roomBehind,deadTree} from './kit.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const hill=(x,z)=>{const p=X.smooth(1.5,5,Math.abs(x))*X.smooth(4,9,Math.abs(x)+Math.max(0,z-3)*.6);return(X.fbm((x+40)/80%1,(z+60)/120%1,9,4)-.42)*2.6*p+Math.max(0,Math.abs(x)-12)*.06};
-export function buiten(tx){
+export function buiten(tx,tuin=[]){
  const s=new T.Scene();s.fog=new T.FogExp2('#0a101e',.012);s.add(sky());
  const std=o=>new T.MeshStandardMaterial(o),A=o=>alive(std(o),'huis');
  const M={wall:A({...tx.siding}),roof:A({...tx.shingle}),trim:A({...tx.wood,color:'#5d6470'}),stone:A({...tx.stone}),iron:A({color:'#0c0d10',metalness:.7,roughness:.5}),red:A({...tx.carpet,color:'#a05050'})};
@@ -77,9 +77,13 @@ export function buiten(tx){
  const nevel=mist(26,[-16,16,-3,19],.5,[10,2.6],'#5f7296',.13);s.add(nevel);
  // bats
  const flock=bats(16,()=>[rnd(5,14),rnd(.18,.4)*(R()<.5?-1:1),R()*6.3,rnd(9.5,19),rnd(.7,1.3)],.7,-3);s.add(flock);
+ // signpost: one board for every game in the garden (games.json: "door":"garden")
+ const borden=[],bw=new Bouw(),BX=3.2,BZ=8.2,by=hill(BX,BZ),hout=std({...tx.wood,color:'#6a4c34'}),paal=Math.max(2.75,1.05+tuin.length*.47);bw.add(hout,cyl(.075,.095,paal+.4,9),BX,by+paal/2-.1,BZ,0,0,.025);bw.add(hout,new T.ConeGeometry(.13,.2,9),BX-.07,by+paal+.2,BZ);bw.add(ijzer,tube([[BX-.05,by+paal-.05,BZ],[BX+.25,by+paal+.12,BZ+.05],[BX+.5,by+paal+.02,BZ+.12]],.014,10,5));bw.add(ijzer,cyl(.02,.1,.07,6),BX+.5,by+paal-.08,BZ+.12);bw.add(ijzer,cyl(.08,.08,.02,6),BX+.5,by+paal-.29,BZ+.12);for(let i=0;i<4;i++)bw.add(ijzer,cyl(.006,.006,.2,4),BX+.5+Math.cos(i*1.571+.4)*.07,by+paal-.19,BZ+.12+Math.sin(i*1.571+.4)*.07);bw.done(s);
+ const gloei=new T.Mesh(new T.SphereGeometry(.05,12,10),lamp.material);gloei.position.set(BX+.5,by+paal-.2,BZ+.12);const licht=new T.PointLight('#ff9a4a',9,7,1.8);licht.position.set(BX+.45,by+paal-.1,BZ+.75);s.add(gloei,licht);
+ tuin.forEach((game,i)=>{const k=i%2?-1:1,L=2.05,h=.38,q=new T.Shape();q.moveTo(-L/2,-h/2);q.lineTo(L/2-.02,-h/2);q.lineTo(L/2+.2,0);q.lineTo(L/2-.02,h/2);q.lineTo(-L/2,h/2);q.lineTo(-L/2+.05,.02);const m=new T.Mesh(ext(q,.05,.012),hout),t=X.canvas(1024,190,(c,W,H)=>{c.clearRect(0,0,W,H);c.fillStyle='#f3e3bd';c.textAlign='center';c.textBaseline='middle';let f=118;do c.font=`700 ${f-=4}px "Palatino Linotype",Palatino,Georgia,serif`;while(c.measureText(game.name).width>W*.93);c.fillText(game.name,W/2,H/2+4)}),n=new T.Mesh(new T.PlaneGeometry(L*.97,h*.95),std({map:t,transparent:true,roughness:.8,emissive:'#ffcf8a',emissiveMap:t,emissiveIntensity:.35}));n.position.set(k*-.02,0,.072);if(k<0){m.scale.x=-1;m.material=hout.clone();m.material.side=T.DoubleSide}const g=new T.Group();g.add(m,n);g.position.set(BX+k*.16,by+paal-.42-i*.47,BZ+.09);g.rotation.set(0,-.2+k*.05,k*.028);m.castShadow=m.receiveShadow=true;m.userData.bord={game,bord:1,y:g.position.y};borden.push(m);s.add(g)});
  let open=0;
- return{scene:s,plaat,gras,nevel,moon,set open(v){open=v},hidden:[nevel,flock],
+ return{scene:s,plaat,borden,bord:V(BX,by,BZ),extra:paal-2.75,gras,nevel,moon,set open(v){open=v},hidden:[nevel,flock],
   frame(t,dt,fl){flock.fly(t);
-   const f=.8+.25*Math.sin(t*7.3)*Math.sin(t*3.1)+.08*Math.sin(t*23);porch.intensity=40*f;eyeL.intensity=eyeR.intensity=9*(1-U.blink.value)*(.9+.1*f);pk.intensity=7*(.8+.3*Math.sin(t*11)*Math.sin(t*5));pm.emissiveIntensity=4.4+1.4*Math.sin(t*11)*Math.sin(t*5);bl2.intensity=fl*5;
+   const f=.8+.25*Math.sin(t*7.3)*Math.sin(t*3.1)+.08*Math.sin(t*23);porch.intensity=40*f;licht.intensity=9*(.85+.2*Math.sin(t*6.1)*Math.sin(t*2.3));eyeL.intensity=eyeR.intensity=9*(1-U.blink.value)*(.9+.1*f);pk.intensity=7*(.8+.3*Math.sin(t*11)*Math.sin(t*5));pm.emissiveIntensity=4.4+1.4*Math.sin(t*11)*Math.sin(t*5);bl2.intensity=fl*5;
    deur.rotation.y=-open*1.75-(1-open)*Math.max(0,Math.sin(t*.5))*.05*U.life.value;poort.forEach(g=>g.rotation.y=g.userData.k*(1.15+.09*Math.sin(t*.7+g.userData.k)*U.life.value))}};
 }

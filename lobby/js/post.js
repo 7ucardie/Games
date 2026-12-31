@@ -37,7 +37,7 @@ export class Post{
   this.bloom=new UnrealBloomPass(new T.Vector2(4,4),.3,.5,1.25);this.q=new FullScreenQuad();this.d=d;this.px=px;this.iP=iP}
  size(w,h,q){this.a?.dispose();this.a?.depthTexture?.dispose();this.a=this.o({samples:q>1?4:q===1?2:0});this.a.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
   this.level=q;this.ap??=1;this.a.setSize(w,h);this.b.setSize(w,h);this.ao.setSize(w>>1,h>>1);this.bloom.setSize(q>1?w:w>>1,q>1?h:h>>1);this.px.value.set(1/w,1/h);this.d.value=this.a.depthTexture;
-  const D=this.mixM.defines;delete D.DOF;if(q>0)D.DOF=q>1?26:14;D.SC=(h/800).toFixed(3);this.mixM.needsUpdate=true}
+  const D=this.mixM.defines;delete D.DOF;if(q>0&&!this.sharp)D.DOF=q>1?26:14;D.SC=(h/800).toFixed(3);this.mixM.needsUpdate=true}
  pass(m,to){this.q.material=m;this.r.setRenderTarget(to);this.q.render(this.r)}
  render(scene,cam,focus,time){const r=this.r;r.setRenderTarget(this.a);r.clear();r.render(scene,cam);
   this.iP.value.copy(cam.projectionMatrixInverse);const ao=this.level>1;if(ao){this.aoM.uniforms.P.value.copy(cam.projectionMatrix);this.pass(this.aoM,this.ao)}

@@ -11,7 +11,8 @@ You ring the bell, the house asks your name, and everything you do is kept under
   "v": 1,
   "player": "Mia",
   "players": {
-    "Mia": { "since": "2026-12-31", "plays": 12, "best": { "the-night-porter": 4, "the-clockmaker": 9 } }
+    "Mia": { "since": "2026-12-31", "plays": 12, "best": { "the-night-porter": 4, "the-clockmaker": 9 },
+      "save": { "the-garden-nights": { "stubs": 31, "up": { "coat": 2 }, "won": ["garden"], "best": { "garden": 421 } } } }
   }
 }
 ```
@@ -19,6 +20,7 @@ You ring the bell, the house asks your name, and everything you do is kept under
 The browser entry is called `haunted-house`. Rules for every game:
 
 - `best` holds one whole number per game folder. Higher is better.
+- `save` holds whatever else a game wants to remember for this player, one block per game folder. The Garden Nights keeps its candle stubs, bought tools and open nights there.
 - A saved game that is still going on gets its own entry: `<folder>-save@<name>`. Without a name it is `<folder>-save`.
 - Games in `shared/` get this for free through `save` in `shared/shell.js`.
 - Somebody who starts a game without ringing the bell plays as `Guest`. The first new name takes over what the guest did.
