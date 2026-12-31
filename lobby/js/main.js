@@ -33,11 +33,14 @@ function bel(){if(waar!=='buiten')return;Geluid.start();Geluid.bel();const n=boe
 function komBinnen(e){e.preventDefault();const n=$('naam').value.trim().replace(/\s+/g,' ').slice(0,20);if(!n)return $('naam').focus();const b=boek();b.v=1;b.player=n;b.players??={};if(!b.players[n]){const eerste=!Object.keys(b.players).some(k=>k!=='Guest');b.players[n]={since:new Date().toISOString().slice(0,10),best:{},...(b.players.Guest||{})};delete b.players.Guest;if(eerste)for(const k of OUD)try{const v=localStorage.getItem(k);if(v!==null)localStorage.setItem(k+'@'+n,v)}catch{}}schrijf(b);wie();$('naam').blur();waar='buiten';toon();spreek('in',0,`Come in, ${n}. Mind the stairs.`);naarBinnen()}
 function anders(){const b=boek();delete b.player;schrijf(b);$('naam').value='';wie()}
 /* ---------- the garden: a signpost with a board for every game out here ---------- */
-const tuinPos=()=>{const b=bui.bord,e=bui.extra;return[V(b.x-1.5-e*.2,1.75+e*.3,b.z+(W/H<.8?6.1:5.2)+e*.9),V(b.x+.05,2.05+e*.42,b.z)]};
+/* you stand just inside the fence (it runs along z = 14.5). With more boards you stand further to the left, never outside */
+const tuinPos=()=>{const b=bui.bord,e=bui.extra,sm=W/H<.8;return[V(sm?.45-e*.9:1.2-e*.7,1.75+e*.3,sm?13.5:13.1),V(b.x+.05,2.05+e*.42,b.z)]};
+/** the way through the open gate; its two leaves leave 2.1 m free around x = .1 */
+const POORT=[[.1,1.95,16.4],[.12,1.85,14.5]].map(p=>V(...p)),pad=()=>[V(.1,2.05,(D0+16.4)/2),...POORT];
 function inTuin(){const[p,o]=tuinPos();waar='tuin';vlucht=null;sluitDeur();pos.copy(p);oog.copy(o);onthoud('#garden');maat();toon();doek(false)}
-function naarTuin(){if(waar!=='buiten')return;const[p,o]=tuinPos();waar='onderweg';toon();Geluid.start();for(let i=0;i<6;i++)setTimeout(()=>Geluid.stap(),i*430+300);vlieg([V(.4,2,(D0+p.z)/2),p],[V(1.2,4.4,2),o],3,()=>{waar='tuin';onthoud('#garden');toon()})}
-function uitTuin(){if(waar!=='tuin')return;waar='onderweg';toon();vlieg([buitenPos()],[buitenOog()],2.2,()=>{waar='buiten';onthoud('');maat();toon()})}
-function naarBord(d){if(waar!=='tuin'&&waar!=='bord')return;sluitDeur();gekozen=d;waar='bord';kaart(d);toon();const b=bui.bord,sm=W/H<.8;vlieg([V(b.x-.75,1.8+bui.extra*.4,b.z+(sm?5.5:3.9))],[V(b.x+.05,d.y-(sm?.95:.55),b.z)],1.3,()=>{if(gekozen===d)$('speel').focus({preventScroll:true})})}
+function naarTuin(){if(waar!=='buiten')return;const[p,o]=tuinPos();waar='onderweg';toon();Geluid.start();for(let i=0;i<8;i++)setTimeout(()=>Geluid.stap(),i*430+300);vlieg([...pad(),p],[V(.2,5.6,0),V(.5,4,0),V(1.7,2.9,4.2),o],3.8,()=>{waar='tuin';onthoud('#garden');toon()})}
+function uitTuin(){if(waar!=='tuin')return;waar='onderweg';toon();vlieg([...pad().reverse(),buitenPos()],[V(1.7,2.9,4.2),V(.5,4,0),V(.2,5.6,0),buitenOog()],2.9,()=>{waar='buiten';onthoud('');maat();toon()})}
+function naarBord(d){if(waar!=='tuin'&&waar!=='bord')return;sluitDeur();gekozen=d;waar='bord';kaart(d);toon();const b=bui.bord,sm=W/H<.8;vlieg([sm?V(.75-bui.extra*.7,1.8+bui.extra*.4,13):V(b.x-.75,1.8+bui.extra*.4,b.z+3.9)],[V(b.x+.05,d.y-(sm?.95:.55),b.z)],1.3,()=>{if(gekozen===d)$('speel').focus({preventScroll:true})})}
 export function naarBinnen(){if(waar!=='buiten')return;waar='onderweg';toon();Geluid.start();setTimeout(()=>Geluid.kraak(),calm?0:1500);bui.gaOpen=1;
  vlieg([V(.1,2,D0*.55),V(.1,2.1,7),V(.1,2.5,3.2),V(.1,2.55,1.1)],[V(.1,4.6,0),V(.1,2.7,0),V(.1,2.5,-3),V(.1,2.45,-6)],4.6);setTimeout(()=>doek(true,()=>inFoyer(true)),calm?0:3900)}
 /* ---------- grand hall: walk around freely ---------- */
