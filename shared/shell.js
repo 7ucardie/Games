@@ -33,6 +33,9 @@ export async function finish(h,p,score){save.set(score);const i=await ask(h,p+(s
 G.look=(eye,aim,w,h,s=0)=>{G.view={w,h};const e=V(...eye),a=V(...aim);if(!s||calm){fly=null;cut=G.time;G.eye.copy(e);G.aim.copy(a);fit();return Promise.resolve()}return new Promise(k=>{fly={e0:G.eye.clone(),a0:G.aim.clone(),e,a,f:cam.fov,f2:0,t:0,s,k};fit(true)})};
 /** what is under this point of the screen */
 G.pick=(x,y)=>{const n=new T.Vector2(x/W*2-1,1-y/H*2);cam.updateMatrixWorld();const c=new T.Raycaster();c.setFromCamera(n,cam);return c.intersectObjects(G.hits.filter(h=>h.visible!==false),false)[0]?.object};
+/** picture settings a game may use: how sharp, how bright, which colours */
+G.blur=v=>{if(post.sharp===!v)return;post.sharp=!v;size()};G.fog=f=>{const was=!!post.fog;post.fog=f;if(was!==!!f)size()};
+G.grade=o=>{const u=post.end.uniforms;if(o.exp!==undefined)u.exp.value=1.6*o.exp;u.grade.value.set(o.contrast??u.grade.value.x,o.color??u.grade.value.y,o.warm??u.grade.value.z);if(o.dark)u.toneA.value.set(...o.dark);if(o.bright)u.toneB.value.set(...o.bright);if(o.bloom!==undefined)post.bloom.strength=.3*o.bloom};
 G.screen=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*W,(1-q.y)/2*H]};
 G.hit=(w,h,x,y,z,tap,ry=0)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;m.userData.tap=tap;G.scene.add(m);G.hits.push(m);return m};
 /** opening angle and shift of the picture, so that the scene stays clear of the bar at the top and the buttons */
@@ -62,8 +65,10 @@ export async function open(opts){o=opts;const B=document.body;
  const n=o.textures.length;await progress(.04,o.lines);for(let i=0;i<n;i++){tx[o.textures[i]]=X[o.textures[i]]();await progress(.06+.6*(i+1)/n,o.lines)}
  await o.setup(G);await progress(.85,o.lines);
  {const g=new T.PMREMGenerator(r),p=V(...(o.env||[0,2,0]));G.scene.environment=g.fromScene(o.envScene?.()||G.scene,.03,.1,100,{position:p}).texture;G.scene.environmentIntensity=o.envPower??1.1;g.dispose()}
- const q=r.getContext(),x=q.getExtension('WEBGL_debug_renderer_info'),gpu=x?q.getParameter(x.UNMASKED_RENDERER_WEBGL):'';quality(/swiftshader|llvmpipe|software/i.test(gpu)?0:small?1:3);addEventListener('resize',size);await r.compileAsync(G.scene,cam);await progress(1,o.lines);
+ const q=r.getContext(),x=q.getExtension('WEBGL_debug_renderer_info'),gpu=x?q.getParameter(x.UNMASKED_RENDERER_WEBGL):'';quality(/swiftshader|llvmpipe|software/i.test(gpu)?0:small?1:3);addEventListener('resize',size);o.ready?.();
+ /* the picture goes to the effects first, not to the screen: that is a different version of every shader */{const t=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType});r.setRenderTarget(t);const k=r.compileAsync(G.scene,cam);r.setRenderTarget(null);await k;t.dispose()}await progress(1,o.lines);
  let dn=null;c.addEventListener('pointerdown',e=>{Snd.start();dn={x:e.clientX,y:e.clientY};o.down?.(e)});addEventListener('pointerup',e=>{o.up?.(e);if(!dn)return;const d=Math.hypot(e.clientX-dn.x,e.clientY-dn.y);dn=null;if(d<14&&B.classList.contains('playing')&&!fly&&!$('over')){const h=G.pick(e.clientX,e.clientY);if(h)o.tap?.(h.userData.tap,h)}});addEventListener('pointercancel',e=>{dn=null;o.up?.(e)});
+ /* a thumb at the edge of the screen steers; without this Safari takes it for a swipe to the page before */c.addEventListener('touchstart',e=>{const x=e.changedTouches[0].clientX;if(e.cancelable&&(x<34||x>innerWidth-34))e.preventDefault()},{passive:false});
  c.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!dn)c.style.cursor=B.classList.contains('playing')&&G.pick(e.clientX,e.clientY)?'pointer':''});
  $('loading').hidden=true;const best=save.get(),row=el('div',{className:'row'},btn(o.play||'Play',()=>{B.classList.add('playing');Snd.start();o.start()},{className:'main',id:'go'}),el('a',{className:'btn',href:'../'+(o.home??'#hall'),textContent:'Back to the house'}));$('loading').after(row);if(best)row.after(el('p',{textContent:'Best so far: '+best}));
  window.GAME={G,quality,step,draw,tap:t=>o.tap?.(t),T};last=performance.now();requestAnimationFrame(loop)}

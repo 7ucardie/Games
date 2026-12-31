@@ -21,7 +21,8 @@ const doek=(aan,na)=>{$('doek').className=aan?'aan':'';if(na)setTimeout(na,calm?
 const onthoud=h=>{try{history.replaceState(null,'',h||location.pathname)}catch{}};
 
 function toon(){document.body.dataset.waar=waar;$('bel').hidden=waar!=='bel';$('kaart').hidden=waar!=='deur'&&waar!=='kelder'&&waar!=='bord'}
-function kaart(d){const b=boek(),best=b.players?.[b.player||'Guest']?.best?.[d.game.folder];$('kNaam').textContent=d.game.name;$('kTekst').textContent=(d.game.text||'')+(best?` Your best: ${best}.`:'');$('speel').href=d.game.folder+'/?v='+(self.VERSION||'')}
+/** the card of a door. With more than one game behind it (the basement), you choose at the top */
+function kaart(d){const l=d.games?.length>1?d.games:[],k=$('keuze');k.hidden=!l.length;if(k.d!==d||k.childElementCount!==l.length){k.d=d;k.replaceChildren(...l.map(g=>{const a=document.createElement('button');a.type='button';a.textContent=g.name;a.onclick=()=>{if(d.naar)return;d.game=g;kaart(d)};return a}))}l.forEach((g,i)=>k.children[i].setAttribute('aria-pressed',g===d.game));const b=boek(),best=b.players?.[b.player||'Guest']?.best?.[d.game.folder];$('kNaam').textContent=d.game.name;$('kTekst').textContent=(d.game.text||'')+(best?` Your best: ${best}.`:'');$('speel').href=d.game.folder+'/?v='+(self.VERSION||'')}
 /* ---------- the front door: ring, and the house asks who you are. Progress is kept per name, in this browser. ---------- */
 /* what the house says when you have been here before: a recording and the same words on the screen, with your name */
 const TERUG=[['back1',n=>`You came back, ${n}.`],['back2',n=>`The house has missed you, ${n}.`],['back3',n=>`Still alive, ${n}? Come in, then.`]];let groet=TERUG[Math.random()*3|0];
@@ -110,7 +111,7 @@ function frame(nu){requestAnimationFrame(frame);const echt=(nu-laatst)/1000,dt=M
 function bak(o,p,sterk){const g=new T.PMREMGenerator(r),v=o.hidden.map(h=>h.visible);o.hidden.forEach(h=>h.visible=false);const e=g.fromScene(o.scene,.03,.1,150,{position:p});o.hidden.forEach((h,i)=>h.visible=v[i]);o.scene.environment=e.texture;o.scene.environmentIntensity=sterk;g.dispose()}
 const mooi=()=>new Promise(k=>requestAnimationFrame(()=>setTimeout(k)));
 async function start(){
- games=(await(await fetch('games.json',{cache:'no-cache'})).json()).filter(g=>/^[\w-]+$/.test(g.folder)&&g.name);const alle=games,onder=alle.find(g=>g.door==='basement'),oost=alle.find(g=>g.door==='east');games=alle.filter(g=>!g.door);const up={left:alle.filter(g=>g.door==='upper-left'),right:alle.filter(g=>g.door==='upper-right')};const tuin=alle.filter(g=>g.door==='garden');$('naartuin').hidden=!tuin.length;$('gaarde').classList.toggle('veel',tuin.length>4);$('oost').hidden=!oost;$('kelder').hidden=!onder;
+ games=(await(await fetch('games.json',{cache:'no-cache'})).json()).filter(g=>/^[\w-]+$/.test(g.folder)&&g.name);const alle=games,onder=alle.filter(g=>g.door==='basement'),oost=alle.find(g=>g.door==='east');games=alle.filter(g=>!g.door);const up={left:alle.filter(g=>g.door==='upper-left'),right:alle.filter(g=>g.door==='upper-right')};const tuin=alle.filter(g=>g.door==='garden');$('naartuin').hidden=!tuin.length;$('gaarde').classList.toggle('veel',tuin.length>4);$('oost').hidden=!oost;$('kelder').hidden=!onder.length;
  $('nood').replaceChildren(...alle.map(g=>{const a=document.createElement('a');a.href=g.folder+'/';a.textContent=g.name;return a}));
  r=new T.WebGLRenderer({canvas:$('gl'),antialias:false,powerPreference:'high-performance'});r.toneMapping=T.NoToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;cam=new T.PerspectiveCamera(44,1,.1,200);post=new Post(r);
  const tx={};for(const k of['siding','shingle','stone','wood','earth','carpet','damask','marble'])tx[k]=(await mooi(),X[k]());

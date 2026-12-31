@@ -1,0 +1,3 @@
+// Thinks in the background, so the table never stutters. Gets a position, sends back a move.
+const v=self.location.search,ready=Promise.all([import('./rules.js'+v),import('./house.js'+v)]);
+self.onmessage=async e=>{const{id,house,state,level,quick}=e.data,[C,H]=await ready;try{let r;if(house)r=H.think(new H.House(state),quick?{depth:3}:H.LEVELS[level]);else{const g=new C.Chess(state.fen);for(const m of state.moves)g.make(m);const o=C.RIVALS.find(q=>q.id===level);r=C.think(g,quick?{depth:5,time:900}:{...o,noise:(o.noise||0)+(g.past.length<6?14:0)})}self.postMessage({id,...r})}catch(x){self.postMessage({id,error:String(x)})}};

@@ -21,6 +21,13 @@
     "door": "basement"
   },
   {
+    "folder": "the-cellar-below",
+    "name": "The Cellar Below",
+    "text": "A lantern with two flames opens two doors that are one. Walk in at the blue light, come out at the red, and find your way out from under the house. The first room is open.",
+    "color": "#6fa8ff",
+    "door": "basement"
+  },
+  {
     "folder": "the-east-wing",
     "name": "The East Wing",
     "text": "Find your way through a wing that keeps moving, and find out what happened to the owner of this house.",
@@ -58,6 +65,14 @@
     "door": "upper-left"
   },
   {
+    "folder": "the-counts-chess",
+    "name": "The Count's Chess",
+    "text": "Chess against Count Vesper, with pieces that walk and fight. Play the classic rules, or the house rules with hearts and powers. He cheats.",
+    "color": "#c8963e",
+    "image": "lobby/img/the-counts-chess.jpg",
+    "door": "upper-left"
+  },
+  {
     "folder": "the-last-seance",
     "name": "The Last Séance",
     "text": "Question a murdered spirit with a glass on a letter board. It lies about one thing only.",
@@ -76,7 +91,7 @@
   {
     "folder": "the-garden-nights",
     "name": "The Garden Nights",
-    "text": "Survive the night among bats, werewolves and vampires. You walk, your weapons do the rest. Count Vesper comes last.",
+    "text": "Choose who you are by the fire, then survive the night. Your weapons fire by themselves, every boss leaves you gear, and Count Vesper comes last.",
     "color": "#c0503a",
     "image": "lobby/img/the-garden-nights.jpg",
     "door": "garden"
