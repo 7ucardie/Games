@@ -55,10 +55,24 @@ const P = {
 const hint = t => { $('puzzle').querySelector('.hint').textContent = t; };
 function openPuzzle(id) { const b = $('puzzle').querySelector('.body'); b.replaceChildren(); const [t, h] = P[id](b); $('puzzle').querySelector('h2').textContent = t; hint(h); show('puzzle'); }
 
+/* ---------- arrow buttons for touch: each finger holds one button and may slide to another ---------- */
+const pad = $('pad'), held = new Map();
+let running = false;
+const padKey = e => { const b = document.elementFromPoint(e.clientX, e.clientY)?.closest('#pad button'); return b ? b.dataset.k : ''; };
+const showPad = () => { const on = new Set(held.values()); for (const b of pad.children) if (b.dataset.k !== 'run') b.classList.toggle('held', on.has(b.dataset.k)); };
+const letGo = () => { if (!held.size) return; held.clear(); stick.mx = stick.my = 0; showPad(); };
+pad.addEventListener('pointerdown', e => { const k = padKey(e); e.preventDefault(); if (!k || !playing()) return; if (k === 'run') { running = !running; pad.querySelector('[data-k=run]').setAttribute('aria-pressed', running); return; } pad.setPointerCapture(e.pointerId); held.set(e.pointerId, k); showPad(); });
+pad.addEventListener('pointermove', e => { if (!held.has(e.pointerId)) return; const k = padKey(e); held.set(e.pointerId, k === 'run' ? '' : k); showPad(); });
+for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(n, e => { if (held.delete(e.pointerId)) { if (!held.size) stick.mx = stick.my = 0; showPad(); } });
+function padTick(dt, play) {
+  if (!held.size) return; if (!play) return letGo(); const on = new Set(held.values()), fwd = on.has('up') - on.has('down');
+  stick.mx = 0; stick.my = -fwd * (running && fwd > 0 ? 1 : .92); look.yaw += (on.has('right') - on.has('left')) * dt * 1.9; // above .93 the rules see running
+}
+
 /* ---------- per frame ---------- */
 export function tick(dt) {
   if (lineT > 0 && (lineT -= dt) <= 0) $('line').className = ''; const play = G.state === 'PLAYING' && !G.paused; view.target = play && G.shiftT <= 0 ? nearest(look.yaw) : null; const t = view.target ? view.target.label() : ''; if (t !== last) { last = t; $('prompt').className = t ? 'on' : ''; if (t) $('prompt').lastElementChild.textContent = t; $('tUse').hidden = !t; }
-  if (edge && !document.pointerLockElement && play && !touch()) look.yaw += edge * dt * 2.4;
+  padTick(dt, play); if (edge && !document.pointerLockElement && play && !touch()) look.yaw += edge * dt * 2.4;
 }
 export function aimPoint() { const d = look.pitch < -.06 ? Math.min(12, 1.62 / Math.tan(-look.pitch)) : 12; return { x: G.p.x + Math.cos(look.yaw) * d, y: G.p.y + Math.sin(look.yaw) * d }; }
 export const turn = (dx, dy) => { const c = Math.cos(look.yaw), s = Math.sin(look.yaw); return [-dy * c - dx * s, -dy * s + dx * c]; };
@@ -77,7 +91,7 @@ addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('mousemove', e => { if (touch() || !playing()) return; rotate(e.movementX, e.movementY, .0023); const x = e.clientX / innerWidth; edge = x < .05 ? -1 : x > .95 ? 1 : 0; });
 cv.addEventListener('mousedown', e => { if (!playing() || touch()) return; if (!document.pointerLockElement) { lock(); if (hadLock) return; } if (e.button === 0) shoot(); if (e.button === 2) toggleLamp(); });
 for (const b of document.querySelectorAll('.close')) b.onclick = close; $('pause').onclick = close; for (const b of document.querySelectorAll('[data-tab]')) b.onclick = () => openBag(b.dataset.tab);
-export function ready() { const go = s => () => { start(s && lastSave()); lock(); }, sv = !!lastSave(); $('new').disabled = false; $('new').textContent = sv ? 'New game' : 'Open the door'; $('new').onclick = $('fresh').onclick = $('back').onclick = go(false); $('continue').hidden = !sv; $('continue').onclick = $('again').onclick = go(true); }
+export function ready() { const go = s => () => { start(s && lastSave()); lock(); }, sv = !!lastSave(); $('loading').hidden = true; $('new').hidden = $('new').disabled = false; $('new').textContent = sv ? 'New game' : 'Open the door'; $('new').onclick = $('fresh').onclick = $('back').onclick = go(false); $('continue').hidden = !sv; $('continue').onclick = $('again').onclick = go(true); }
 if (matchMedia('(pointer:coarse)').matches) B.classList.add('touch'); const T = {};
 cv.addEventListener('touchstart', e => { B.classList.add('touch'); e.preventDefault(); for (const t of e.changedTouches) T[t.identifier] = { x: t.clientX, y: t.clientY, left: t.clientX < innerWidth / 2 }; }, { passive: false });
 cv.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) { const o = T[t.identifier]; if (!o) continue; const dx = t.clientX - o.x, dy = t.clientY - o.y; if (o.left) { const l = Math.hypot(dx, dy), k = Math.min(1, l / 64) / (l || 1); stick.mx = dx * k; stick.my = dy * k; } else { if (playing()) rotate(dx, dy, .0062); o.x = t.clientX; o.y = t.clientY; } } }, { passive: false });
