@@ -1,0 +1,13 @@
+// Unpacks the models that tools/count and tools/cast make: numbers stored as differences, low bytes first, all of it zipped.
+import * as T from 'three';
+const unzip=u=>fetch(u).then(r=>{if(!r.ok)throw Error(`${r.status} ${u}`);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()});
+/** the packed file back to geometries, H.geo[name] */
+export async function unpack(url){const b=await unzip(url),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),B=new Uint8Array(b,4+n);
+ const words=(o,n,w)=>{const a=new Int32Array(n*w),m=n*w;let i=o;for(let c=0;c<w;c++){let p=0;for(let k=0;k<n;k++,i++){const z=B[i]|B[i+m]<<8;p+=z>>>1^-(z&1);a[k*w+c]=p}}return a},bytes=(o,n,w)=>{const a=new Uint8Array(n*w);let i=o;for(let c=0;c<w;c++){let p=0;for(let k=0;k<n;k++)a[k*w+c]=p=p+B[i++]&255}return a};
+ H.geo={};for(const p of H.parts){const g=new T.BufferGeometry(),n=p.n,q=words(p.pos,n,3),P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=p.lo[i%3]+q[i]*p.st;g.setAttribute('position',new T.BufferAttribute(P,3));
+  const o=words(p.nor,n,2),N=new Float32Array(n*3);for(let i=0;i<n;i++){let x=o[i*2]/1023,y=o[i*2+1]/1023;const z=1-Math.abs(x)-Math.abs(y);if(z<0){const a=(1-Math.abs(y))*(x<0?-1:1);y=(1-Math.abs(x))*(y<0?-1:1);x=a}const l=Math.hypot(x,y,z)||1;N[i*3]=x/l;N[i*3+1]=y/l;N[i*3+2]=z/l}g.setAttribute('normal',new T.BufferAttribute(N,3));
+  if(p.uv!==undefined)g.setAttribute('uv',new T.BufferAttribute(Float32Array.from(words(p.uv,n,2),v=>v/8191),2));if(p.col!==undefined)g.setAttribute('aC',new T.BufferAttribute(bytes(p.col,n,p.cw),p.cw,true));
+  if(p.skin!==undefined){const s=bytes(p.skin,n,8),i4=new Uint8Array(n*4),w4=new Uint8Array(n*4);for(let i=0;i<n;i++)for(let c=0;c<4;c++){i4[i*4+c]=s[i*8+c];w4[i*4+c]=s[i*8+4+c]}g.setAttribute('skinIndex',new T.BufferAttribute(i4,4));g.setAttribute('skinWeight',new T.BufferAttribute(w4,4,true))}
+  if(p.mat3!==undefined)g.setAttribute('aM',new T.BufferAttribute(bytes(p.mat3,n,3),3,true));if(p.sk2!==undefined)g.setAttribute('aK',new T.BufferAttribute(bytes(p.sk2,n,3),3));
+  const I=n>65535?new Uint32Array(p.i):new Uint16Array(p.i);let top=0;for(let i=0;i<p.i;i++){const d=B[p.idx+i]|B[p.idx+i+p.i]<<8;I[i]=top-d;if(!d)top++}g.setIndex(new T.BufferAttribute(I,1));
+  if(p.morphs.length){g.morphTargetsRelative=true;g.morphAttributes.position=p.morphs.map(m=>{const id=words(m.ids,m.n,1),d=words(m.d,m.n,3),a=new Float32Array(n*3);for(let i=0;i<m.n;i++)for(let c=0;c<3;c++)a[id[i]*3+c]=d[i*3+c]*m.q;const t=new T.BufferAttribute(a,3);t.name=m.name;return t})}H.geo[p.name]=g}return H}
