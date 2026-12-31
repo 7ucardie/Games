@@ -26,7 +26,7 @@ function test(d){if(busy())return;const n=run.n+d,q=run.test(d);act={type:'test'
 function move(d){if(busy())return;W.reach=-99;const from=run.n,o=run.move(d);act={type:'move',t:0,d:d>1?RULES.jump:RULES.step,d2:d,from,to:from+d,o};lookTo=0;if(d>1)Snd.foot(1.2)}
 /** tapping a step: first tap tests it, second tap goes there */
 function tapStep(d){if(run.stairs.get(run.n+d).heard)move(d);else test(d)}
-function land(a){const o=a.o;if(o.ok){cur=o.n;Snd.foot(a.d2>1?.85:1);W.puff(at(o.n,STAND,.03),a.d2>1?7:3,.5,.2);if(a.d2>1)shake=Math.max(shake,2);if(run.stairs.get(o.n).creak)Snd.creak();passed(o);return}
+function land(a){const o=a.o;if(o.ok){cur=o.n;W.puff(at(o.n,STAND,.03),a.d2>1?7:3,.5,.2);if(a.d2>1)shake=Math.max(shake,2);passed(o);return}
  Snd.snap();W.chips(o.n,34);shake=13;W.dip(o.n,0);if(o.dead){fall={t:0,y:0,from:o.n};state='FALL';act=null;Snd.fall();Snd.shriek();W.showHand=false;return}
  Snd.grab();say('You caught the railing.','bad');act={type:'slip',t:0,d:1.75,from:o.n,to:o.to,o};hud()}
 function passed(o){if(o.candles){Snd.light();flame=1;say('A fresh candle.','good')}W.watch(null);W.reach=run.n;W.place(run,cur);hud();tags();if(run.n>=nextScare)scare()}
@@ -75,8 +75,8 @@ function step(dt){
  if(ev==='caught'){Snd.shriek();Snd.light();shake=12;W.watch(null);W.bulge(run.n+2);say('It touched you. You light the last stub.','bad');hud()}
  if(ev==='dead'){Snd.shriek();fall={t:0,y:0,from:run.n};state='FALL';act=null;Snd.fall();W.showHand=false;hud();return}
  if(act){const a=act;a.t+=dt;const k=Math.min(1,a.t/a.d);
-  if(a.type==='test'){const p=at(a.n,STAND-.12,.012),dn=k<.42?(1-k/.42)*.34:k<.62?0:(k-.62)/.38*.34;W.boot(p,dn,-(a.n*A)+Math.PI);if(k>.42&&!a.hit){a.hit=true;Snd[a.q]();if(a.q==='crack'){W.puff(at(a.n,STAND,-.12),12,.7,.2);W.chips(a.n,3);shake=Math.max(shake,2)}else W.puff(at(a.n,STAND,.01),a.q==='creak'?4:2,.3,.13);tags()}W.dip(a.n,k>.42&&k<.8?{solid:.002,creak:.014,crack:.045}[a.q]*Math.sin((k-.42)/.38*Math.PI):0);W.place(run,cur)}
-  else if(a.type==='move'){const e=k*k*(3-2*k);cur=lerp(a.from,a.to,e);const f=at(lerp(a.from,a.to,Math.min(1,k*1.25)),STAND-.14,.012+Math.sin(Math.min(1,k*1.25)*Math.PI)*.16);W.boot(k<.85?f:null,0,-(cur*A)+Math.PI);W.place(run,cur)}
+  if(a.type==='test'){const p=at(a.n,STAND-.12,.012),dn=k<.42?(1-k/.42)*.34:k<.62?0:(k-.62)/.38*.34;W.boot(p,dn,-(a.n*A)+Math.PI);if(!a.snd&&a.t>=.42*a.d-Snd.delay){a.snd=true;Snd[a.q]()}if(k>.42&&!a.hit){a.hit=true;if(a.q==='crack'){W.puff(at(a.n,STAND,-.12),12,.7,.2);W.chips(a.n,3);shake=Math.max(shake,2)}else W.puff(at(a.n,STAND,.01),a.q==='creak'?4:2,.3,.13);tags()}W.dip(a.n,k>.42&&k<.8?{solid:.002,creak:.014,crack:.045}[a.q]*Math.sin((k-.42)/.38*Math.PI):0);W.place(run,cur)}
+  else if(a.type==='move'){if(!a.snd&&a.t>=.8*a.d-Snd.delay){a.snd=true;Snd.foot(a.d2>1?.85:1);if(a.o.ok&&run.stairs.get(a.o.n).creak)Snd.slip(.06,20,.8)}/* the shoe lands at .8 */const e=k*k*(3-2*k);cur=lerp(a.from,a.to,e);const f=at(lerp(a.from,a.to,Math.min(1,k*1.25)),STAND-.14,.012+Math.sin(Math.min(1,k*1.25)*Math.PI)*.16);W.boot(k<.85?f:null,0,-(cur*A)+Math.PI);W.place(run,cur)}
   else if(a.type==='slip'){cur=k<.55?a.from:lerp(a.from,a.to,(k-.55)/.45);W.boot(null);W.place(run,cur)}
   if(k>=1){act=null;W.boot(null);if(a.type==='move')land(a);else if(a.type==='slip'){cur=a.to;Snd.foot(.8);passed(a.o)}}}
 }

@@ -7,8 +7,9 @@
 <meta name="description" content="The East Wing is closed. Nobody in the house will tell you why.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./style.css">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+<link rel="stylesheet" href="./style.css?v=2">
+<!-- raise every ?v= after a change, so nobody gets a mix of old and new files -->
+<script type="importmap">{"imports": {"three": "./lib/three.module.min.js", "three/addons/": "./lib/addons/", "./js/audio.js": "./js/audio.js?v=2", "./js/build.js": "./js/build.js?v=2", "./js/candlelight.js": "./js/candlelight.js?v=2", "./js/creature.js": "./js/creature.js?v=2", "./js/family/kit.js": "./js/family/kit.js?v=2", "./js/family/portraits.js": "./js/family/portraits.js?v=2", "./js/family/textures.js": "./js/family/textures.js?v=2", "./js/main.js": "./js/main.js?v=2", "./js/mansion.js": "./js/mansion.js?v=2", "./js/post.js": "./js/post.js?v=2", "./js/rules.js": "./js/rules.js?v=2", "./js/story.js": "./js/story.js?v=2", "./js/textures.js": "./js/textures.js?v=2", "./js/ui.js": "./js/ui.js?v=2", "./js/world.js": "./js/world.js?v=2"}}</script>
 </head>
 <body>
 <canvas id="game" aria-label="The East Wing"></canvas>
@@ -16,6 +17,9 @@
 <div id="prompt"><kbd class="mouse">E</kbd><span></span></div>
 <div id="line" role="status"></div>
 <div id="ammo" aria-hidden="true"></div>
+<div id="pad" role="group" aria-label="Walk">
+  <button data-k="up" aria-label="Walk forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(0 12 12)" d="M12 5l8 12H4z"/></svg></button><button data-k="left" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(-90 12 12)" d="M12 5l8 12H4z"/></svg></button><button data-k="run" aria-pressed="false">Run</button><button data-k="right" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(90 12 12)" d="M12 5l8 12H4z"/></svg></button><button data-k="down" aria-label="Walk back"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(180 12 12)" d="M12 5l8 12H4z"/></svg></button>
+</div>
 <div id="buttons">
   <button data-k="use" id="tUse">Use</button><button data-k="lamp">Lamp</button><button data-k="lighter">Flame</button><button data-k="crank">Crank</button><button data-k="shoot" id="tShoot">Fire</button><button data-k="bag">Bag</button>
 </div>
@@ -23,9 +27,10 @@
 <section class="screen on" id="title"><div>
   <h1>The East Wing</h1>
   <p>It has been closed for as long as anyone remembers. Nobody in the house will tell you why. You only wanted a quick look.</p>
-  <div class="row"><button class="main" id="new" disabled>The candles are being lit</button><button id="continue" hidden>Continue</button></div>
+  <div id="loading"><div class="candle" aria-hidden="true"><i></i><b></b></div><div><p id="loadText" role="status">Finding a candle</p><div id="loadBar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div></div>
+  <div class="row"><button class="main" id="new" disabled hidden>Open the door</button><button id="continue" hidden>Continue</button></div>
   <dl class="mouse"><dt>WASD, mouse</dt><dd>Walk and look, Shift to run</dd><dt>E</dt><dd>Use, read, take</dd><dt>F or right mouse</dt><dd>Flashlight</dd><dt>Space</dt><dd>Hold to crank it. He can hear that.</dd><dt>Tab, M</dt><dd>Bag and notes, map</dd><dt>1, H, left mouse</dt><dd>Lighter, smelling salts, fire</dd></dl>
-  <dl class="finger"><dt>Left side</dt><dd>Drag to walk, drag far to run</dd><dt>Right side</dt><dd>Drag to look</dd><dt>Bag</dt><dd>Items, notes and map</dd></dl>
+  <dl class="finger"><dt>Arrows</dt><dd>Walk and turn</dd><dt>Run</dt><dd>Tap to switch running on or off</dd><dt>Drag</dt><dd>Right side of the screen to look around</dd><dt>Bag</dt><dd>Items, notes and map</dd></dl>
   <p class="small">Best with headphones. Loud noises, jump scares and flickering light.</p>
 </div></section>
 
@@ -41,6 +46,6 @@
 <section class="screen black" id="over"><div class="mid"><h2>He took the lamp</h2><p>Mr Rook said he was sorry. He sounded as if he meant it.</p><div class="row"><button class="main" id="again">Back to the guest book</button><button id="fresh">Start over</button></div></div></section>
 <section class="screen black" id="ending"><div class="mid"><h2></h2><div class="text"></div><ul></ul><div class="row"><button class="main" id="back">Walk through it again</button></div></div></section>
 <p id="error" role="alert" hidden></p>
-<script type="module" src="./js/main.js"></script>
+<script type="module" src="./js/main.js?v=2"></script>
 </body>
 </html>

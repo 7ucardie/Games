@@ -61,6 +61,32 @@ export function roomBehind(geo,o){const f=v=>v.toFixed(3);return new T.Mesh(geo,
    float l=0.;for(int i=0;i<4;i++){float z=-1.6-float(i)*3.2,f=.85+.15*sin(t*9.+float(i)*2.)*sin(t*4.1);for(int e=-1;e<2;e+=2){vec3 r=q-vec3(float(e)*${f(o.w-.3)},2.2,z);l+=f*.75/(.25+dot(r,r));}}
    col*=vec3(1.,.6,.3)*l*.95*${f(o.gain||1)}+vec3(.05,.06,.1);gl_FragColor=vec4(col,1.);}`}));}
 
+/** an unlit room behind a doorway: one candle on a table, and now and then somebody standing behind it */
+export function darkRoom(geo){return new T.Mesh(geo,new T.ShaderMaterial({uniforms:{t:U.t},vertexShader:'varying vec3 p,c;void main(){p=position;c=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 p,c;uniform float t;${NOISE}
+ const vec3 F=vec3(.12,1.36,-4.6);
+ float petal(vec2 u){vec2 w=fract(u)-.5;float a=atan(w.y,w.x),r=length(w),e=.16+.2*pow(abs(cos(a*2.5)),.7);return smoothstep(.035,.0,abs(r-e))+.6*smoothstep(.05,.02,r);}
+ float bx(vec2 p,vec2 b){vec2 q=abs(p)-b;return max(q.x,q.y);}
+ void main(){vec3 d=normalize(p-c),lo=vec3(-2.1,0.,-7.),hi=vec3(2.1,3.7,0.),k=(mix(lo,hi,step(0.,d))-p)/d;k.z=(lo.z-p.z)/min(d.z,-.001);float s=min(k.x,min(k.y,k.z));vec3 q=p+d*s,wn,col;
+  if(s==k.y){wn=vec3(0.,-sign(d.y),0.);float ck=mod(floor(q.x*1.1+20.)+floor(q.z*1.1+20.),2.);col=d.y<0.?mix(mix(vec3(.02,.018,.018),vec3(.3,.25,.19),ck)*(.7+.5*fb(q.xz*4.)),vec3(.16,.012,.018),step(abs(q.x),.7)):vec3(.035,.02,.014);}
+  else{vec2 u=s==k.z?q.xy:q.zy;wn=s==k.z?vec3(0.,0.,1.):vec3(-sign(d.x),0.,0.);col=u.y<1.1?vec3(.09,.04,.022)*(.55+.6*n(vec2(u.x*3.,u.y*28.))):mix(vec3(.13,.012,.018),vec3(.42,.06,.05),petal(u*vec2(1.15,1.)))*(.65+.6*fb(u*3.));col*=1.-.75*smoothstep(.03,.0,abs(u.y-1.1));}
+  float fl=.86+.1*sin(t*9.)*sin(t*4.1)+.06*sin(t*23.);vec3 L=F-q;float r2=dot(L,L);col*=vec3(1.,.55,.24)*(3.1*fl*(.25+.75*max(0.,dot(wn,normalize(L))))/(.35+r2))+vec3(.012,.015,.026)+vec3(.35,.2,.11)*exp(q.z*2.2);
+  // somebody stands behind the candle; look again and he is gone
+  float hz=(-6.1-p.z)/d.z;vec3 h=p+d*hz;vec2 m=h.xy-vec2(-.62,0.);float man=min(length((m-vec2(0.,1.93))*vec2(1.25,1.))-.155,max(bx(m-vec2(0.,.85),vec2(.36-.08*smoothstep(.2,1.6,m.y),.86)),dot(abs(m)-vec2(.2,1.62),vec2(.45,.9))));float here=smoothstep(.1,.45,sin(t*.42+1.2));
+  col=mix(col,vec3(.004,.003,.004),smoothstep(.03,-.02,man)*here);col+=vec3(.8,.75,.55)*here*.35*smoothstep(.017,.006,min(length(m-vec2(-.052,1.95)),length(m-vec2(.052,1.95))));
+  // table and candle
+  float tz=(F.z-p.z)/d.z;vec2 b=(p+d*tz).xy-vec2(F.x,0.);float top=bx(b-vec2(0.,.93),vec2(.5,.035)),leg=max(bx(vec2(abs(b.x)-.38,b.y-.45),vec2(.035,.46)),0.)+min(bx(vec2(abs(b.x)-.38,b.y-.45),vec2(.035,.46)),0.),kaars=bx(b-vec2(0.,1.1),vec2(.032,.14));
+  col=mix(col,vec3(.05,.018,.008),step(leg,0.));col=mix(col,vec3(.3,.12,.045)*(1.-.7*smoothstep(0.,.5,abs(b.x))),step(top,0.));col=mix(col,vec3(1.1,.62,.3)*(.25+1.1*smoothstep(1.,1.24,b.y)),step(kaars,0.));
+  vec2 f=b-vec2(sin(t*5.)*.006,F.y);f.y*=.42;float fd=length(f);col+=vec3(7.,3.2,.9)*smoothstep(.034,.012,fd)+vec3(1.,.42,.12)*.012*fl/(.02+dot(b-vec2(0.,F.y),b-vec2(0.,F.y))*1.6);
+  gl_FragColor=vec4(col,1.);}`}))}
+/** a doorway that really shows another scene: `move` places this scene's camera in the other one, `z` is the door there */
+export function portal(geo,scene,hide,move,z){const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType}),c2=new T.PerspectiveCamera(),pl=new T.Plane(),v=new T.Vector4(),q=new T.Vector4(),sz=new T.Vector2(),u={m:{value:rt.texture},o:{value:0}};
+ const o=new T.Mesh(geo,new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec4 q;void main(){q=gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec4 q;uniform sampler2D m;uniform float o;void main(){gl_FragColor=vec4(texture2D(m,q.xy/q.w*.5+.5).rgb*o,1.);}'}));
+ o.draw=(r,cam,on)=>{u.o.value=on;if(!on)return;r.getDrawingBufferSize(sz).multiplyScalar(.8).floor();if(rt.width!==sz.x||rt.height!==sz.y)rt.setSize(sz.x,sz.y);
+  cam.updateMatrixWorld();c2.matrixWorld.multiplyMatrices(move,cam.matrixWorld).decompose(c2.position,c2.quaternion,c2.scale);c2.updateMatrixWorld();c2.projectionMatrix.copy(cam.projectionMatrix);
+  // nothing in front of the door may get in the way: tilt the near plane onto it
+  pl.set(V(0,0,-1),z).applyMatrix4(c2.matrixWorldInverse);v.set(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant);const e=c2.projectionMatrix.elements;q.set((Math.sign(v.x)+e[8])/e[0],(Math.sign(v.y)+e[9])/e[5],-1,(1+e[10])/e[14]);v.multiplyScalar(2/v.dot(q));e[2]=v.x;e[6]=v.y;e[10]=v.z+1;e[14]=v.w;c2.projectionMatrixInverse.copy(c2.projectionMatrix).invert();
+  const was=hide.map(h=>h.visible),old=r.getRenderTarget();hide.forEach(h=>h.visible=false);r.setRenderTarget(rt);r.clear();r.render(scene,c2);r.setRenderTarget(old);hide.forEach((h,i)=>h.visible=was[i])};return o}
+
 /** a bare, crooked tree about 9 m tall */
 export function deadTree(){const l=[],grow=(p,d,r,n)=>{const q=[p.clone()];let c=p.clone(),e=d.clone();const L=r*rnd(11,16);for(let i=0;i<3;i++){e.add(V(rnd(-.32,.32),rnd(-.05,.2),rnd(-.32,.32))).normalize();c=c.clone().addScaledVector(e,L/3);q.push(c)}const g=new T.TubeGeometry(new T.CatmullRomCurve3(q),n>2?6:3,r,n>2?8:5).toNonIndexed(),P=g.attributes.position,u=g.attributes.uv,cv=new T.CatmullRomCurve3(q),v=V(0,0,0),o=V(0,0,0);for(let i=0;i<P.count;i++){const t=u.getX(i);cv.getPoint(t,o);v.fromBufferAttribute(P,i).sub(o).multiplyScalar(1-t*.42).add(o);P.setXYZ(i,v.x,v.y,v.z);u.setXY(i,t*L,u.getY(i)*r*6)}l.push(g);if(n>0)for(let i=0,m=n>3?4:rnd(2,3.6)|0;i<m;i++){const a=cv.getPoint(rnd(.5,1)),nd=e.clone().add(V(rnd(-1,1),rnd(-.25,.65),rnd(-1,1))).normalize();grow(i?a:c,nd,r*rnd(.5,.66),n-1)}};grow(V(0,-.3,0),V(rnd(-.15,.15),1,0),.3,4);return mergeGeometries(l)}
 /** a crow facing +z; userData.head and userData.wings can be moved */

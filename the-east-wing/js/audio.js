@@ -16,11 +16,11 @@ export const A = {
     const b = this.noise = x.createBuffer(1, x.sampleRate * 2, x.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     // ambient_drone: 40-65 Hz met trage LFO
-    const dg = x.createGain(); dg.gain.value = .17; dg.connect(this.amb);
+    const dg = this.drone = x.createGain(); dg.gain.value = 0; /* silence is the default; the drone means he is close */ dg.connect(this.amb);
     const lfo = x.createOscillator(), lg = x.createGain(); lfo.frequency.value = .06; lg.gain.value = 9; lfo.connect(lg); lfo.start();
     for (const f of [51, 52.3]) { const o = x.createOscillator(); o.frequency.value = f; lg.connect(o.frequency); o.connect(dg); o.start(); }
     // wind
-    this.wind = this.loop(this.amb, 'bandpass', 320, 1.2, .018);
+    this.wind = this.loop(this.amb, 'bandpass', 320, 1.2, 0);
     // zoemen van de zaklamp
     const h = x.createOscillator(), hf = x.createBiquadFilter(); h.type = 'sawtooth'; h.frequency.value = 118; hf.type = 'bandpass'; hf.frequency.value = 1150; hf.Q.value = 3;
     this.hum = x.createGain(); this.hum.gain.value = 0; h.connect(hf).connect(this.hum).connect(this.amb); h.start();
@@ -67,7 +67,12 @@ export const A = {
   thud(x, y) { const o = this.pos(x, y); this.tone({ f: 120, f2: 50, vol: .8, d: .16, out: o }); this.hiss({ f: 500, q: 1, vol: .6, d: .08, out: o }); },
   twitch(x, y) { const o = this.pos(x, y); for (let i = 0; i < 4; i++) this.hiss({ f: rnd(900, 2200), q: 8, vol: .8, d: .03, at: i * .06 + rnd(.02), out: o }); this.tone({ type: 'sawtooth', f: 62, f2: 48, vol: .3, a: .05, d: .3, filter: 'lowpass', ff: 420, out: o }); },
   click() { this.hiss({ type: 'highpass', f: 4200, vol: .32, d: .018 }); this.hiss({ type: 'highpass', f: 2600, vol: .16, d: .014, at: .035 }); },
-  step(run) { this.hiss({ type: 'lowpass', f: rnd(230, 380), vol: run ? .4 : .16, d: .09 }); if (rnd() < .06) this.creak(undefined, undefined, .09); },
+  foot: 0,
+  step(run) { // a shoe on old boards: heel, then toe, never twice the same
+    const v = (run ? 2.8 : 1.8) * rnd(.8, 1.15), side = this.ctx.createStereoPanner(), toe = run ? .055 : rnd(.085, .11), k = rnd(.9, 1.12); side.pan.value = (this.foot ^= 1) ? .16 : -.16; side.connect(this.sfx);
+    this.hiss({ type: 'lowpass', f: 1500 * k, f2: 420, vol: .13 * v, a: .002, d: .035, out: side }); this.tone({ f: 172 * k, f2: 118, vol: .06 * v, a: .002, d: .05, out: side }); this.tone({ f: 415 * k, f2: 330, vol: .018 * v, a: .001, d: .03, out: side });
+    this.hiss({ f: 1100 * k, f2: 700, q: .7, vol: .055 * v, a: .008, d: .045, at: toe, out: side }); if (rnd() < .05) this.creak(undefined, undefined, .05);
+  },
   shriek(x, y) { const o = this.pos(x, y); for (const f of [410, 623, 871]) this.tone({ type: 'sawtooth', f, f2: f * 2.3, vol: .4, a: .04, d: .8, filter: 'bandpass', ff: 1900, q: 1.2, out: o }); this.hiss({ f: 2600, f2: 900, q: .8, vol: .9, a: .03, d: .8, out: o }); },
   puffAt(x, y) { this.hiss({ f: 800, f2: 180, vol: .5, a: .02, d: .3, out: this.pos(x, y) }); },
   doorMove(x, y, open) { const o = this.pos(x, y); for (let i = 0; i < 4; i++) this.tone({ type: 'sawtooth', f: rnd(90, 150), f2: rnd(130, 260), vol: .32, a: .05, d: .22, at: i * .13, filter: 'bandpass', ff: rnd(600, 1300), q: 8, out: o }); this.tone({ f: open ? 90 : 120, f2: 45, vol: open ? .3 : .8, d: .2, at: open ? 0 : .5, out: o }); },
@@ -88,5 +93,5 @@ export const A = {
   flint() { for (let i = 0; i < 2; i++) this.hiss({ type: 'highpass', f: 3500, vol: .3, d: .05, at: i * .16 }); this.hiss({ f: 500, f2: 300, vol: .18, a: .05, d: .3, at: .2 }); },
   puff() { this.hiss({ f: 900, f2: 200, vol: .3, a: .02, d: .25 }); },
   flare() { this.hiss({ f: 500, f2: 3500, q: .7, vol: 1, d: .5 }); this.tone({ f: 160, f2: 40, vol: .9, d: .25 }); },
-  gust() { const g = this.wind.gain, t = this.ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(.13, t, .5); g.setTargetAtTime(.018, t + 1.8, .9); }
+  gust() { const g = this.wind.gain, t = this.ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(.13, t, .5); g.setTargetAtTime(0, t + 1.8, .9); }
 };
