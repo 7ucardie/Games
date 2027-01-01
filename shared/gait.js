@@ -1,0 +1,43 @@
+// Legs that carry somebody. A foot stands still on the ground while it bears weight and swings forward in between; hip, knee and ankle
+// follow from where the foot has to be. So nobody slides over the ground, whatever the speed.
+// Lengths in metres of the standing model, angles in radians, t in turns of the cycle (0 to 1), v in metres per second.
+const TAU=Math.PI*2,clamp=(x,a,b)=>x<a?a:x>b?b:x,ease=x=>x*x*(3-2*x),mix=(a,b,k)=>a+(b-a)*k,frac=x=>x-Math.floor(x),sm=(a,b,x)=>ease(clamp((x-a)/(b-a),0,1));
+/* ---------- small sums with turns: nine numbers, row by row. The order of turning is x, then z, then y ---------- */
+const turn=(x,y,z)=>{const cx=Math.cos(x),sx=Math.sin(x),cy=Math.cos(y),sy=Math.sin(y),cz=Math.cos(z),sz=Math.sin(z);return[cy*cz,-cy*sz*cx+sy*sx,cy*sz*sx+sy*cx,sz,cz*cx,-cz*sx,-sy*cz,sy*sz*cx+cy*sx,-sy*sz*sx+cy*cx]};
+const mul=(a,b)=>{const o=new Array(9);for(let r=0;r<3;r++)for(let k=0;k<3;k++)o[r*3+k]=a[r*3]*b[k]+a[r*3+1]*b[3+k]+a[r*3+2]*b[6+k];return o};
+const back=a=>[a[0],a[3],a[6],a[1],a[4],a[7],a[2],a[5],a[8]],on=(a,v)=>[a[0]*v[0]+a[1]*v[1]+a[2]*v[2],a[3]*v[0]+a[4]*v[1]+a[5]*v[2],a[6]*v[0]+a[7]*v[1]+a[8]*v[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const angles=m=>[Math.atan2(-m[5],m[4]),Math.atan2(-m[6],m[0]),Math.asin(clamp(m[3],-1,1))];
+/* ---------- which bones are legs: upper part, lower part, foot, and which way the joint in the middle bends ---------- */
+const RIG={legL:[['legL','shinL','footL',1],['legR','shinR','footR',1]],haL:[['haL','hbL','hcL',1],['haR','hbR','hcR',1],['faL','fbL','fcL',-1],['faR','fbR','fcR',-1]],f11:[1,2,3,4,5].map(k=>[`f${k}1`,`f${k}2`,`f${k}3`,1])};
+/** the legs of a figure: how long they are, and where heel and ball touch the ground when it just stands. Worked out once per figure */
+export function legsOf(names,fig,geo){if(fig.legs)return fig.legs;const id=n=>names.indexOf(n),key=Object.keys(RIG).find(k=>id(k)>=0);if(!key)return fig.legs=[];const P=geo?.attributes.position,K=geo?.attributes.aK,finger=key==='f11';
+ return fig.legs=RIG[key].map(([a,b,c,bend])=>{const l={a:id(a),b:id(b),c:id(c),bend};l.A=fig.bones[l.a];const B=fig.bones[l.b],C=l.C=fig.bones[l.c];const pts=[];if(P)for(let i=0;i<P.count;i++){const w=K.getZ(i)/255;if((K.getX(i)===l.c&&w>.6)||(K.getY(i)===l.c&&w<.4))pts.push([P.getX(i),P.getY(i),P.getZ(i)])}
+  // no shoe to be seen under a long dress: a foot like everybody has
+  let y=0,heel=C[2]-.05,ball=C[2]+.13;if(pts.length){y=Math.min(...pts.map(p=>p[1]));const s=pts.filter(p=>p[1]<y+.03).map(p=>p[2]),z0=Math.min(...s),z1=Math.max(...s);heel=z0;ball=mix(z0,z1,key==='haL'?.80:.88)}
+  let eta=0,tip=[C[0],y,ball];if(finger){const s=pts.filter(p=>p[1]<y+.012);tip=[0,1,2].map(k=>s.reduce((n,p)=>n+p[k],0)/s.length);tip[1]=y;heel=ball=tip[2];eta=Math.atan2(B[0]-l.A[0],B[2]-l.A[2])}
+  l.heel=[finger?tip[0]:C[0],y,heel];l.ball=tip;l.q=turn(0,-eta,0);l.back=turn(0,eta,0);l.finger=finger;const u=l.u=on(l.q,sub(B,l.A)),w=l.v=on(l.q,sub(C,B));l.p=u[1]*w[1]+u[2]*w[2];l.s=u[2]*w[1]-u[1]*w[2];l.k=u[0]*u[0]+u[1]*u[1]+u[2]*u[2]+w[0]*w[0]+w[1]*w[1]+w[2]*w[2]+2*u[0]*w[0];l.far=Math.sqrt(l.k+2*Math.hypot(l.p,l.s));return l})}
+/** puts the foot of leg l at p, turned as R. The pose must be solved already: the leg hangs on a bone that is in place. Returns how far it falls short */
+function reach(q,l,p,R,out){const M=q.m,o=q.par[l.a]*12,x=p[0]-M[o+3],y=p[1]-M[o+7],z=p[2]-M[o+11],P=[M[o],M[o+1],M[o+2],M[o+4],M[o+5],M[o+6],M[o+8],M[o+9],M[o+10]];let d=on(l.q,sub(on(back(P),[x,y,z]),l.A));const n=Math.hypot(...d),psi=l.finger?Math.atan2(d[0],d[2]):out;
+ // the joint in the middle bends until the leg is exactly as long as the way to the foot
+ const phi=Math.atan2(l.s,l.p)+l.bend*Math.acos(clamp((n*n-l.k)/(2*Math.hypot(l.p,l.s)),-1,1)),c=Math.cos(phi),s=Math.sin(phi),v=l.v,w=[l.u[0]+v[0],l.u[1]+v[1]*c-v[2]*s,l.u[2]+v[1]*s+v[2]*c],L=Math.hypot(...w)/(n||1);
+ // then the whole leg turns towards the foot
+ d=on(turn(0,-psi,0),d).map(k=>k*L);const Y=(d[1]>0?1:-1)*Math.sqrt(Math.max(1e-9,d[0]*d[0]+d[1]*d[1]-w[0]*w[0])),A=mul(mul(l.back,turn(Math.atan2(d[2],Y)-Math.atan2(w[2],w[1]),psi,Math.atan2(d[1],d[0])-Math.atan2(Y,w[0]))),l.q),B=mul(mul(l.back,turn(phi,0,0)),l.q),C=mul(back(mul(P,mul(A,B))),R);
+ [[l.a,A],[l.b,B],[l.c,C]].forEach(([i,m])=>{const e=angles(m);q.e[i*3]=e[0];q.e[i*3+1]=e[1];q.e[i*3+2]=e[2]});return n-l.far*.995}
+/** foot of leg l: x, z = how far from where it stands at rest, y = height, p = heel up (+) or toes up (-), yaw = toes out. It rolls over heel and ball */
+function put(q,l,x,y,z,p,yaw,out){const b=p>=0?l.ball:l.heel,Y=turn(0,yaw,0),R=mul(Y,mul(mul(l.back,turn(p,0,0)),l.q)),r=on(mul(mul(l.back,turn(p,0,0)),l.q),sub(l.C,b)),f=on(Y,[b[0]-l.C[0]+r[0],0,b[2]-l.C[2]+r[2]]);return reach(q,l,[l.C[0]+x+f[0],y+r[1],l.C[2]+z+f[2]],R,out)}
+/** feet at fixed places, for a pose: one [forward, sideways (out is +), heel up, height, toes out] for every leg; null leaves a leg alone */
+export function plant(q,l){q.solve();q.legs.forEach((g,i)=>{const f=l[i%l.length];if(!f)return;const s=Math.sign(g.C[0])||1;put(q,g,s*(f[1]||0),f[3]||0,f[0]||0,f[2]||0,s*(f[4]||0),s*(f[4]||0)*.6)})}
+/* ---------- walking ---------- */
+/** where a foot is, u = time since it landed: on the ground it goes back exactly as fast as the body goes forward, then it swings to the front */
+function foot(u,k,S){const a=S*k.b/2;if(u<k.b){const s=u/k.b;return[a-S*u,0,s<k.on?mix(k.land,k.flat,ease(s/k.on)):s>k.heel?mix(k.flat,k.off,((s-k.heel)/(1-k.heel))**1.5):k.flat,0,1]}
+ const w=(u-k.b)/(1-k.b),m=-S*(1-k.b)*k.over,K=k.keys;let i=0;while(i<K.length-2&&w>K[i+1][0])i++;const p=mix(K[i][1],K[i+1][1],ease(clamp((w-K[i][0])/(K[i+1][0]-K[i][0]),0,1)));return[mix(-a,a,ease(w))+m*w*(1-w)*(1-2*w),k.lift*Math.sin(Math.PI*w**(Math.log(.5)/Math.log(k.peak)))**1.3,p,Math.sin(Math.PI*w),0]}
+/** moves the legs of a pose whose body is set already; g = a gait, t = time. q.miss = how far the worst foot falls short of the ground */
+export function step(q,t,g){q.up+=(g.bob*Math.cos(2*TAU*(t-g.mid))-q.drop)*10;q.side+=g.sway*Math.cos(TAU*(t-g.mid))*10;q.fwd+=(g.fwd||0)*10;q.solve();let miss=-9;q.legs.forEach((l,i)=>{const k=g.legs[i],s=Math.sign(l.C[0])||1,[z,y,p,c,down]=foot(frac(t-k.at),k,g.S),n=put(q,l,s*((k.wide||0)+(k.circ||0)*c),y,z+k.z,p,s*(k.yaw||0),s*(k.yaw||0)*.6);if(down&&n>miss)miss=n});q.miss=miss;q.gait=g}
+/** how high the hips can be while every foot still reaches the ground; then g.low lower, for who creeps. f = the movement at speed v */
+export function settle(q,f,v,low=0){q.drop=0;for(let k=0;k<7;k++){let m=-9;for(let i=0;i<20;i++){q.reset();f(q,i/20,v);m=Math.max(m,q.miss??0)}if(Math.abs(m)<.0015)break;q.drop=clamp(q.drop+m/.9,-.12,.2)}return q.drop+=low}
+/** people: from a slow walk to a run. o: st = longer steps, b = longer on the ground, run = [from, to] speed at which walking becomes running, toes = walks on the toes, and the looks of each foot */
+export function people(v,o={}){const r=sm(...(o.run||[1.85,2.6]),v),S=(o.st||1)*1.27*Math.max(.3,v)**.53,b=mix(clamp(.70-.055*v,.55,.68),clamp(.47-.035*v,.33,.40),r)+(o.b||0),t=o.toes||0,leg=(at,e={})=>({at,b,z:mix(-.045,-.07,r),land:mix(-.30,-.10,r)*(1-t)+.30*t,flat:.34*t,off:mix(.80,1.0,r)+.1*t,on:.16,heel:mix(.52,.42,r),over:mix(.35,.55,r),lift:mix(.045,.24,r),peak:mix(.45,.38,r),keys:[[0,mix(.80,1.0,r)+.1*t],[mix(.16,.30,r),mix(1.0,1.65,r)],[.68,mix(.10,.25,r)],[.93,mix(-.30,-.10,r)*(1-t)+.30*t]],...o.foot,...e});return{S,b,run:r,mid:.77+b/2-1,bob:mix(.020,-.034,r)*(o.bob??1),sway:mix(.022,.008,r)*(o.sway??1),legs:[leg(.77,o.L),leg(.27,o.R)]}}
+/** on four legs: walk, trot or gallop, whatever suits the speed. Legs: left and right behind, left and right in front */
+export function beast(v){const g=v<1.45?0:v<2.45?1:2,S=[1.02*Math.max(.3,v)**.5,1.36*(v/2)**.6,1.95*(v/3.3)**.6][g],b=[clamp(.68-.05*v,.58,.66),.46,.30][g],at=[[0,.5,.25,.75],[0,.5,.5,0],[0,.11,.60,.49]][g],lift=[.055,.085,.15][g],h=i=>({at:at[i],b,z:.02,land:.02,flat:.06,off:.85,on:.12,heel:.50,over:.45,lift,peak:.42,keys:[[0,.85],[.28,1.15],[.68,.50],[.94,.02]]}),f=i=>({at:at[i],b,z:-.055,land:-.22,flat:.04,off:.62,on:.12,heel:.52,over:.5,lift:lift*1.15,peak:.45,keys:[[0,.62],[.34,1.45],[.72,.45],[.94,-.22]]});return{g,S,b,mid:[.125,.23,.92][g],bob:[.006,-.020,0][g],sway:[.012,0,0][g],legs:[h(0),h(1),f(2),f(3)]}}
+/** a hand on its fingertips: thumb, middle and little finger together, then the other two */
+export function fingers(v){const S=.24+.06*Math.sqrt(Math.max(.1,v));return{S,b:.5,mid:0,bob:.010,sway:.012,legs:[0,.5,0,.5,0].map((at,i)=>({at:at+[.04,0,.06,.05,-.05][i],b:[.50,.54,.54,.48,.36][i],z:[-.02,-.03,-.03,-.035,-.045][i],land:-.12,flat:0,off:.20,on:.2,heel:.5,over:.3,lift:.075,peak:.45,keys:[[0,.20],[.35,-.35],[.94,-.12]]}))}}
