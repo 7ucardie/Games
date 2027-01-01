@@ -1,4 +1,4 @@
-"""Your own hand, holding a candlestick: a right hand on the free MakeHuman base (CC0), posed, painted and dressed in a sleeve.
+"""Your own hand, holding a candlestick (or, for tools/cellar/lamp.py, a lantern): a right hand on the free MakeHuman base (CC0), posed, painted and dressed in a sleeve.
 Everything is made as a left hand (that is where the skin layout is) and mirrored at the end. Units: decimetres, origin under the middle of the saucer."""
 import sys,os,numpy as np
 H=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[os.path.join(H,'..','count'),os.path.join(H,'..','cast')]
@@ -11,7 +11,8 @@ V,T,F=people.person('male',.28,muscle='average',weight='average',extra={'armsleg
 r=pose.Rig(V);wr=r.head['wrist.L'];J0=np.array([[r.head[f'finger{k}-{j}.L'] for j in(1,2,3)]+[r.tail[f'finger{k}-3.L']] for k in range(1,6)])
 # the candlestick, mirrored: its ring sticks out to the left (-x)
 SAUCER=.86;RING=np.array([-1.09,.13,0.]);RR=.215   # radius of the saucer, middle and radius of the ring
-FD=un([.16,.10,-.98]);PN=un([.95,-.20,.22]);EL=un([-.46,-.30,.84]) # where the hand points, where the palm faces, where the elbow is
+# where the hand points, where the palm faces, where the elbow is
+FD,PN,EL=[un(v) for v in dict(candle=([.16,.10,-.98],[.95,-.20,.22],[-.46,-.30,.84]),lamp=([.30,-.10,-.95],[.16,-.98,.14],[-.42,-.46,.78]))[os.environ.get('HOLD','candle')]]
 h0=r.tail['metacarpal2.L']-wr;side=r.tail['metacarpal1.L']-r.tail['metacarpal4.L'];p0=np.cross(h0,side);Rh=frame(FD,PN)@frame(h0,p0).T
 f0=wr-r.head['lowerarm01.L'];Rf=frame(-EL,Rh@p0)@frame(f0,p0).T;Tw=Rh@Rf.T;q,an=log(Tw);tw=an*(q@-EL)
 def solve(bend,thumb,splay=(0,0,0,0)):
@@ -104,11 +105,10 @@ def pack(parts,sc,to,M=np.ones(3)):
         sh=np.clip(ao(p.get('Q',p['P']),p.get('QN',p['N']),sc)*1.25,0,1)*p.get('shade',1.);pm=p['P']*M;nm=p['N']*M;t_=p['T'][:,::-1] if M.prod()<0 else p['T'];lo_,hi_=pm.min(0),pm.max(0);k=(hi_-lo_).max()/65535;b=p['uv'];ul=b.min(0);uk=np.maximum((b.max(0)-ul),1e-6)/65535
         J['parts'].append(dict(name=p['name'],n=len(pm),t=len(t_)*3,lo=lo_.round(5).tolist(),k=float(k),ul=ul.round(5).tolist(),uk=uk.tolist(),pos=put(np.round((pm-lo_)/k).astype(np.uint16)),nor=put(np.concatenate([np.round(nm*127),np.zeros((len(nm),1))],1).astype(np.int8)),uv=put(np.round((b-ul)/uk).astype(np.uint16)),ao=put(np.uint8(sh*255+.5)),idx=put(t_.astype(np.uint16))));print(p['name'].ljust(8),len(pm),'points',len(t_),'triangles, shade %.2f'%sh.mean())
     j=json.dumps(J,separators=(',',':')).encode();j+=b' '*(-len(j)%4);open(to,'wb').write(np.uint32([len(j)]).tobytes()+j+buf);print(os.path.basename(to),(len(buf)+len(j))//1024,'kB')
-def main(out):
+def arm(off,out):
+    """everything from the fingertips to the elbow, in the pose that the rig has now, moved by off"""
     global NF
-    from embreex import rtcore_scene as rs
-    from embreex.mesh_construction import TriangleMesh
-    x=thumbfit();solve(BEND,x,SPLAY);off=place(r);P=r.skin(V)+off;wri=r.P['wrist.L']+off;elb=r.P['lowerarm01.L']+off;ax=un(elb-wri);NF=nailframes();M=np.array([-1,1,1.]);parts=[]
+    P=r.skin(V)+off;wri=r.P['wrist.L']+off;elb=r.P['lowerarm01.L']+off;ax=un(elb-wri);NF=nailframes();parts=[]
     # the hand: everything up to a little behind the wrist
     along=(P-wri)@ax;hw=sum(r.M[:,r.id[b]] for b in r.names if b.endswith('.L') and (b.startswith('finger') or b.startswith('metacarpal') or b.startswith('wrist') or b.startswith('lowerarm')))
     L=[(f,t) for f,t in F['body'] if all(i<13380 and hw[i]>.5 and along[i]<.62 for i in f)];q=geo.quads([f for f,_ in L]);qt=geo.quads([t for _,t in L]);q,ids=geo.compact(q);qt,it=geo.compact(qt);HP,HV,UV=P[ids],V[ids],T[it]
@@ -142,6 +142,11 @@ def main(out):
     for s in(.53,.77,1.01):
         w=wri+ax*s;dr=un(up*.55+bb*(-.84));k=np.argmin(norm(cu['P']-(w+dr*.62),axis=1)+10*(np.arange(len(cu['P']))<64*4));p,t_=disc(cu['P'][k]-cu['N'][k]*.004,cu['N'][k],.058,.030);BP.append(p);BT.append(t_+c);c+=len(p)
     p=np.concatenate(BP);t_=np.concatenate(BT);parts.append(dict(name='button',P=p,N=geo.normals(p,t_),T=t_,uv=np.zeros((len(p),2))))
+    return parts
+def main(out):
+    from embreex import rtcore_scene as rs
+    from embreex.mesh_construction import TriangleMesh
+    x=thumbfit();solve(BEND,x,SPLAY);parts=arm(place(r),out);M=np.array([-1,1,1.])
     # soft shade where things are close together; the candlestick counts too
     sc=rs.EmbreeScene()
     for p in parts:TriangleMesh(sc,p['P'][p['T']].astype(np.float32))

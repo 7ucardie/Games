@@ -55,13 +55,13 @@ function step(dt){G.time+=dt;U.t.value+=dt;if(glide){glide.t=Math.min(1,glide.t+
  for(const l of G.lights||[])l.intensity=l.userData.i*(1+.12*Math.sin(G.time*(8+l.id%5)+l.id)*Math.sin(G.time*3.7+l.id));o.frame?.(dt,G.time)}
 const draw=()=>{post.ap=G.ap;post.render(G.scene,cam,G.focus||G.eye.distanceTo(G.aim),G.time);$('black').style.opacity=G.black};
 function loop(n){requestAnimationFrame(loop);const ms=n-last;last=n;if(document.hidden)return;adapt(ms);step(Math.min(.05,ms/1000));draw()}
-/** opts: textures, lines (loading texts), setup(G), start(), frame(dt,t), tap(object), env [x,y,z], home (hash in the lobby) */
+/** opts: textures, lines (loading texts), setup(G), start(), frame(dt,t), tap(object), env [x,y,z], home (hash in the lobby), shaded (the corners already have their shade) */
 export async function open(opts){o=opts;const B=document.body;
  const ic=d=>{const s=el('span');s.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;return s.firstChild};
  const c=el('canvas',{id:'gl'});c.setAttribute('aria-label',document.title);const mute=btn(ic('<path d="M3 9v6h5l6 5V4L8 9z"/><path d="M17 8q3 4 0 8" fill="none" stroke="currentColor" stroke-width="2"/>'),()=>{Snd.set(!Snd.on);mute.setAttribute('aria-pressed',Snd.on)},{id:'mute',className:'ic'}),home=el('a',{className:'btn ic',href:'../'+(o.home??'#hall')},ic('<path d="M12 3L2 12h3v8h5v-6h4v6h5v-8h3z"/>'));mute.setAttribute('aria-label','Sound');mute.setAttribute('aria-pressed','true');home.setAttribute('aria-label','Back to the haunted house');
  B.prepend(c,el('div',{id:'black'}));B.append(el('div',{id:'hud'},el('div',{id:'stat'}),mute,home),el('div',{id:'say'}),el('div',{id:'panel'}));$('say').setAttribute('role','status');
  try{r=new T.WebGLRenderer({canvas:c,antialias:false,powerPreference:'high-performance'})}catch{$('loading').innerHTML='<p>This browser does not support WebGL 2, and this game needs it.</p>';return}
- r.toneMapping=T.NoToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;post=new Post(r);post.sharp=!!o.sharp;cam=new T.PerspectiveCamera(50,1,.05,150);G.r=r;G.cam=cam;G.scene=new T.Scene();G.flames=[];G.lights=[];
+ r.toneMapping=T.NoToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;post=new Post(r);post.sharp=!!o.sharp;post.plain=!!o.shaded;cam=new T.PerspectiveCamera(50,1,.05,150);G.r=r;G.cam=cam;G.scene=new T.Scene();G.flames=[];G.lights=[];
  const n=o.textures.length;await progress(.04,o.lines);for(let i=0;i<n;i++){tx[o.textures[i]]=X[o.textures[i]]();await progress(.06+.6*(i+1)/n,o.lines)}
  await o.setup(G);await progress(.85,o.lines);
  {const g=new T.PMREMGenerator(r),p=V(...(o.env||[0,2,0]));G.scene.environment=g.fromScene(o.envScene?.()||G.scene,.03,.1,100,{position:p}).texture;G.scene.environmentIntensity=o.envPower??1.1;g.dispose()}

@@ -15,14 +15,13 @@ export function wine(){const r=new Rock([-10,-14,-42],[10,11,4]);
  r.cut(-.75,0,-37,.75,2.4,-38.6);
  // things you bump into but that are drawn as what they are
  r.fill(2.35,0,-3.5,3.95,1.6,-.3,'thing').fill(-1.5,0,.55,1.5,1.95,.95,'thing').fill(2.5,0,-13.4,5.9,2.7,-11.4,'thing').fill(-5.9,0,-13.2,-3.0,1.55,-11.6,'thing').fill(-4.95,0,-24.2,-4.2,.62,-23.5,'thing');
- return{name:'The Wine Cellar',lamp:54,warm:[[[-4,1.12,-2.1],[1,0,0],[0,1,0]],[[-2.4,1.12,-9.2],[0,0,1],[0,1,0]]],solids:r.solids,panels:r.panels,deep:-7.4,water:[{a:[-4,-7.1],b:[4,-3.9],y:-5.5},{a:[-5,-32.6],b:[5,-27],y:-9.6}],
+ return{name:'The Wine Cellar',lamp:17,warm:[[[-4,1.12,-2.1],[1,0,0],[0,1,0]],[[-2.4,1.12,-9.2],[0,0,1],[0,1,0]]],solids:r.solids,panels:r.panels,water:[{a:[-4,-7.1],b:[4,-3.9],y:-5.5},{a:[-5,-32.6],b:[5,-27],y:-9.6}],
   start:{p:at(0,0,-.4),yaw:0,n:0},marks:[{...zone(-2,0,-10.8,2,3,-12.4),p:at(0,0,-11.8),yaw:0,n:1,say:'An iron plate, a gate, and nobody to stand on the plate.'},{...zone(-2,0,-23.4,2,3,-25),p:at(0,0,-24.4),yaw:0,n:2,say:'Too wide to jump. It is a long way down, though.'}],
   things:[{k:'cask',p:[-4.6,3.5+.37,-16.2]}],plates:[{p:[0,0,-19.6],r:.72,gate:'g'}],gates:[{id:'g',a:[-1.05,0,-22.35],b:[1.05,2.8,-22.15]}],exit:zone(-.75,0,-37.9,.75,2.4,-38.6),
   /* for somebody who is stuck for a while, per part of the room */
   tips:[['There is pale stone on this side of the gap, and on the other side too.','One light here, one light over there. Then walk into this one.'],['Something heavy would do. There is a cask up on the gallery.','There is pale stone up on the gallery, and pale stone down here.'],['There is pale stone at the bottom of the well, and high above the gate behind you.','Fall into the one down there. You fly out of the one up here.']],
   /* moonlight through the window high in the hall, and one far above the well */
-  moons:[{from:[11.5,11.2,-12.9],to:[-1.5,0,-17.5],w:.17,i:420,shade:1},{from:[-11.5,11.4,-29.6],to:[.6,0,-34.9],w:.15,i:300}],
+  moons:[{from:[12.9,9.6,-9.2],to:[-1.5,0,-17.5],w:.17,i:340},{from:[-11.6,11.3,-28.9],to:[.6,0,-34.9],w:.15,i:260}],
   creaks:[[3.1,.8,-1.9],[4.2,1.4,-12.4],[-4.4,.8,-12.4],[0,1.2,-37.9],[5.2,.6,-20.9]],
-  dress:[['rib',0,0,-.05,0,[8,4.2,.55,.4]],['rib',0,0,-3.75,0,[8,4.2,.55,.4]],['rib',0,0,-7.3,0,[8,4.2,.55,.4]],['casks',3.15,0,-1.9,-1.5708,{n:2}],['rack',0,0,.75,Math.PI,{w:3}],['candle',3.15,1.37,-1.2],['candle',3.15,1.37,-2.6,.09],['web',-3.98,4.1,.9,1.5708,1.1],
-   ['casks',4.2,0,-12.4,0,{n:2,two:1}],['casks',-4.45,0,-12.4,0,{n:2}],['candle',-4.6,1.37,-12.2],['rib',0,0,-10.95,0,[12,7,.6,.35]],['rib',0,0,-21.8,0,[12,7,.6,.35]],['candle',-5.6,3.5,-14.4],['candle',-3.5,3.5,-18.1,.1],['crate',5.3,0,-20.9,.3,.8],['crate',5.2,.8,-20.9,-.2,.55],['candle',5.25,1.35,-20.9],['window',6.02,4.5,-12.9,-1.5708,[1.5,1.6,[-1.2,0,-17.3]]],
-   ['crate',-4.6,0,-23.9,.2,.6],['candle',-4.6,.6,-23.9],['rib',0,0,-26.6,0,[10,7.4,.5,.4]],['rib',0,0,-33.0,0,[10,7.4,.5,.4]],['candle',-1.2,0,-36.7],['candle',1.2,0,-36.7,.1],['candle',4.6,0,-24.0,.12],['web',4.98,7.3,-23.45,3.1416,1.4],['window',-5.02,4.9,-31.9,1.5708,[1.4,1.5,[.4,0,-34.8]]],['door',0,0,-38.05,0,[1.5,2.4]]]}}
+  /* where light comes from under the door: middle, floor, how far, how wide. What stands around and how it is built is in tools/cellar */
+  gap:[0,0,-38.05,1.5]}}
