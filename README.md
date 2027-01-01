@@ -124,6 +124,10 @@ A first-person puzzle with two linked portals. The first of five rooms is ready.
 
 Count Vesper himself is `count.bin` with four pictures of his skin. `tools/count/make.sh` builds him: a human body from [MakeHuman](https://github.com/makehumancommunity/makehuman) (its bodies are CC0, free for any use) gets his face, sits down in a coat and a cape that fall into their folds in Blender, and is painted, combed and packed. His face is a list of numbers in `tools/count/shape.py`; his moods are the list `MOOD` in `the-counts-chess/count.js`.
 
+## The family portraits
+
+The five pictures in `lobby/img/family/` hang in the wings, in The Family Portraits, at Dinner with Count Vesper, on The Endless Stairs and in The East Wing. `tools/family/make.sh` paints them: everybody sits for the painter as a 3D person in Blender, hair by hair and with real cloth, and the photograph that comes out is turned into an old oil painting with brush strokes, varnish and hairline cracks. The Count is the very same man who plays chess. `shared/family.js` hangs them on a wall and keeps the eyes alive: they follow you, blink and glow. `eyes.jpg` holds the same faces with their eyes shut.
+
 ## The voice of the house
 
 The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. What the Count says at his chess board comes from the same script (`CHESS`). The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.

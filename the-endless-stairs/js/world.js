@@ -2,7 +2,8 @@
 import * as T from 'three';
 import * as X from './textures.js';
 import {U,V,R,rnd,NOISE,calm,lathe,cyl,tube,ext,arch,box,Bouw,flames} from './kit.js';
-import {paint,canvasOf,statue,eyeAt,FAMILY} from './portraits.js';
+import {statue,eyeAt} from './portraits.js';
+import {paint,canvasOf,watch,FAMILY} from '../../shared/family.js';
 import {RULES} from './rules.js';
 import {candle,legs} from './body.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -88,7 +89,7 @@ export function world(r){
    cl.position.copy(hand.position).add(V(0,.6,0)).lerp(cam.position,.15);cl.intensity=flame>.01?(11+19*Math.min(1,flame*1.5))*fk:0;
    let near=wins[0];for(const g of wins)if(Math.abs(g.userData.n-cur-5)<Math.abs(near.userData.n-cur-5))near=g;moon.position.copy(at(near.userData.n,WALL+1.6,4.3));moon.target.position.copy(at(near.userData.n,-.3,-1.6));moon.intensity+=((170*Math.max(0,1-Math.abs(near.userData.n-cur-4)/15))-moon.intensity)*Math.min(1,dt*4);
    const ls=lights.filter(g=>g.userData.f.visible).sort((a,b)=>Math.abs(a.userData.n-cur)-Math.abs(b.userData.n-cur));pl.forEach((l,i)=>{const g=ls[i];l.intensity=g?4.6*(.88+.14*Math.sin(t*9+i*3)):0;if(g)l.position.copy(at(g.userData.n,WALL-.42,1.7))});
-   for(const g of pics)if(g.visible){const p=g.userData.m,v=p.worldToLocal(cam.position.clone()).normalize(),u=p.material.userData;u.look.value.set(T.MathUtils.clamp(v.x*1.1,-1,1),T.MathUtils.clamp(v.y,-.6,.6));u.shut.value=Math.sin(t*.8+g.userData.n)>.99?1:0}
+   for(const g of pics)if(g.visible)watch(g.userData.m,cam.position,t,dt,g.userData.n);
    fx.intensity=0;const sc=W.sc;if(sc){sc.t+=dt;const k=sc.t/sc.d,h=sc.h;h.visible=k<1;if(sc.type==='lunge'){const o=sc.g.getWorldPosition(V(0,0,0)),d=cam.localToWorld(V(0,-.02,-.72)).sub(o),x=k<.22?Math.pow(k/.22,2):k<.55?1:Math.max(0,1-(k-.55)/.4);h.position.copy(o).addScaledVector(d,x);h.scale.setScalar(.2+.03*x);h.lookAt(cam.position);h.rotateZ(Math.sin(sc.t*46)*.09*x);h.position.y-=.02;fx.color.set('#ff7040');fx.position.copy(h.position).lerp(cam.position,.6);fx.intensity=.9*x}
     else{const o=at(sc.n,WALL+.32,1.55),d=V(-o.x,0,-o.z).normalize(),x=Math.sin(Math.min(1,k)*Math.PI);const to=cam.localToWorld(V(cam.aspect<.8?-.16:-.5,.12,-1.25)).sub(o);h.position.copy(o).addScaledVector(to,.86*x*x*(3-2*x));h.scale.setScalar(.27);h.lookAt(cam.position);fx.color.set('#ffb070');fx.position.copy(h.position).lerp(cam.position,.5);fx.intensity=.7*x}if(k>=1){h.visible=false;W.sc=null}}
    if(batT>=0){batT+=dt;bats.visible=true;const o=cam.localToWorld(V(0,0,-1.15));for(let i=0;i<NB;i++){const[a,rr,d,sp,w]=bs[i],k=(batT-d)*sp,y=o.y-5.5+k*7.5,aa=a+batT*w,pull=Math.max(0,1-Math.abs(y-o.y)/2.6),x=T.MathUtils.lerp(Math.cos(aa)*rr,o.x+Math.cos(a*3)*.6,pull*.9),z=T.MathUtils.lerp(Math.sin(aa)*rr,o.z+Math.sin(a*3)*.6,pull*.9);q.setFromEuler(e.set(.9,-aa,0));mt.compose(V(x,y,z),q,k>0?one:zero);bats.setMatrixAt(i,mt)}bats.instanceMatrix.needsUpdate=true;if(batT>2.6){batT=-1;bats.visible=false}}

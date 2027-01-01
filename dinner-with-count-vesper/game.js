@@ -1,9 +1,9 @@
 import {open,G,Snd,el,btn,stat,panel,say,ask,finish,wait} from '../shared/shell.js';
-import {materials,room,candlestick,sconce,lit,light,box,cyl,table,chair,portrait,paint,canvas,F,T} from '../shared/set.js';
+import {materials,room,candlestick,sconce,lit,light,box,cyl,table,chair,portrait,paint,lids,canvas,F,T} from '../shared/set.js';
 import {Game,FOES} from './rules.js';
 let M,run,busy=true,P=[],mine,theirs,faces=[],stacks={},flip=0,flipTo=0,tellT=0,tellK='',line='';
 const face=n=>canvas(340,480,(c,W,H)=>{c.fillStyle='#e9dcba';c.fillRect(0,0,W,H);c.strokeStyle='#5c1410';c.lineWidth=10;c.strokeRect(16,16,W-32,H-32);c.fillStyle=n>5?'#5c1410':'#15100c';c.textAlign='center';c.font=`bold 230px ${F}`;c.fillText(n,W/2,H*.64);c.font=`bold 54px ${F}`;c.fillText(n,48,78);c.save();c.translate(W-48,H-78);c.rotate(Math.PI);c.fillText(n,0,0);c.restore()});
-function setup(){M=materials(G);const b=room(G,M,{w:6,h:4.2,d:6}),fl=[];table(b,M,0,2.7,2.7,1.5,.8);b.add(M.velvet,box(2.3,.012,1.15),0,.807,2.7);
+async function setup(){M=materials(G);const b=room(G,M,{w:6,h:4.2,d:6}),fl=[];table(b,M,0,2.7,2.7,1.5,.8);b.add(M.velvet,box(2.3,.012,1.15),0,.807,2.7);
  const fam=paint(G.r);P=FOES.map(f=>{const g=portrait(M,fam[f.k],.98);g.position.set(0,1.42,1.62);g.rotation.x=-.05;g.visible=false;g.userData.g0=fam[f.k].glow;G.scene.add(g);return g});
  for(const x of[-.95,.95])candlestick(b,M,fl,x,.812,2.35,.26,1.2);for(const x of[-1.9,1.9])sconce(b,M,fl,x,2.4,.08);
  chair(b,M,0,1.62,0,1.5,2.15);
@@ -12,7 +12,7 @@ function setup(){M=materials(G);const b=room(G,M,{w:6,h:4.2,d:6}),fl=[];table(b,
  for(let n=1;n<=10;n++)faces[n]=M.std({map:face(n),roughness:.6});const card=()=>{const m=new T.Mesh(new T.BoxGeometry(.3,.42,.006),[edge,edge,edge,edge,faces[1],bm]);m.castShadow=true;G.scene.add(m);return m};
  mine=card();mine.position.set(0,.98,3.12);mine.rotation.x=-.62;theirs=card();theirs.position.set(0,.822,2.3);theirs.rotation.x=Math.PI/2;mine.visible=theirs.visible=false;
  for(const[k,x,z]of[['you',.62,3.15],['them',-.62,2.3],['pot',0,2.72]]){const s=new T.Mesh(cyl(.062,.062,.014,24),M.gold);s.position.set(x,.815,z);s.castShadow=true;G.scene.add(s);stacks[k]=s}
- light(G,0,1.75,2.75,13,7,'#ffab62',true);light(G,0,2.7,1.2,8,5);G.scene.add(new T.HemisphereLight('#3a4868','#3a2414',.7));G.look([0,2.05,5.4],[0,1.42,2.1],2.35,2.35)}
+ light(G,0,1.75,2.75,13,7,'#ffab62',true);light(G,0,2.7,1.2,8,5);G.scene.add(new T.HemisphereLight('#3a4868','#3a2414',.7));G.look([0,2.05,5.4],[0,1.42,2.1],2.35,2.35);await fam.ready}
 const pile=(k,n)=>{const s=stacks[k];s.visible=n>0;s.scale.y=Math.max(1,n);s.position.y=.813+.007*Math.max(1,n)};
 function draw(moves=[]){const f=run.foe;pile('you',run.you);pile('them',run.them);pile('pot',run.pot);stat(el('span',{textContent:`You ${run.you}`}),el('span',{textContent:`${f.name} ${run.them}`}),el('small',{textContent:`pot ${run.pot}`}));
  const c=`${run.more} ${run.more===1?'coin':'coins'}`,L={call:`Call (${c})`,fold:'Fold',bet:`Bet (${c})`,check:'Check'};panel(el('p',{className:'big',textContent:line}),mine.visible?el('p',{textContent:`Your card is a ${run.mine}. The higher card wins.`,style:'text-align:center'}):null,moves.length?el('div',{className:'row fill'},...moves.map((m,i)=>btn(L[m],()=>act(m),{className:i?'':'main',id:'m_'+m}))):null)}
@@ -27,4 +27,4 @@ async function act(m){if(busy)return;busy=true;const f=run.foe,o=run.act(m);if(m
 open({home:'#west-wing',textures:['wood','damask','marble','carpet'],lines:['Laying the table','Shuffling the cards','Counting the coins'],play:'Sit down',setup,env:[0,1.9,3],
  start(){run=new Game();P.forEach((p,i)=>p.visible=!i);hand();window.DINNER={get run(){return run},act,get busy(){return busy}}},
  frame(dt,t){flip+=(flipTo-flip)*Math.min(1,dt*7);theirs.rotation.x=Math.PI/2-flip*Math.PI;theirs.position.y=.822+Math.sin(flip*Math.PI)*.2;tellT=Math.max(0,tellT-dt);const p=P[run?run.i:0]?.userData;if(!p)return;const on=tellT>0&&tellT<1.4;
-  p.look.set(on&&tellK==='look'?.95:Math.sin(t*.4)*.1,on&&tellK==='look'?.25:0);p.shut.value=on&&tellK==='blink'?(Math.sin(tellT*16)>0?1:0):Math.sin(t*.6)>.995?1:0;p.m.userData.glow.value=p.g0*(on&&tellK==='glow'?4.5:1)+(on&&tellK==='glow'?1.2:0)}});
+  p.look.set(on&&tellK==='look'?.95:Math.sin(t*.4)*.1,on&&tellK==='look'?.25:0);lids(p.m.userData,(on&&tellK==='blink'?Math.sin(tellT*16)>0:Math.sin(t*.6)>.995)?1:0,dt);p.m.userData.glow.value=p.g0*(on&&tellK==='glow'?4.5:1)+(on&&tellK==='glow'?1.2:0)}});

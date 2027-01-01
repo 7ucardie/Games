@@ -9,4 +9,4 @@ $PY dress.py      # collar, jabot, cuffs, lace, rings
 $PY cape.py 60    # the cape falls over it
 $PY build.py      # everything together, with painted skin
 node pack.mjs parts $OUT/count.bin
-mv face.jpg face-n.jpg hand.jpg hand-n.jpg $OUT/; rm -rf parts ./*.npz __pycache__
+mv face.jpg face-n.jpg hand.jpg hand-n.jpg $OUT/; [ -n "$KEEP" ] || rm -rf parts ./*.npz __pycache__
