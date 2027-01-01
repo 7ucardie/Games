@@ -5,8 +5,8 @@ from multiprocessing import get_context
 from scipy import ndimage as nd
 from kit import *
 HERE=os.path.dirname(os.path.abspath(__file__));GAME=os.path.abspath(HERE+'/../../the-cellar-below');FLAT=[[2,1],[0,2],[0,1]]
-SIZE=dict(wall=(5.6,2.8),brick=(2.4,2.4),floor=(3.2,3.2),trim=(1.28,1.28),oak=(2.4,1.2),iron=(.64,.64),moon=(2.56,2.56),wax=(.3,.3),glass=(.4,.4))
-GREY=dict(wall=.21,brick=.13,floor=.17,trim=.26,oak=.12,iron=.06,moon=.45,wax=.45,glass=.05,sky=0.)
+SIZE=dict(wall=(5.6,2.8),brick=(2.4,2.4),floor=(3.2,3.2),trim=(1.28,1.28),oak=(2.4,1.2),iron=(.64,.64),moon=(2.56,2.56),wax=(.3,.3),glass=(.4,.4),coal=(1.6,1.6),lump=(.64,.64))
+GREY=dict(wall=.21,brick=.13,floor=.17,trim=.26,oak=.12,iron=.06,moon=.45,wax=.45,glass=.05,coal=.022,lump=.022,ember=.03,sky=0.)
 def sm(a,b,x):t=np.clip((np.asarray(x,float)-a)/(b-a),0,1);return t*t*(3-2*t)
 def cut(l,q):
     o=[]
@@ -17,7 +17,7 @@ def cut(l,q):
     return o
 class Room:
     def __init__(s,name,tex):
-        s.name=name;s.q=json.loads(subprocess.check_output(['node','--input-type=module','-e',f"import('{GAME}/rooms.js').then(m=>console.log(JSON.stringify(m.{name}())))"]));s.parts={};s.extra=dict(flames=[],windows=[],webs=[]);s.H=np.load(tex+'/wall.npy');s.H=s.H-s.H.mean();s.loose=[]
+        s.name=name;s.q=json.loads(subprocess.check_output(['node','--input-type=module','-e',f"import('{GAME}/rooms.js').then(m=>console.log(JSON.stringify(m.{name}())))"]));s.parts={};s.extra=dict(flames=[],windows=[],webs=[]);s.H=np.load(tex+'/wall.npy');s.H=s.H-s.H.mean();s.tex={k:np.load(f'{tex}/{k}.npy') for k in('coal',) if os.path.exists(f'{tex}/{k}.npy')}
     def add(s,mat,*l):
         for q in l:s.parts.setdefault(mat,[]).append(q)
     def relief(s,P,ax,sg,c):
@@ -64,8 +64,11 @@ class Room:
     def damp(s,P,N):
         """water climbs into the stone: dark and wet near the water, blotches elsewhere"""
         t=.10*lump(P,1.1,1.,91)-.42*sm(.25,1.3,lump(P,1.7,1.,92)+.35*lump(P,.5,1.,93));y=P[:,1]
+        if s.q.get('heaps'):t=-.16-.16*sm(-.9,1.4,lump(P,2.6,1.,92)+.25*lump(P,.6,1.,93))-.16*(N[:,1]>.5)
         for w in s.q.get('water',[]):
             m=(P[:,0]>w['a'][0]-.6)&(P[:,0]<w['b'][0]+.6)&(P[:,2]>w['a'][1]-.6)&(P[:,2]<w['b'][1]+.6)&(y<0);t=t-m*(.55*sm(4.2,.6,y-w['y'])+.35*sm(.9,.2,y-w['y']+.25*lump(P,.5,1.,94)))
+        for q in s.q.get('heaps',[]):
+            x,f,z=q['at'];r=min(q['rx'],q['rz']);d=(np.hypot((P[:,0]-x)/q['rx'],(P[:,2]-z)/q['rz'])-1)*r;up=y-f-np.maximum(0,-d/r)*q['h'];b=q['box'];m=(P[:,0]>b[0]-1.6)&(P[:,0]<b[2]+1.6)&(P[:,2]>b[1]-1.6)&(P[:,2]<b[3]+1.6)&(up>-.3);t=t-m*.95*sm(1.5,-.1,np.maximum(d,0)+.25*lump(P,.7,1.,95))*sm(1.1,.0,up+.2*lump(P,.5,1.,96))
         return np.clip(t-.20*(np.abs(N[:,1])<.5)*sm(.55,.0,y)*(y>=-.01),-1,1)
     def frame(s,p):
         """dressed stones around a slab of moonstone, and iron that holds it"""
@@ -89,7 +92,7 @@ class Room:
         off=np.cumsum([0]+[len(q[0]) for q in l]);P=np.concatenate([q[0] for q in l]);N=unit(np.concatenate([q[1] for q in l]));F=np.concatenate([q[4]+o for q,o in zip(l,off)]);alb=np.concatenate([np.full(len(q[4]),GREY[k]) for k,q in zip(names,l)]);W=np.concatenate([q[3] for q in l]);moons=s.q.get('moons',[])
         sky=[]
         for w in s.extra['windows']:
-            c=np.array(w['at']);n=np.array(w['n']);u=np.cross([0,1,0],n);a,b=w['w']*.8,w['h']*.8;c=c-n*1.0;o=len(P)+4*len(sky);sky.append((c+np.array([[-1,-1],[1,-1],[1,1],[-1,1]])@np.stack([u*a,[0,b,0]]),np.array([[0,1,2],[0,2,3]])+o))
+            c=np.array(w['at']);n=np.array(w['n']);u,v=([1,0,0],[0,0,1]) if n[1] else (np.cross([0,1,0],n),[0,1,0]);a,b=w['w']*.8,w['h']*.8;c=c-n*1.0;o=len(P)+4*len(sky);sky.append((c+np.array([[-1,-1],[1,-1],[1,1],[-1,1]])@np.stack([np.array(u)*a,np.array(v)*b]),np.array([[0,1,2],[0,2,3]])+o))
         if sky:V=np.r_[P,np.concatenate([q[0] for q in sky])];G=np.r_[F,np.concatenate([q[1] for q in sky])]
         else:V,G=P,F
         print('light:',len(P),'points',len(F),'triangles',len(s.extra['flames']),'candles',flush=True);args=(V,G,P,N,s.extra['flames'],moons,rays);ctx=get_context('fork');cut_=np.array_split(np.arange(len(P)),16)

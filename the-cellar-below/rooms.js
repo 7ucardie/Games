@@ -24,4 +24,34 @@ export function wine(){const r=new Rock([-10,-14,-42],[10,11,4]);
   moons:[{from:[12.9,9.6,-9.2],to:[-1.5,0,-17.5],w:.17,i:340},{from:[-11.6,11.3,-28.9],to:[.6,0,-34.9],w:.15,i:260}],
   creaks:[[3.1,.8,-1.9],[4.2,1.4,-12.4],[-4.4,.8,-12.4],[0,1.2,-37.9],[5.2,.6,-20.9]],
   /* where light comes from under the door: middle, floor, how far, how wide. What stands around and how it is built is in tools/cellar */
-  gap:[0,0,-38.05,1.5]}}
+  gap:[0,0,-38.05,1.5],
+  /* where the surroundings are caught for what shines, and what is said */env:[0,1.6,-4],play:'Go down',on:'Down the chute',wet:['The cellar gives you back.','You come up wet. The water stays black.','Somebody down there says you are welcome any time.'],end:'Behind it a chute goes down to the coal room. Something down there coughs.'}}
+/** 2. The coal room: what falls in from high comes out just as fast. Up through a floor, across with a bucket, and then faster and faster */
+export function coal(){const r=new Rock([-10,-10,-46],[20,16,6]),F=4.5;
+ // where the chute drops you: a landing, a deep floor, and a ledge on the far side. Steep steps bring you back up
+ r.cut(-5,0,2,5,8.6,-12);r.fill(-5,0,2,5,5.25,-1.2);r.fill(-5,0,-9,5,F,-12);r.moon(1,1,0,-2.2,-5.2,.8,-2.3).moon(1,1,0,-3.1,-8.75,-.1,-6.05);
+ for(let i=0;i<21;i++)r.fill(3.6,0,-8.2+i/3,5,(i+1)*.25,-1.2,'step');
+ r.cut(-2.35,8.6,-8.75,-.85,11,-7.15).cut(-4.5,7,2,-3.3,8.15,3.6);r.cut(-.9,F,-12,.9,F+2.5,-13.4);
+ // the bunker: a shaft under your feet, and a plate in a hole in the wall
+ r.cut(-6,-7.5,-13.4,6,9.6,-26);r.fill(-6,-7.5,-13.4,6,F,-16.4);r.fill(-1.3,-7.5,-16.4,1.3,-3.5,-19.6);r.moon(1,1,-3.5,-1.1,-19.4,1.1,-16.65).moon(0,1,-6,-22.15,3.2,-20.05,5.84);
+ r.cut(6,-1.5,-22.3,8.3,3.3,-19.9);r.cut(6,F,-15.75,9.4,F+2.5,-14.05);
+ // the long room: far too long for one fall
+ r.cut(9.4,-5,-11,16.4,12,-41);r.fill(9.4,-5,-11,16.4,F,-18);r.fill(9.4,-5,-29,16.4,.5,-41);r.moon(1,1,F,11.4,-15.7,14.4,-12.9).moon(1,-1,12,11.4,-15.7,14.4,-12.9).moon(2,-1,-11,10.9,F,14.9,10.2);
+ r.cut(12.1,12,-34.6,13.7,14,-33);r.cut(12.15,.5,-41,13.65,2.9,-42.6);
+ // coal, and things you bump into
+ r.heap(-5,-2.6,2.5,4.6,2.7,0,[-5,-8.6,-2.35,-1.2]).heap(-5,1.4,2.4,2.2,1.5,5.25,[-5,-1.1,-2.9,2]).heap(-6,-14.6,2.9,2.4,1.9,F,[-6,-16.3,-3.2,-13.4]).heap(16.4,-38.6,3.,4.2,2.3,.5,[13.95,-41,16.4,-34.4]).heap(16.4,-11,2.,3.2,1.7,F,[14.75,-14.4,16.4,-11]);
+ r.fill(10.05,.5,-33.6,11.35,1.75,-31.6,'thing').fill(9.95,.5,-39.6,10.85,1.35,-38.7,'thing');
+ return{name:'The Coal Room',lamp:17,warm:[[[-.7,0,-3.7],[0,1,0],[0,0,-1]],[[-1.6,0,-7.4],[0,1,0],[0,0,-1]]],solids:r.solids,panels:r.panels,heaps:r.heaps,water:[{a:[-6,-26],b:[6,-16.4],y:-4.6},{a:[9.4,-29],b:[16.4,-18],y:-2}],
+  start:{p:at(0,5.25,.4),yaw:0,n:0,say:'Coal, as far as your lantern reaches. And somebody who coughs.'},
+  marks:[{...zone(-3,F,-13.4,3,F+3,-15),p:at(0,F,-14.5),yaw:0,n:1,say:'An iron plate in a hole in the wall. Too far for your arms.'},{...zone(9.4,F,-16.4,12,F+3,-13.4),p:at(10.4,F,-14.9),yaw:-Math.PI/2,n:2,say:'A long way across. Much too far for one fall.'}],
+  things:[{k:'tub',p:[3.4,F+.37,-14.9]}],plates:[{p:[7.15,-1.5,-21.1],r:1.1,gate:'g'}],gates:[{id:'g',a:[7.6,F,-15.75],b:[7.8,F+2.5,-14.05]}],exit:zone(12.15,.5,-41.9,13.65,2.9,-42.6),
+  tips:[['There is pale stone in the floor right below you, and again on the far side.','What falls in from high, comes up just as high. So step off the edge, into your own light.'],['You cannot reach the plate. But there is pale stone in the wall right across from it.','Something heavy could fly there, if it falls far enough first. There is pale stone at the bottom of the shaft.'],['There is pale stone in the floor, and pale stone in the ceiling right above it. Step in, and keep falling.','You fall faster and faster. Now look at the pale wall, and move the light in the ceiling to it.']],
+  /* moonlight down two coal hatches: on the slab where you come up, and on the far side of the long room */
+  moons:[{from:[-3.0,23,-9.6],to:[-1.6,0,-7.35],w:.15,i:430},{from:[13.6,27,-31.6],to:[12.7,.5,-35.6],w:.14,i:520}],
+  creaks:[[4.4,3,-3],[-4.6,1,-3],[5.4,5,-13.8],[12.9,1.7,-41.9],[10.7,1,-32.6]],gap:[12.9,.5,-42.05,1.5],cough:[0,5.95,-25.3],
+  /* what you can see from where: a = the first room, b = the bunker, c and d = the long room */see:[{...zone(-9,-20,9,6,20,-12.7),cells:'ab'},{...zone(-9,-20,-12.7,6,20,-30),cells:'abc'},{...zone(6,-20,9,20,20,-50),cells:'bcd'}],
+  env:[0,7.2,-5],play:'Down the chute',wet:['You come up wet, and blacker than before.','The water gives you back. It kept one button.','Something down there coughs, and pushes you up again.'],
+  text:'The chute behind the wine cellar ends on a heap of coal. Somebody has shovelled here every night for three hundred years, and nobody ever told him to stop. You hear him cough.',
+  end:'Behind it, it smells of old flowers and cold stone. That is the crypt, and somebody has left a lid open. That room is still being dug, so for now the stairs up are open.'}}
+/** in the order in which you find them */
+export const ROOMS=[['wine',wine],['coal',coal]];
