@@ -221,7 +221,7 @@ function flash(c,o){if(calm)o*=.3;const f=$('flash');f.style.transition='none';f
 
 /* screens */
 const howto=()=>'<ul class="how">'+TOOL.map((t,i)=>`<li>${View.icon(i)}<span>${t.how}</span></li>`).join('')+'</ul>';
-function showOv(h,go){$('ov').innerHTML=h;$('ov').className='show';$('ov').scrollTop=0;const b=$('go'),t=performance.now();
+function showOv(h,go){$('ov').innerHTML=h;$('ov').className='show';$('ov').scrollTop=0;const b=$('go'),t=performance.now();b.insertAdjacentHTML('afterend','<a class="home" href="../#west-wing">Back to the house</a>');
  b.onclick=()=>{if(performance.now()-t<400)return;/* a stray space or tap from play must not dismiss the receipt */A.click();go()};b.focus({preventScroll:true})}
 function hideOv(){$('ov').className='';$('ov').innerHTML='';document.activeElement?.blur?.()}
 function menu(){setState('MENU');G.dev=makeDevice();G.cust=null;draw.device();View.setPose('');G.dev=null;

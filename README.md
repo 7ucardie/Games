@@ -56,7 +56,7 @@
 - **Outside:** tap the house or "Ring the bell". The house asks your name and keeps your progress under it, in this browser. "Into the garden" walks you to a signpost with a board for every game out there.
 - **Inside:** drag up or down, scroll, or use W/S to walk. Drag sideways or use A/D to look around.
 - **Grand hall:** tap the West Wing door on the left to go in. The notice beside it lists the games. On the right are the East Wing door and, behind the pillar, the basement door. The staircase takes you to the upper floor, with a left wing and a right wing.
-- **Play:** tap a door, or a name at the bottom, and choose "Play". Your browser's back button returns you to the corridor you came from.
+- **Play:** tap a door, or a name at the bottom, and choose "Play". The door opens and you see the room of the game before you walk in. "Back to the house" and your browser's back button bring you back to that same door.
 
 ## Add a game
 
@@ -77,7 +77,7 @@
 }
 ```
 
-You can leave out `image`; the first letter of the name then appears on the door. Without `door`, a game appears in the West Wing. Other places:
+You can leave out `image`; the first letter of the name then appears on the door. What you see when that door opens is the game's own room: add `"room"` (its width, height and depth in metres, and how far outside the door the picture is taken) and run `tools/rooms/rooms.py`, which photographs it into `lobby/img/rooms/`. Without `room` there is a dark room with one candle. Without `door`, a game appears in the West Wing. Other places:
 
 | `door` | Where | Room for |
 |---|---|---|

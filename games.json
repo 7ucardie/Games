@@ -4,14 +4,16 @@
     "name": "Can We Fix This?",
     "text": "Rescue smoking gadgets in a night-time repair shop before the customer walks out.",
     "color": "#ff8a3c",
-    "image": "lobby/img/can-we-fix-this.jpg"
+    "image": "lobby/img/can-we-fix-this.jpg",
+    "room": {"w": 6, "h": 4.2, "d": 4, "from": 2.6, "angle": 50, "table": [1.1, 3]}
   },
   {
     "folder": "is-it-dead-yet",
     "name": "Is It Dead Yet?",
     "text": "Examine masked villagers in a candlelit cellar and decide who is really dead. Three mistakes and you are out.",
     "color": "#8fc46a",
-    "image": "lobby/img/is-it-dead-yet.jpg"
+    "image": "lobby/img/is-it-dead-yet.jpg",
+    "room": {"w": 5.8, "h": 2.9, "d": 6, "from": 3, "angle": 54}
   },
   {
     "folder": "the-endless-stairs",
@@ -40,21 +42,24 @@
     "name": "The Family Portraits",
     "text": "The paintings change when the candles go out. Spot what is different before somebody climbs out of the frame.",
     "color": "#d8a94a",
-    "image": "lobby/img/the-family-portraits.jpg"
+    "image": "lobby/img/the-family-portraits.jpg",
+    "room": {"w": 5.6, "h": 4.7, "d": 5.4, "from": 4, "angle": 50}
   },
   {
     "folder": "dinner-with-count-vesper",
     "name": "Dinner with Count Vesper",
     "text": "Play cards against the family. Each of them gives something away when they bluff.",
     "color": "#c0384a",
-    "image": "lobby/img/dinner-with-count-vesper.jpg"
+    "image": "lobby/img/dinner-with-count-vesper.jpg",
+    "room": {"w": 6, "h": 4.2, "d": 6, "from": 4, "angle": 50}
   },
   {
     "folder": "the-clockmaker",
     "name": "The Clockmaker",
     "text": "Rebuild the house clock from loose gears, so the hand turns at exactly the right speed.",
     "color": "#e0b868",
-    "image": "lobby/img/the-clockmaker.jpg"
+    "image": "lobby/img/the-clockmaker.jpg",
+    "room": {"w": 6, "h": 4.6, "d": 5.4, "from": 4, "angle": 50}
   },
   {
     "folder": "the-night-porter",
@@ -62,7 +67,8 @@
     "text": "Knock on doors at night. The dead always lie, the living never do. Work out who is who before dawn.",
     "color": "#8fd6b4",
     "image": "lobby/img/the-night-porter.jpg",
-    "door": "upper-left"
+    "door": "upper-left",
+    "room": {"w": 14, "h": 3.5, "d": 4.6, "from": 4, "angle": 50}
   },
   {
     "folder": "the-counts-chess",
@@ -70,7 +76,8 @@
     "text": "Chess against Count Vesper, with pieces that walk and fight. Play the classic rules, or the house rules with hearts and powers. He cheats.",
     "color": "#c8963e",
     "image": "lobby/img/the-counts-chess.jpg",
-    "door": "upper-left"
+    "door": "upper-left",
+    "room": {"w": 6, "h": 4.4, "d": 4.6, "from": 2.6, "angle": 50, "table": [1.25, 1.88]}
   },
   {
     "folder": "the-last-seance",
@@ -78,7 +85,8 @@
     "text": "Question a murdered spirit with a glass on a letter board. It lies about one thing only.",
     "color": "#9aa4ff",
     "image": "lobby/img/the-last-seance.jpg",
-    "door": "upper-right"
+    "door": "upper-right",
+    "room": {"w": 6, "h": 3.6, "d": 5.4, "from": 4, "angle": 50}
   },
   {
     "folder": "the-crow-keeper",
