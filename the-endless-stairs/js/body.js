@@ -4,8 +4,10 @@
 import * as T from 'three';
 import {V,NOISE,lathe,cyl,flames} from './kit.js';
 const Q=new URL(import.meta.url).search,file=f=>new URL('../'+f,import.meta.url).href+Q,TALL=.118,SIZE=1.16,std=o=>new T.MeshStandardMaterial(o);
+/** tries something three times: a phone on a bad connection loses a file now and then */
+const again=async(f,n=2)=>{try{return await f()}catch(e){if(!n)throw e;await new Promise(k=>setTimeout(k,600));return again(f,n-1)}};
 /** a file from tools/hand: a list of what is in it, then the numbers. Gives one geometry for every part, in metres */
-const load=async f=>{const r=await fetch(file(f));if(!r.ok)throw Error(f);const b=await r.arrayBuffer(),n=new Uint32Array(b,0,1)[0],o=4+n,out={};
+const load=async f=>{const b=await again(async()=>{const r=await fetch(file(f));if(!r.ok)throw Error(f);return r.arrayBuffer()}),n=new Uint32Array(b,0,1)[0],o=4+n,out={};
  for(const p of JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))).parts){const pos=new Uint16Array(b,o+p.pos,p.n*3),P=new Float32Array(p.n*3),ud=new Uint16Array(b,o+p.uv,p.n*2),W=new Float32Array(p.n*2),sh=new Uint8Array(b,o+p.ao,p.n),C=new Float32Array(p.n*3);for(let i=0;i<p.n;i++){for(let k=0;k<3;k++){P[i*3+k]=(p.lo[k]+pos[i*3+k]*p.k)*.1;C[i*3+k]=sh[i]/255}for(let k=0;k<2;k++)W[i*2+k]=p.ul[k]+ud[i*2+k]*p.uk[k]}
   const q=out[p.name]=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(P,3));q.setAttribute('normal',new T.BufferAttribute(new Int8Array(b,o+p.nor,p.n*4),4,true));q.setAttribute('uv',new T.BufferAttribute(W,2));q.setAttribute('color',new T.BufferAttribute(C,3));q.setIndex(new T.BufferAttribute(new Uint16Array(b,o+p.idx,p.t),1))}return out};
 const cloth='vec2 w=vUv*vec2(58.,130.);float k=abs(fract(w.x+floor(w.y)*.5)-.5)+abs(fract(w.y)-.5);k=mix(k,.5,clamp((fwidth(vUv.x)*58.+fwidth(vUv.y)*130.)*1.6-.3,0.,1.));diffuseColor.rgb*=.62+.55*k+.35*(n(vUv*vec2(8.,24.))-.5);';
@@ -29,7 +31,7 @@ export function candle(){const g=new T.Group(),fire={p:{value:new T.Vector3()},c
  const wick=add(cyl(.0008,.0011,.010,6),std({color:'#0b0705',roughness:1,emissive:'#ff5a1c',emissiveIntensity:.5})),flame=flames([[0,0,0]]);g.add(flame);
  const top=new T.Vector3();
  /** the hand itself, a little later */
- const ready=Promise.all([load('hand.bin'),...['hand.jpg','hand-n.jpg'].map(f=>new T.TextureLoader().loadAsync(file(f)))]).then(([geo,map,nor])=>{map.colorSpace=T.SRGBColorSpace;map.anisotropy=nor.anisotropy=4;
+ const ready=Promise.all([load('hand.bin'),...['hand.jpg','hand-n.jpg'].map(f=>again(()=>new T.TextureLoader().loadAsync(file(f))))]).then(([geo,map,nor])=>{map.colorSpace=T.SRGBColorSpace;map.anisotropy=nor.anisotropy=4;
   const M={skin:lit(std({map,normalMap:nor,normalScale:new T.Vector2(.9,.9),vertexColors:true,envMapIntensity:.5}),'skin',[.40,.14,.07],.085),
    coat:lit(std({color:'#262a36',roughness:.95,vertexColors:true,envMapIntensity:.35}),'coat',[.2,.2,.2],.35,'{'+cloth+'}'),
    shirt:lit(std({color:'#cfc6b2',roughness:.9,vertexColors:true,envMapIntensity:.4}),'shirt',[.3,.26,.22],.2),button:brass};M.cuff=M.coat;M.coat.defines={...M.coat.defines,USE_UV:''};
