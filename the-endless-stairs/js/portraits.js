@@ -1,14 +1,8 @@
-// Five family portraits. Each head is a sculpted distance field, painted once to a texture; the eyes stay live.
+// The family in plaster: every head is a sculpted distance field, scanned into real geometry. The painted family is in shared/family.js.
 import * as T from 'three';
 import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
-import {NOISE,U} from './kit.js';
-const F=.36,CAM=5.2,CY=-.2,EYE=[.235,.1,.5],ER=.15;
-export const FAMILY=[
- {name:'Count Vesper',turn:.34,iris:'#c01408',glow:1.1,lid:'#8d7a72'},
- {name:'Uncle Fang',turn:-.62,iris:'#ffb400',glow:1.3,lid:'#2b1c12'},
- {name:'Lady Mourne',turn:-.3,iris:'#7fb4c8',glow:.25,lid:'#7c6660'},
- {name:'Captain Grimsby',turn:.42,iris:'#4a6a48',glow:.1,lid:'#7b4f3a'},
- {name:'The Unwrapped',turn:.12,iris:'#6dff9a',glow:.9,lid:'#5c5038'}];
+import {NOISE} from './kit.js';
+const EYE=[.235,.1,.5],ER=.15;
 const SCULPT=`varying vec2 vUv;uniform int K;uniform float turn;${NOISE}
  float sm(float a,float b,float k){float x=max(k-abs(a-b),0.)/k;return min(a,b)-x*x*k*.25;}float sx(float a,float b,float k){return -sm(-a,-b,k);}
  float el(vec3 p,vec3 r){float k=length(p/r);return k*(k-1.)/length(p/(r*r));}
@@ -40,43 +34,7 @@ const SCULPT=`varying vec2 vUv;uniform int K;uniform float turn;${NOISE}
    vec3 h=p-vec3(0,.66,-.05);float rr=length(h.xz*vec2(1.,.9));float hat=max(abs(h.y-.16)-.17,rr-.66-.12*smoothstep(-.1,.4,h.y));float pk=max(abs(h.y+.02+max(0.,h.z-.4)*.4)-.03,length((h.xz-vec2(0,.32))*vec2(1.,1.))-.56);r=mn(r,vec2(min(hat,pk)*.85-.01,4.));r=mn(r,vec2(max(abs(h.y-.045)-.035,rr-.685)*.9,9.));r=mn(r,vec2(length((h-vec3(0,.19,.74))*vec3(1,.8,1.4))-.08,9.));}
   if(K==0){float br=cap(q,vec3(.09,.27,.67),vec3(.42,.4,.47),.03,.012);r=mn(r,vec2(br,3.));}if(lady){r=mn(r,vec2(cap(q,vec3(.12,.31,.64),vec3(.38,.31,.48),.014,.008),3.));}
   float eb=length(e)-${ER};return mn(r,vec2(eb,2.));}
- vec2 map(vec3 p){float c=cos(turn),s=sin(turn);vec3 h=vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z);vec2 r=head(h);vec3 q=vec3(abs(p.x),p.yz);
-  r=mn(r,vec2(cap(p,vec3(0,-.5,-.1),vec3(0,-1.3,-.2),K==2?.24:.33,K==2?.3:.42)-(K==1?.06*fur(p):K==4?.02*step(.5,fract(p.y*7.+p.x)):0.),K==1?3.:K==4?5.:1.));
-  float t=sm(el(p-vec3(0,-1.92,-.25),vec3(K==2?1.08:1.4,1.,.66)),length(q-vec3(K==2?.78:1.05,-1.42,-.25))-.32,.35)+(K==4?-.035*smoothstep(0.,.2,fract(p.y*5.+p.x*1.3*sin(floor(p.y*2.)*3.)))+.02:.012*sin(q.x*17.+p.y*6.+n(p.xy*3.)*4.));r=mn(r,vec2(t*.85,K==4?5.:4.));
-  if(K==0){float a=atan(q.x,p.z+.15),R=.52+(p.y+1.05)*.45,o=max(abs(length(vec2(p.x,p.z+.15))-R)-.018,max(p.y+.28-.42*smoothstep(1.,2.2,a),-1.4-p.y));o=max(o,.8-a);r=mn(r,vec2(o*.7,length(vec2(p.x,p.z+.15))<R?8.:4.));r=mn(r,vec2(max(el(p-vec3(0,-1.42,.2),vec3(.5,.62,.3)),abs(p.x)-.12-max(0.,-.95-p.y)*.12)+.008*sin(p.y*34.+q.x*20.)+.02*q.x,5.));r=mn(r,vec2(length((p-vec3(0,-1.02,.49))*vec3(1,.8,1))-.055,8.));}
-  if(K==3){r=mn(r,vec2(length(vec3(q.x-.2,mod(p.y,.24)-.12,p.z-.37+(p.y+1.6)*.12))-.04+step(-1.2,p.y),9.));}
-  if(K==2){float o=max(el(p-vec3(0,-1.0,-.1),vec3(.38,.2,.4)),-(p.y+1.25))+.012*sin(atan(p.x,p.z)*46.);r=mn(r,vec2(o,5.));r=mn(r,vec2(el(p-vec3(0,-1.08,.34),vec3(.075,.1,.05)),9.));}
-  if(K==1){float o=max(el(p-vec3(0,-1.45,-.05),vec3(.62,.32,.5)),abs(p.x)*-1.+.12+(p.y+1.2)*-.3)+.02*sin(p.x*19.);r=mn(r,vec2(o*.8,5.));}
-  return r;}
 `;
-const frag=SCULPT+` vec3 nor(vec3 p){vec2 e=vec2(.0025,-.0025);return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
- void main(){vec2 u=vUv*2.-1.;float bs=n(vUv*vec2(90.,52.)+n(vUv*9.)*6.);u+=(vec2(n(vUv*70.),n(vUv*70.+31.))-.5)*.009;vec3 o=vec3(0.,${CY},${CAM}),d=normalize(vec3(u.x*${F}*.75,u.y*${F},-1.));
-  vec3 bg=mix(K==0?vec3(.1,.028,.024):K==1?vec3(.045,.06,.035):K==2?vec3(.04,.05,.068):K==3?vec3(.06,.05,.03):vec3(.075,.06,.03),vec3(.006),smoothstep(.1,1.45,length(u-vec2(-.25,.25))))*(.6+.8*fb(vUv*vec2(7.,5.)));
-  vec3 col=bg*1.7;float t=3.3,al=1.;vec2 hit=vec2(1.);for(int i=0;i<110;i++){hit=map(o+d*t);if(hit.x<.0015||t>8.)break;t+=hit.x*.72;}
-  if(t<8.){vec3 p=o+d*t,N=nor(p),L=normalize(vec3(-.62,.72,.75)),V=-d;float m=floor(hit.y+.5);float df=dot(N,L),sh=1.,q=.04;for(int i=0;i<18;i++){float k=map(p+N*.012+L*q).x;sh=min(sh,.5+.5*k/(q*.22));q+=clamp(k,.03,.14);if(sh<0.)break;}sh=clamp(sh,0.,1.);sh=sh*sh*(3.-2.*sh);
-   float ao=clamp(.35+map(p+N*.12).x*3.2+map(p+N*.3).x*.9,0.,1.);float mot=fb(p.xy*7.+p.z*3.);
-   vec3 a=K==0?vec3(.62,.5,.45):K==2?vec3(.66,.5,.44):vec3(.52,.29,.2);float sp=.22,gl=22.;
-   if(m==1.){float c=cos(turn),s=sin(turn);vec3 g=vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z);a*=.72+.5*mot;a*=1.-.22*smoothstep(.55,.75,n(g.xy*38.))*step(.4,mot);a=mix(a,a*vec3(.75,.7,.62),smoothstep(-.35,-.6,g.y)*(K==0||K==3?.7:.1));a*=1.-.35*smoothstep(.03,.0,abs(length(vec2(abs(g.x)-.02,g.y+.16)*vec2(.62,1.))-.2))*step(g.y,-.13)*step(.1,abs(g.x))*(K==2?.35:1.);float bl=smoothstep(.24,.05,length(vec2(abs(g.x)-.35,g.y+.12)))+smoothstep(.16,.03,length(g.xy+vec2(0,.14)));a=mix(a,a*(K==0?vec3(.8,.75,.85):vec3(1.25,.72,.62)),bl*.55);a*=mix(1.,K==0?.5:.72,smoothstep(.2,.07,length(vec2(abs(g.x)-.24,g.y-.09))));}
-   else if(m==2.){a=vec3(.72,.66,.55);sp=.0;al=0.;}
-   else if(m==3.){float f=fur(p*1.3);a=K==0?vec3(.018,.015,.018):K==1?mix(vec3(.06,.035,.02),vec3(.34,.23,.14),f)*(p.z>.75?.75:1.):K==2?mix(vec3(.05,.022,.012),vec3(.2,.09,.04),f):mix(vec3(.22,.21,.2),vec3(.6,.58,.54),f);sp=.3;gl=14.;}
-   else if(m==4.){a=(K==3?vec3(.02,.03,.055):vec3(.018,.015,.017))*(.8+.5*mot);sp=.06;gl=8.;}
-   else if(m==5.){a=(K==4?vec3(.42,.34,.21):vec3(.55,.51,.44))*(.6+.6*mot);if(K==4)a*=mix(1.,.45,smoothstep(.55,.7,fb(p.xy*3.+4.)));sp=.04;}
-   else if(m==6.){a=K==0?vec3(.34,.09,.09):K==2?vec3(.42,.06,.07):vec3(.4,.17,.13);sp=.35;gl=30.;}else if(m==7.){a=vec3(.8,.74,.58);sp=.6;gl=40.;}
-   else if(m==8.){a=vec3(.42,.012,.016);sp=.4;gl=18.;}else if(m==9.){a=vec3(.55,.36,.1);sp=1.6;gl=26.;}else{a=vec3(.012,.01,.01);sp=.9;gl=30.;}
-   vec3 wr=m==1.||m==6.?smoothstep(vec3(-.3,-.1,-.04),vec3(1.08),vec3(df)):vec3(max(df,0.));float rim=pow(1.-max(dot(N,V),0.),3.)*max(0.,dot(N,normalize(vec3(.9,.25,-.35))));
-   col=a*(wr*vec3(1.55,1.22,.86)*mix(vec3(.1,.055,.045),vec3(1.),sh)+vec3(.075,.065,.075)*ao*(.6+.4*N.y)+vec3(.3,.42,.7)*rim*2.2);col+=sp*pow(max(dot(reflect(-L,N),V),0.),gl)*sh*vec3(1.,.9,.75)*.5;col*=.45+.55*ao;}
-  col*=.88+.24*bs;col=mix(col,col*vec3(1.08,.95,.72),.5);
-  vec2 g=vUv*vec2(26.,34.)+fb(vUv*8.)*2.5,i=floor(g);float a1=9.,a2=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 c=i+vec2(x,y);float k=length(c+vec2(h12x(c),h12x(c+7.))-g);if(k<a1){a2=a1;a1=k;}else a2=min(a2,k);}
-  col*=mix(.72,1.,smoothstep(.0,.045,a2-a1));gl_FragColor=vec4(col,al);}`.replace(/h12x/g,'h');
-/** paint all portraits once; returns {tex, eyes:[x,y,x,y], r} per family member */
-export function paint(r){const m=new T.ShaderMaterial({vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:frag,uniforms:{K:{value:0},turn:{value:0}},depthTest:false,depthWrite:false,blending:T.NoBlending}),q=new FullScreenQuad(m);
- const out=FAMILY.map((f,i)=>{const t=new T.WebGLRenderTarget(480,640,{type:T.HalfFloatType,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:4});m.uniforms.K.value=i;m.uniforms.turn.value=f.turn;r.setRenderTarget(t);q.render(r);
-  const c=Math.cos(f.turn),s=Math.sin(f.turn),eyes=[-1,1].map(k=>{const x=k*EYE[0],z=EYE[2],X=c*x+s*z,Z=-s*x+c*z,w=CAM-Z-ER;return new T.Vector3(.5+.5*X/(w*F*.75),.5+.5*(EYE[1]-CY)/(w*F),ER*.5/(w*F))});return{...f,tex:t.texture,eyes}});
- r.setRenderTarget(null);q.dispose();m.dispose();return out}
-/** canvas material whose painted eyes follow a point and blink */
-export function canvasOf(f){const u={look:{value:new T.Vector2()},shut:{value:0},e0:{value:f.eyes[0]},e1:{value:f.eyes[1]},iris:{value:new T.Color(f.iris)},lid:{value:new T.Color(f.lid)},glow:{value:f.glow},t:U.t},m=new T.MeshStandardMaterial({map:f.tex,roughness:.5});
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.fragmentShader='uniform vec2 look;uniform float shut,glow,t;uniform vec3 e0,e1,iris,lid;vec3 eyeGlow;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec4 pt=texture2D(map,vMapUv);vec3 pc=pt.rgb;eyeGlow=vec3(0.);float mask=1.-pt.a;for(int i=0;i<2;i++){vec3 e=i==0?e0:e1;vec2 q=(vMapUv-e.xy)*vec2(.75,1.)/e.z;if(length(q)>1.35)continue;vec2 k=q-look*.42;float r=length(k),ir=smoothstep(.6,.52,r);float ray=.7+.5*sin(atan(k.y,k.x)*22.)*.5;vec3 c=pc*mix(1.,.55,smoothstep(.5,1.1,length(q)));c=mix(c,iris*(.25+.75*smoothstep(.1,.55,r))*ray,ir);c=mix(c,vec3(.004),smoothstep(.27,.22,r));c+=vec3(.9)*smoothstep(.13,.06,length(k-vec2(-.2,.22)));pc=mix(pc,mix(c,lid*.35,shut),mask);eyeGlow+=iris*ir*smoothstep(.2,.4,r)*mask*glow*(1.-shut);}diffuseColor.rgb*=pc;`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=eyeGlow*.55+diffuseColor.rgb*.12;')};m.customProgramCacheKey=()=>'portrait';m.userData=u;return m}
-
 /* ---------- statues: a sculpted head and a robed body, scanned from all sides into real geometry ---------- */
 const RM=3.4,scan=SCULPT+`uniform int BODY;uniform vec2 yr;
  float bodyR(float y,float a){float d=-y;if(K==2){float r=mix(1.02,.6,smoothstep(1.7,3.5,d));r=mix(r,1.25,smoothstep(3.5,4.7,d));r=mix(r,2.35,smoothstep(4.6,10.8,d));return r+smoothstep(3.8,6.,d)*(.09*sin(a*11.+sin(d*.7))+.045*sin(a*23.+d*.5));}

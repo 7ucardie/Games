@@ -7,8 +7,7 @@ import { buildMonster, buildHands, buildRat } from './creature.js';
 import { canvasTex } from './textures.js';
 import { createPost } from './post.js';
 import { createGlow, lit as litByCandles } from './candlelight.js';
-import { paint, canvasOf } from './family/portraits.js';
-import { U as FAMILY } from './family/kit.js';
+import { paint, canvasOf, watch } from '../../shared/family.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), EYE = 1.62, rand = (a, b) => a + Math.random() * (b - a), hypot2 = Math.hypot, H = Math.PI / 2;
 
 export const QUALITY = [ // from heavy to light
@@ -87,9 +86,9 @@ export function createWorld(canvas, M) {
   function setQuality(n) { q = QUALITY[n]; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, q.dpr)); flash.shadow.mapSize.set(q.shadow, q.shadow); flash.shadow.map?.dispose(); flash.shadow.map = null; for (const l of [fire, flareL]) l.castShadow = q.pts; dg.setDrawRange(0, q.dust); resize(...size); }
   function resize(w, h) { size = [w, h]; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w > h ? 66 : 78; camera.updateProjectionMatrix(); const pr = renderer.getPixelRatio(); post.resize(w * pr, h * pr, q); dustM.uniforms.px.value = h * pr * q.scale; rrt?.dispose(); rrt = q.refl ? new THREE.WebGLRenderTarget(w * pr * q.refl | 0, h * pr * q.refl | 0, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }) : null; refl.tex.value = rrt?.texture ?? null; refl.on.value = rrt ? 1 : 0; moon.shadow.needsUpdate = true; }
 
-  const st = { expo: 1.4, focus: 3, sway: V(), yaw: -H, pit: 0, bob: 0, wind: 0, flashI: 0, fireI: 0, wasLit: false, tilt: 0, cx: 0, cz: 0, dust: 0, iris: 1, gun: 0, wall: 0 }, tmp = V(), fwd = V(), wp = V(), curS = new Array(9).fill(0);
+  const st = { expo: 1.4, focus: 3, sway: V(), yaw: -H, pit: 0, bob: 0, wind: 0, flashI: 0, fireI: 0, wasLit: false, tilt: 0, cx: 0, cz: 0, dust: 0, iris: 1, gun: 0, wall: 0 }, tmp = V(), fwd = V(), curS = new Array(9).fill(0);
   function sync(dt, look, T, target) {
-    const p = G.p, m = G.m, S = G.state, title = S === 'TITLE', play = S === 'PLAYING', end = S === 'ENDING', pk = title || end ? 0 : clamp((p.bpm - 70) / 110), scareT = S === 'JUMPSCARE' ? G.endT : -1, reduced = look.reduced, light = 1 - G.black; dyn.time.value = FAMILY.t.value = flameM.uniforms.t.value = T;
+    const p = G.p, m = G.m, S = G.state, title = S === 'TITLE', play = S === 'PLAYING', end = S === 'ENDING', pk = title || end ? 0 : clamp((p.bpm - 70) / 110), scareT = S === 'JUMPSCARE' ? G.endT : -1, reduced = look.reduced, light = 1 - G.black; dyn.time.value = flameM.uniforms.t.value = T;
     /* camera */
     if (title) { const port = size[1] > size[0]; camera.position.set(17.1 + Math.sin(T * .13) * .06, 1.25 + Math.sin(T * .19) * .04, 31.7); camera.lookAt(port ? 17 : 15.9, port ? .55 : 1.1, 27); }
     else if (S !== 'DIED') { const mv = hypot2(p.x - st.cx, p.y - st.cz) / Math.max(dt, .001); st.bob = lerp(st.bob, play ? clamp(mv / 2) : 0, clamp(dt * 8)); st.cx = p.x; st.cz = p.y; const bp = p.walk * 3.93, b = reduced ? .3 : 1, amp = reduced ? 0 : pk > .3 ? (pk - .3) * .006 * (.4 + G.pulse) : 0, sh = G.shake * (reduced ? 0 : .06), br = Math.sin(T * (1.4 + pk * 2.6)) * (.004 + pk * .007);
@@ -118,7 +117,7 @@ export function createWorld(canvas, M) {
     for (const m of maze3d.children) if (m.userData.c) m.visible = moon.shadow.needsUpdate || hypot2(m.userData.c.x - camera.position.x, m.userData.c.z - camera.position.z) < 19 + m.userData.r;
     const tg = play && target && (target.item || target.id?.startsWith('doc_')) ? target : null; sparkle.visible = !!tg; if (tg) { sparkle.position.set(tg.x, tg.h + .06, tg.y); sparkle.material.opacity = .22 + .16 * Math.sin(T * 5); }
     for (const id in doors) { const s = G.doors[id], g = doors[id], k = s.swing * s.swing * (3 - 2 * s.swing); g.rotation.y = g.userData.base + k * 1.52 * (DOORS[id].horizontal ? 1 : -1) + (G.m.bang > 0 && !s.open ? Math.sin(T * 60) * .006 : 0); if (g.userData.seals) g.userData.seals.forEach((q, i) => { q.visible = !!G.flags['in_' + ['raven', 'rose', 'anchor'][i]]; }); }
-    for (const o of faces) { o.m.worldToLocal(wp.copy(camera.position)).normalize(); const u = o.m.material.userData; u.look.value.set(clamp(wp.x * 1.1, -1, 1), clamp(wp.y * 1.2, -.6, .6)); u.shut.value = Math.sin(T * .7 + o.seed) > .992 ? 1 : 0; }
+    for (const o of faces) watch(o.m, camera.position, T, dt, o.seed);
     { const dw = hypot2(p.x - 17, p.y - 1.2); if (dw < 11 || end) { const a = dyn.wall.geometry.attributes.position, r = dyn.wall.userData.rest, b = (.5 + .5 * Math.sin(T * 1.05)) * (end ? 1 - clamp(G.endT / 3) : 1); for (let i = 0; i < a.count; i++) { const x = r[i * 3], y = r[i * 3 + 1], e = Math.exp(-(x * x * .9 + y * y * .8)); a.setZ(i, e * (.05 + .1 * b)); } a.needsUpdate = true; if (st.wall++ % 4 === 0) dyn.wall.geometry.computeVertexNormals(); } }
     if (dyn.pendulum) { dyn.pendulum.rotation.x = G.flags.clock ? 0 : Math.sin(T * Math.PI) * .1; const hm = G.flags.clock ? [3, 15] : [11, 40]; dyn.minute.rotation.x = -hm[1] / 60 * Math.PI * 2; dyn.hour.rotation.x = -(hm[0] + hm[1] / 60) / 12 * Math.PI * 2; }
     rats.forEach((o, i) => { const r = G.rats[i]; o.visible = !!r && !title; if (r) { o.position.set(r.x, .004 + Math.abs(Math.sin(r.s * 32)) * .012, r.y); o.rotation.y = -r.a + Math.sin(r.s * 30) * .07; } }); for (const e of ghost) e.material.opacity = 0;

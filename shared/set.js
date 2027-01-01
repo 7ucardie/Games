@@ -2,8 +2,8 @@
 import * as T from 'three';
 import {V,R,rnd,box,lathe,cyl,tube,ext,arch,Bouw,flames,mist,bats,sky,alive,crow,deadTree,ghost} from '../lobby/js/kit.js';
 import {canvas,pbr,fbm,noise,smooth} from '../lobby/js/textures.js';
-import {paint,canvasOf,FAMILY} from '../lobby/js/portraits.js';
-export {V,R,rnd,box,lathe,cyl,tube,ext,arch,Bouw,flames,mist,bats,sky,alive,crow,deadTree,ghost,canvas,paint,canvasOf,FAMILY,T};
+import {paint,canvasOf,lids,FAMILY} from './family.js';
+export {V,R,rnd,box,lathe,cyl,tube,ext,arch,Bouw,flames,mist,bats,sky,alive,crow,deadTree,ghost,canvas,paint,canvasOf,lids,FAMILY,T};
 export const F='"Palatino Linotype",Palatino,Georgia,"Times New Roman",serif';
 export function materials(G){const std=o=>new T.MeshStandardMaterial(o),nk=new T.Vector2(.5,.5),w=G.tx('wood'),up={};for(const k in w){up[k]=w[k].clone();up[k].rotation=Math.PI/2;up[k].needsUpdate=true}
  const M={std,wood:std({...w,color:'#7a4a31',normalScale:nk}),dark:std({...w,color:'#4c3022',normalScale:nk}),door:std({...up,color:'#8a4f33',normalScale:nk}),pale:std({...w,color:'#a8784c',normalScale:nk}),gold:std({color:'#b98d45',metalness:.75,roughness:.5}),iron:std({color:'#17140f',metalness:.8,roughness:.45}),wax:std({color:'#d9cfb4',roughness:.55,emissive:'#ff8a30',emissiveIntensity:.25}),velvet:new T.MeshPhysicalMaterial({color:'#5a0a14',roughness:.85,sheen:1,sheenRoughness:.4,sheenColor:new T.Color('#c0384a'),side:T.DoubleSide})};
@@ -33,4 +33,4 @@ export const lit=(G,fl)=>{const f=flames(fl);G.scene.add(f);G.flames.push(f);ret
 export const table=(b,M,x,z,w,d,h=.78)=>{b.add(M.wood,box(w,.06,d),x,h-.03,z);b.add(M.dark,box(w-.14,.12,d-.14),x,h-.12,z);for(const i of[-1,1])for(const j of[-1,1])b.add(M.dark,lathe([[.035,0],[.05,.05],[.03,.12],[.055,.35],[.035,.5],[.06,.66],[.06,h-.1]],14),x+i*(w/2-.1),0,z+j*(d/2-.1))};
 export const paper=(w,h,fn,o={})=>new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:canvas(1024,Math.round(1024*h/w),fn),roughness:.8,...o}));
 /** a living portrait in a gold frame */
-export function portrait(M,f,w=1.05){const g=new T.Group(),h=w*4/3,m=canvasOf(f),p=new T.Mesh(new T.PlaneGeometry(w,h,24,32),m),b=new Bouw(),q=w/1.05;p.receiveShadow=true;g.add(p);const mat=M.gold.clone();for(const[a,c,x,y]of[[w+.25*q,.13*q,0,h/2+.06*q],[w+.25*q,.13*q,0,-h/2-.06*q],[.13*q,h,w/2+.06*q,0],[.13*q,h,-w/2-.06*q,0]]){b.add(mat,box(a,c,.1),x,y,.02);b.add(mat,box(a-(a>c?.1:.06),c-(a>c?.06:.1),.13),x,y,.02)}for(const i of[-1,1])for(const j of[-1,1])b.add(mat,new T.SphereGeometry(.085*q,14,10).scale(1,1,.7),i*(w/2+.06*q),j*(h/2+.06*q),.05);b.done(g);g.userData={plane:p,m,look:m.userData.look.value,shut:m.userData.shut,frame:mat,f};return g}
+export function portrait(M,f,w=1.05){const g=new T.Group(),h=w*4/3,m=canvasOf(f),p=new T.Mesh(new T.PlaneGeometry(w,h,24,32),m),b=new Bouw(),q=w/1.05;p.receiveShadow=true;g.add(p);const mat=M.gold.clone();for(const[a,c,x,y]of[[w+.25*q,.13*q,0,h/2+.06*q],[w+.25*q,.13*q,0,-h/2-.06*q],[.13*q,h,w/2+.06*q,0],[.13*q,h,-w/2-.06*q,0]]){b.add(mat,box(a,c,.1),x,y,.02);b.add(mat,box(a-(a>c?.1:.06),c-(a>c?.06:.1),.13),x,y,.02)}for(const i of[-1,1])for(const j of[-1,1])b.add(mat,new T.SphereGeometry(.085*q,14,10).scale(1,1,.7),i*(w/2+.06*q),j*(h/2+.06*q),.05);b.done(g);g.userData={plane:p,m,look:m.userData.look.value,frame:mat,f};return g}

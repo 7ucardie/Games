@@ -1,7 +1,7 @@
 // The hall: every door is a game. The corridor grows with games.json.
 import * as T from 'three';
 import * as X from './textures.js';
-import {paint,canvasOf} from './portraits.js';
+import {paint,canvasOf,watch} from '../../shared/family.js';
 import {U,V,R,rnd,NOISE,alive,box,lathe,cyl,tube,ext,arch,Bouw,sky,mist,flames,mirrorFloor,ghost,deadTree,crow,gameRoom,darkRoom} from './kit.js';
 export const B=2.75,STAP=5;
 /** the colour of the light that a picture gives */
@@ -51,7 +51,7 @@ export function hal(tx,games,r,o={}){
   // candle sconces
   for(const e of[-1,1]){const zz=z+e*1.32,x=k*(B-.3);b.add(ijzer,box(.05,.4,.14),k*(B-.03),1.95,zz);b.add(ijzer,tube([[k*(B-.03),1.9,zz],[k*(B-.2),1.8,zz],[x,1.98,zz]],.016,10,6));b.add(ijzer,lathe([[0,0],[.09,.02],[.1,.05],[.04,.05]],14),x,1.98,zz);b.add(was,cyl(.034,.038,.22,12),x,2.13,zz);fl.push([x,2.32,zz])}
   // portrait between the doors, with eyes that follow you
-  {const pz=z-STAP/2,f=family[i%family.length],m=canvasOf(f),p=new T.Mesh(new T.PlaneGeometry(1.05,1.4),m);p.position.set(k*(B-.1),2.42,pz);p.rotation.y=ry;p.rotation.z=[.025,-.035,.015][i%3];p.receiveShadow=true;s.add(p);ogen.push({p,m,seed:i*1.7});
+  {const pz=z-STAP/2,f=family[i%family.length],m=canvasOf(f),p=new T.Mesh(new T.PlaneGeometry(1.05,1.4),m);p.position.set(k*(B-.1),2.42,pz);p.rotation.y=ry;p.rotation.z=[.025,-.035,.015][i%3];p.receiveShadow=true;s.add(p);ogen.push({p,seed:i*1.7});
    const lijst=new Bouw();for(const[w,h,x,y]of[[1.3,.13,0,.76],[1.3,.13,0,-.76],[.13,1.4,.585,0],[.13,1.4,-.585,0]]){lijst.add(goud,box(w,h,.1),x,y,.03);lijst.add(goud,box(w-(w>h?.1:.07),h-(w>h?.07:.1),.13),x,y,.03)}for(const a of[-1,1])for(const e of[-1,1])lijst.add(goud,new T.SphereGeometry(.085,14,10).scale(1,1,.7),a*.585,e*.76,.06);lijst.done(p);
    const pl=new T.Mesh(new T.PlaneGeometry(.56,.1),std({roughness:.5,metalness:.3,map:X.canvas(448,80,(q,W,H)=>{q.fillStyle='#b58a42';q.fillRect(0,0,W,H);q.strokeStyle='#4a3312';q.lineWidth=4;q.strokeRect(5,5,W-10,H-10);q.fillStyle='#1c1206';q.font='bold 40px Georgia,serif';q.textAlign='center';q.fillText(f.name,W/2,54)})}));pl.position.set(0,-.76,.1);p.add(pl)}
   if(i%2===0)lichten.push(z)}
@@ -67,13 +67,13 @@ export function hal(tx,games,r,o={}){
  const nevel=mist(Math.min(30,rows*5),[-1.8,1.8,2-L+1,0],.12,[4,.9],'#56658c',.2);s.add(nevel);
  // the resident ghost
  const geest=ghost();s.add(geest);
- let gt=-6;const wp=V(0,0,0);
+ let gt=-6;
  s.userData.flames=[vl.material,...kroon.map(q=>q.f.material)];return{scene:s,deuren,L,family,spiegel,maan,vl,kroon,nevel,hidden:[nevel,geest,straal,spiegel],
   frame(t,dt,cam){const f=i=>1+.16*Math.sin(t*(8+i)+i*2)*Math.sin(t*3.7+i);
    const near=lichten.map(z=>[Math.abs(z-cam.position.z+2.5),z]).sort((a,b)=>a[0]-b[0]);pool.forEach((l,i)=>{const q=near[i];if(!q)return l.intensity=0;l.position.set(Math.sin(q[1])*.2,2.75,q[1]);l.intensity=24*f(q[1]&7)*Math.max(0,1-Math.max(0,q[0]-9)/5)});
    /* an open door: the light of the game falls on the door and into the corridor. The lamp furthest away does this */const od=deuren.find(D=>D.open>.02),pl=pool[3];if(od?.licht){pl.color.set('#ffb070').lerp(od.licht,.6);pl.position.set(od.k*(B-.45),1.55,od.z+od.k*.12);pl.intensity=8*od.open*f(3)}else pl.color.set('#ff9b52');
    kroon.forEach(({g},i)=>{g.rotation.z=Math.sin(t*.9+i*2)*.05*U.life.value;g.rotation.x=Math.cos(t*.7+i)*.035*U.life.value});
-   for(const o of ogen){o.p.worldToLocal(wp.copy(cam.position)).normalize();o.m.userData.look.value.set(T.MathUtils.clamp(wp.x*1.1,-1,1),T.MathUtils.clamp(wp.y*1.2,-.6,.6));o.m.userData.shut.value=Math.sin(t*.7+o.seed)>.992?1:0}
+   for(const o of ogen)watch(o.p,cam.position,t,dt,o.seed);
    for(const D of deuren){D.open+=(D.naar-D.open)*(1-Math.exp(-dt*3.2));const d=Math.abs(cam.position.z-D.z);D.tril=D.game?Math.max(0,1-d/3)*U.life.value:0;D.as.rotation.y=-D.k*Math.PI/2-D.open*1.75-D.tril*.025*Math.max(0,Math.sin(t*3.1+D.i))*(1-D.open);if(D.wijd)D.wijd.value=D.open}
    crows.forEach((c,i)=>{const u=c.userData,q=Math.floor(t*.8+i*1.7),h=v=>{const x=Math.sin(v*127.1+i*31.7)*43758.5;return x-Math.floor(x)};u.head.rotation.y+=((h(q)-.5)*2.2-u.head.rotation.y)*Math.min(1,dt*11);u.head.rotation.z=(h(q+9)-.5)*.5;let f=0;if(i===1&&vl2>=0){f=Math.sin(Math.min(1,vl2/5)*Math.PI);c.position.set(u.home.x+Math.sin(vl2*1.25)*2.1*f,u.home.y+1.1*f+Math.sin(vl2*8)*.05*f,u.home.z-1.6*f);c.rotation.y=u.ry+Math.sin(vl2*1.25+1.2)*1.6*f}else c.position.y=u.home.y+Math.max(0,Math.sin(t*2.6+i*2)-.96)*.7;u.wings.forEach((w,j)=>w.rotation.z=u.e[j]*(f>.03?Math.sin(vl2*17)*.9:-1.28))});weg-=dt;if(weg<0&&vl2<0)vl2=0;if(vl2>=0){vl2+=dt;if(vl2>5){vl2=-1;weg=rnd(7,15)}}
    gt+=dt;if(gt>0){geest.visible=true;const q=gt/11;geest.position.set(Math.sin(gt*.5)*.7,.12+Math.sin(gt*1.7)*.07,2-L+2.5+q*4);geest.material.uniforms.o.value=Math.sin(Math.min(1,q)*Math.PI)*.8;if(q>1){gt=-rnd(7,16);geest.visible=false}}}};
