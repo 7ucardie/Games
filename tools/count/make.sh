@@ -1,6 +1,7 @@
 #!/bin/bash
-# Builds the Count again: his body, clothes and hair (the-counts-chess/count.bin) and his skin (four pictures).
-# Needs: Python with bpy (Blender), numpy, scipy, pillow and embreex; Node with meshoptimizer;
+# Builds the three who sit at the chess board again: the Count, the butler and the maid. For each of them one file with body, clothes
+# and hair (the-counts-chess/count.bin, butler.bin, maid.bin) and pictures of the skin.
+# Needs: Python with bpy (Blender), numpy, scipy, numba, pillow and embreex; Node with meshoptimizer;
 # and a clone of github.com/makehumancommunity/makehuman (its bodies are CC0, free for any use): MAKEHUMAN=/path/to/clone tools/count/make.sh
 set -e
 cd "$(dirname "$0")"; PY=${PYTHON:-python3}; OUT=../../the-counts-chess
@@ -9,4 +10,6 @@ $PY dress.py      # collar, jabot, cuffs, lace, rings
 $PY cape.py 60    # the cape falls over it
 $PY build.py      # everything together, with painted skin
 node pack.mjs parts $OUT/count.bin
-mv face.jpg face-n.jpg hand.jpg hand-n.jpg $OUT/; [ -n "$KEEP" ] || rm -rf parts ./*.npz __pycache__
+mv parts count-parts
+for who in butler maid; do $PY guests.py $who; node pack.mjs parts $OUT/$who.bin; rm -rf parts; done   # the butler wears the same coat
+mv count-parts parts; mv ./*.jpg $OUT/; [ -n "$KEEP" ] || rm -rf parts ./*.npz __pycache__

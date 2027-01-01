@@ -9,7 +9,7 @@ with a growl, a beast one octave below, a whisper around it and a big hall. Just
 
   python voice.py ghost            all lines (the other two voices are beast and count)
   python voice.py ghost who,in     only these lines
-  python voice.py chess            what the Count says in The Count's Chess
+  python voice.py chess            what the Count, the butler and the maid say in The Count's Chess
 
 A new line: add it to LINES, run this, and play it with Geluid.stem('name') in lobby/js/main.js.
 """
@@ -67,7 +67,7 @@ def rms(y): e=np.abs(y)>np.abs(y).max()*.05; return np.sqrt((y[e]**2).mean())
 def horror(a,sr,o):
     global rng; rng=np.random.default_rng(5)  # the same line always sounds the same
     b=Body(a,sr,o.get('stretch',1.15)); P={'hz':72,'formant':.86,'beast':.5,'whisper':.34,'wet':.36,'swell':.55,'growl':.42,'tail':2.2,'lead':.75,**o}
-    main=b.growl(b.make(P['hz'],P['formant'],.5,.018,.1,.05),P['growl']); main/=rms(main)
+    main=b.growl(b.make(P['hz'],P['formant'],P.get('span',.5),.018,.1,.05),P['growl']); main/=rms(main)
     beast=b.growl(b.make(P['hz']/2,P['formant']*.84,.4,.03,.05,.05),.55,1); beast=band(np.tanh(beast/rms(beast)*1.6),90,1100); beast/=rms(beast)
     wh=[band(b.make(0,P['formant']*k,whisper=True),900,9000) for k in(1.02,1.12)]; wh=[w/rms(w) for w in wh]
     dbl=b.make(P['hz']*1.035,P['formant']*1.04,.5,.02,.15,.05); dbl/=rms(dbl)
@@ -89,13 +89,21 @@ LINES={'who':('Who... is calling... at this hour?',.7,.22),
  'back3':('Still alive? Come in, then.',.72,.3)}
 # the Count at his chess board: closer by, so no breath of the hall and less echo
 CHESS={'sit':('Sit down... Let us play.',.74,.3),'check':('Check, my friend.',.8,0),'mate':('Checkmate, my friend.',.78,.1),'queen':('Your queen... is mine.',.74,.25),'lady':('My lady!',.78,0),'won':('Impossible.',.7,0),'caught':('You... saw nothing.',.74,.3),'stole':('What? I touched nothing.',.76,.25),'draw':('It is a draw... How very dull.',.8,.25),'king':('Your king... has fallen.',.7,.25),'midnight':('Midnight.',.62,0)}
+BUTLER={'sit':('Good evening. I shall play for his lordship.',.88,.25),'check':('Check... if I may.',.86,.2),'mate':('Checkmate. Will there be anything else?',.86,.3),'queen':('I shall take the queen, thank you.',.88,0),'lady':('Her ladyship... has left the table.',.84,.2),'won':('Well played. I shall not tell the Count.',.88,.3),'caught':('I was merely... dusting.',.84,.25),'stole':('Nothing is missing, I am sure.',.88,0),'draw':('A draw. How very tidy.',.86,.3),'king':('The king is dead. I shall fetch a cloth.',.86,.35),'midnight':('Midnight.',.74,0)}
+MAID={'sit':('Oh! You startled me. Shall we play?',.92,.3),'check':('Check. At least... I think it is.',.9,.25),'mate':('Checkmate? Me? Really?',.9,.25),'queen':('I took your queen. Was that allowed?',.9,.3),'lady':('Oh dear. Not my lady!',.9,.25),'won':('Oh, you have won. I was looking out of the window.',.9,.3),'draw':('Nobody wins. How nice.',.88,.3),'king':('Your king is gone. I am so sorry.',.88,.3),'midnight':('Midnight.',.78,0)}
 KINDS={
  'count':({'bm_lewis':.45,'bm_george':.35,'am_onyx':.2},{'hz':80,'formant':.92,'beast':.26,'growl':.2,'whisper':.3,'wet':.42,'swell':.45,'hall':3.0}),
  'beast':({'bm_lewis':.4,'am_onyx':.6},{'hz':62,'formant':.84,'beast':.42,'growl':.46,'whisper':.55,'wet':.27,'swell':.6,'hall':2.4}),
- 'ghost':({'bm_lewis':.6,'am_onyx':.4},{'hz':74,'formant':.9,'beast':.2,'growl':.3,'whisper':1.15,'wet':.62,'swell':.75,'hall':3.6,'tail':2.8})}
+ 'ghost':({'bm_lewis':.6,'am_onyx':.4},{'hz':74,'formant':.9,'beast':.2,'growl':.3,'whisper':1.15,'wet':.62,'swell':.75,'hall':3.6,'tail':2.8}),
+ 'butler':({'bm_george':.6,'bm_fable':.4},{'hz':98,'formant':.95,'beast':.05,'growl':.08,'whisper':.16,'span':.85}),
+ 'maid':({'bf_emma':.55,'bf_lily':.45},{'hz':196,'formant':1.0,'beast':0,'growl':0,'whisper':.30,'span':.95})}
 if __name__=='__main__':
-    k=sys.argv[1]; mono=''
-    if k=='chess': k='count'; LINES=CHESS; OUT=os.path.join(OUT,'..','..','the-counts-chess','voice'); mono='-ac 1 -q:a 5 '; m,o=KINDS[k]; KINDS[k]=(m,{**o,'lead':.1,'swell':0,'tail':1.5,'hall':2.0,'wet':.34,'stretch':1.08})
-    names=sys.argv[2].split(',') if len(sys.argv)>2 else list(LINES)
-    mix,o=KINDS[k]; os.makedirs(OUT,exist_ok=True)
-    for n in names: t,v,g=LINES[n]; a,sr=speak([(t,v,0)],mix); a=wider(a,sr,g); y=horror(a,sr,o); sf.write('line.wav',y,SR); os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame -q:a 4 {mono}{OUT}/{n}.mp3'); os.remove('line.wav'); print(k,n,'%.1f s'%(len(y)/SR))
+    def record(k,lines,out,names=None,near=False,pre=''):
+        """near: at the table, so no breath of the hall first and less echo"""
+        mix,o=KINDS[k]; o={**o,'lead':.1,'swell':0,'tail':1.5,'hall':2.0,'wet':.34,'stretch':1.08 if k=='count' else 1.} if near else o; os.makedirs(out,exist_ok=True)
+        for n in names or lines:
+            if n in lines: t,v,g=lines[n]; a,sr=speak([(t,v,0)],mix); a=wider(a,sr,g); y=horror(a,sr,o); sf.write('line.wav',y,SR); os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame {"-ac 1 -q:a 5" if near else "-q:a 4"} {out}/{pre}{n}.mp3'); os.remove('line.wav'); print(k,n,'%.1f s'%(len(y)/SR))
+    k=sys.argv[1]; names=sys.argv[2].split(',') if len(sys.argv)>2 else None
+    if k!='chess': record(k,LINES,OUT,names)
+    else:
+        for w,l in(('count',CHESS),('butler',BUTLER),('maid',MAID)): record(w,l,os.path.join(OUT,'..','..','the-counts-chess','voice'),names,True,'' if w=='count' else w+'-')

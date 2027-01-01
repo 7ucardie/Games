@@ -16,7 +16,7 @@ def subdiv(F,n,smooth=True):
         edgeB=E[~inner];isB=np.zeros(n,bool);isB[edgeB.ravel()]=True
         vf=sparse.csr_matrix((np.ones(m*4),(F.ravel(),np.repeat(np.arange(m),4))),(n,m));k=np.asarray(vf.sum(1)).ravel();ve=sparse.csr_matrix((np.ones(e*2),(E.ravel(),np.repeat(np.arange(e),2))),(n,e));ke=np.asarray(ve.sum(1)).ravel();k=np.maximum(k,1);ke=np.maximum(ke,1)
         In=sparse.diags(1/k)@(sparse.diags(1/k)@(vf@fc))+sparse.diags(2/k)@(sparse.diags(1/ke)@(ve@mid))+sparse.diags((k-3)/k)
-        bw=sparse.csr_matrix((np.ones(len(edgeB)*2),(edgeB.ravel(),edgeB[:,::-1].ravel())),(n,n));Bd=.125*bw+.75*sparse.identity(n)
+        bw=sparse.csr_matrix((np.ones(len(edgeB)*2),(edgeB.ravel(),edgeB[:,::-1].ravel())),(n,n));Bd=.25*sparse.diags(1/np.maximum(np.asarray(bw.sum(1)).ravel(),1))@bw+.75*sparse.identity(n)
         vp=sparse.diags((~isB).astype(float))@In+sparse.diags(isB.astype(float))@Bd;A=[vp,ep,fc]
     f=n+e+np.arange(m);N=np.concatenate([np.stack([F[:,k],n+Q[:,k],f,n+Q[:,(k+3)%4]],1) for k in range(4)]);return N,sparse.vstack(A).tocsr()
 def quads(l):return np.array([f if len(f)==4 else [*f,f[-1]] for f in l])

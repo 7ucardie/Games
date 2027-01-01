@@ -122,7 +122,7 @@ A first-person puzzle with two linked portals. The first of five rooms is ready.
 
 `rules.js` holds the classic rules and `house.js` the house rules. Neither draws anything, so scripts can play them against each other. The hearts, blows and powers of the pieces are short lists at the top of `house.js`; how strong each opponent plays is in `RIVALS` (classic) and `LEVELS` (house rules).
 
-Count Vesper himself is `count.bin` with four pictures of his skin. `tools/count/make.sh` builds him: a human body from [MakeHuman](https://github.com/makehumancommunity/makehuman) (its bodies are CC0, free for any use) gets his face, sits down in a coat and a cape that fall into their folds in Blender, and is painted, combed and packed. His face is a list of numbers in `tools/count/shape.py`; his moods are the list `MOOD` in `the-counts-chess/count.js`.
+Across the table sits whoever you choose: the Count, the butler or the maid, and nobody when you play with a friend. They pick up their own pieces with their own hands (`take`, `bring` and `drop` in `game.js`; how a hand closes around a piece is `GRIP` in `count.js`), and they have their own voices and lines (`SAY` in `ui.js`). Each of them is one file, `count.bin`, `butler.bin` or `maid.bin`, with pictures of the skin. `tools/count/make.sh` builds all three: a human body from [MakeHuman](https://github.com/makehumancommunity/makehuman) (its bodies are CC0, free for any use) gets a face, sits down at the table, is dressed, painted, combed and packed. The Count's coat and cape fall into their folds in Blender. A face is a list of numbers, in `tools/count/shape.py` for the Count and in `tools/count/guests.py` for the other two; their moods are the lists `MOOD` and `WHO` in `the-counts-chess/count.js`.
 
 ## The family portraits
 
@@ -130,7 +130,7 @@ The five pictures in `lobby/img/family/` hang in the wings, in The Family Portra
 
 ## The voice of the house
 
-The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. What the Count says at his chess board comes from the same script (`CHESS`). The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
+The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. What the Count, the butler and the maid say at the chess board comes from the same script (`CHESS`, `BUTLER` and `MAID`). The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
 
 ## Change the lobby
 
