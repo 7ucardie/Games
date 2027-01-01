@@ -105,6 +105,10 @@ Everybody in the garden is a small file in `the-garden-nights/cast/`, and `tools
 
 Players can change the picture themselves by the fire, under "More": brightness, contrast, colour, warmth, mist and shaking. The defaults are in `PICTURE` in `game.js`, and the colours of each night in `LOOK` in `stage.js`.
 
+### Your own hand and feet
+
+In The Endless Stairs you see yourself: a right hand with a candlestick, and two legs that test a step, go first and follow. `tools/hand/make.sh` makes them: `hand.py` puts a hand from [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0, free for any use) around the ring of the candlestick, paints the skin and dresses the arm; `leg.py` models a boot and a trouser leg. `the-endless-stairs/js/body.js` puts them in the game: the candle burns down with the bar on the screen, and each trouser leg bends over ankle, knee and hip.
+
 ### The Cellar Below
 
 A first-person puzzle with two linked portals. The first of five rooms is ready.

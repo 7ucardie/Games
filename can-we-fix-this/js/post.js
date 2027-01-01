@@ -21,10 +21,13 @@ export class Post{
      vec4 w=P*vec4(q,1.);float z=vp(w.xy/w.w*.5+.5).z;o+=step(q.z+.02,z)*smoothstep(0.,1.,R*1.6/abs(p.z-z));}
     gl_FragColor=vec4(vec3(pow(1.-o/12.,1.5)),1.);}`);
   this.mixM=mat({tC:U(null),tAO:U(null),tDepth:d,iP,px,focus:U(6),ap:U(1),useAO:U(1)},`varying vec2 vUv;uniform sampler2D tC,tAO;uniform float focus,ap,useAO;${depthFn}
+   /* A calculation without an answer (NaN) in one pixel would spread through the glow and turn the whole picture black, which is what iPhones do. So: take the pixel next to it */
+   bool bad(vec3 c){uvec3 b=floatBitsToUint(c)&0x7f800000u;return b.x==0x7f800000u||b.y==0x7f800000u||b.z==0x7f800000u;}
+   vec3 pick(vec2 u){vec3 c=texture2D(tC,u).rgb;if(bad(c))c=texture2D(tC,u+px*vec2(2.,1.)).rgb;if(bad(c))c=texture2D(tC,u-px*vec2(1.,3.)).rgb;return bad(c)?vec3(0.):c;}
    float coc(float z){return clamp((abs(z-focus)-1.3)/z*ap,0.,.72);}
-   void main(){float z=-vp(vUv).z;vec3 c=texture2D(tC,vUv).rgb;
+   void main(){float z=-vp(vUv).z;vec3 c=pick(vUv);
     #ifdef DOF
-    float w=1.,r0=coc(z),t=h12(gl_FragCoord.xy)*6.283;for(int i=0;i<DOF;i++){float f=sqrt((float(i)+.5)/float(DOF)),g=t*.35+float(i)*2.39996;vec2 u=vUv+vec2(cos(g),sin(g))*f*15.*px*SC;float zz=-vp(u).z,k=zz>z+.4?min(coc(zz),r0):coc(zz);k=smoothstep(f-.12,f+.12,k*1.05);vec3 s=min(texture2D(tC,u).rgb,vec3(14.));c+=s*k;w+=k;}c/=w;
+    float w=1.,r0=coc(z),t=h12(gl_FragCoord.xy)*6.283;for(int i=0;i<DOF;i++){float f=sqrt((float(i)+.5)/float(DOF)),g=t*.35+float(i)*2.39996;vec2 u=vUv+vec2(cos(g),sin(g))*f*15.*px*SC;float zz=-vp(u).z,k=zz>z+.4?min(coc(zz),r0):coc(zz);k=smoothstep(f-.12,f+.12,k*1.05);vec3 s=min(pick(u),vec3(14.));c+=s*k;w+=k;}c/=w;
     #endif
     if(useAO>.5){float a=0.;for(int i=0;i<9;i++)a+=texture2D(tAO,vUv+vec2(float(i%3)-1.,float(i/3)-1.)*px*2.2).r;c*=mix(vec3(.62,.6,.66)*0.+a/9.,vec3(1.),smoothstep(1.2,4.,dot(c,vec3(.33))));}
     gl_FragColor=vec4(c,1.);}`,{SC:'1.'});

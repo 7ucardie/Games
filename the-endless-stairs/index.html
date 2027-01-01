@@ -7,8 +7,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 // All code is loaded with a version number, so an update never mixes old and new files. Raise it after a change.
-{const q='?v=3',m={"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"};
-for(const f of['game','world','rules','audio','kit','portraits','textures','post'])m['./js/'+f+'.js']='./js/'+f+'.js'+q;
+{const q='?v=4',m={"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"};
+for(const f of['game','world','body','rules','audio','kit','portraits','textures','post'])m['./js/'+f+'.js']='./js/'+f+'.js'+q;
 document.write('<link rel="stylesheet" href="css/style.css'+q+'"><script type="importmap">'+JSON.stringify({imports:m})+'<\/script>')}
 </script>
 </head>

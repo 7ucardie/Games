@@ -17,11 +17,14 @@ void main(){vec3 p=vp(v);float z=-p.z,j=hash(gl_FragCoord.xy),ao=0.;
  gl_FragColor=vec4(vol,ao);}`;
 const BLUR = `varying vec2 v;uniform sampler2D tA,tD;uniform vec2 px;uniform float near,far;float lz(vec2 u){float d=texture2D(tD,u).x;return near*far/(far-d*(far-near));}
 void main(){float z=lz(v),W=0.;vec4 s=vec4(0.);for(int y=-2;y<=1;y++)for(int x=-2;x<=1;x++){vec2 u=v+(vec2(x,y)+.5)*px;float w=1./(.02+abs(lz(u)-z)/z);s+=texture2D(tA,u)*w;W+=w;}gl_FragColor=s/W;}`;
-const DOWN = `varying vec2 v;uniform sampler2D t;uniform vec2 px;uniform float first;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,i==0||i==2?-1.:1.);vec3 s=min(texture2D(t,v+o*px).rgb,vec3(30.));if(first>.5){float l=max(s.r,max(s.g,s.b));s*=max(0.,l-.9)/max(l,.001);}c+=s;}gl_FragColor=vec4(c*.25,1.);}`;
+// ok(): a calculation without an answer (NaN) in one pixel would spread through the glow and turn the whole picture black, which is what iPhones do
+const OK = 'vec3 ok(vec3 c){uvec3 b=floatBitsToUint(c)&0x7f800000u;return b.x==0x7f800000u||b.y==0x7f800000u||b.z==0x7f800000u?vec3(0.):c;}';
+const DOWN = `varying vec2 v;uniform sampler2D t;uniform vec2 px;uniform float first;${OK}void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,i==0||i==2?-1.:1.);vec3 s=min(ok(texture2D(t,v+o*px).rgb),vec3(30.));if(first>.5){float l=max(s.r,max(s.g,s.b));s*=max(0.,l-.9)/max(l,.001);}c+=s;}gl_FragColor=vec4(c*.25,1.);}`;
 const UP = `varying vec2 v;uniform sampler2D t;uniform vec2 px;void main(){vec3 c=texture2D(t,v).rgb*4.;for(int i=0;i<4;i++){float a=float(i)*1.5708;c+=texture2D(t,v+vec2(cos(a),sin(a))*px*1.5).rgb*2.;c+=texture2D(t,v+vec2(cos(a+.785),sin(a+.785))*px*2.).rgb;}gl_FragColor=vec4(c/16.,1.);}`;
 const FINAL = `varying vec2 v;uniform sampler2D tC,tA,tB,tD;uniform vec2 px;uniform float near,far,exposure,time,focus,ap,vig,panic,pulse,aspect,aoK,white,grain;uniform int dofN;
 float lz(vec2 u){float d=texture2D(tD,u).x;return near*far/(far-d*(far-near));}float coc(float z){return clamp(ap*abs(1./focus-1./z)*1.,0.,1.);}
-vec3 get(vec2 u){vec4 a=texture2D(tA,u);return texture2D(tC,u).rgb*mix(1.,a.a,aoK)+a.rgb;}
+${OK}
+vec3 get(vec2 u){vec4 a=texture2D(tA,u);return ok(texture2D(tC,u).rgb)*mix(1.,a.a,aoK)+a.rgb;}
 vec3 aces(vec3 c){c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;vec3 a=c*(c+.0245786)-.000090537,b=c*(.983729*c+.432951)+.238081;c=a/b;return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 c=v-.5;float r2=dot(c*vec2(aspect,1.)/max(aspect,1.)*1.25,c*vec2(aspect,1.)/max(aspect,1.)*1.25);vec2 ca=c*r2*(.006+panic*.014);vec3 col;

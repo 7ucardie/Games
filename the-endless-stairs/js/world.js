@@ -4,9 +4,10 @@ import * as X from './textures.js';
 import {U,V,R,rnd,NOISE,calm,lathe,cyl,tube,ext,arch,box,Bouw,flames} from './kit.js';
 import {paint,canvasOf,statue,eyeAt,FAMILY} from './portraits.js';
 import {RULES} from './rules.js';
+import {candle,legs} from './body.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 export const A=Math.PI*2/RULES.turn,RISE=RULES.rise,RI=1.05,RO=2.95,WALL=3.02,STAND=2.05,EYE=1.62;
-const UP=22,DOWN=100,N=UP+DOWN;let base=0;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));const UP=22,DOWN=100,N=UP+DOWN;let base=0;
 export const at=(n,r,y=0)=>V(Math.cos(n*A)*r,-(n-base)*RISE+y,Math.sin(n*A)*r);
 /** box bent around the well; helix lets it follow the slope */
 function bent(r0,r1,y0,y1,a0,a1,helix=0,sr=6,sa=5){const g=new T.BoxGeometry(1,1,1,sr,1,sa).toNonIndexed(),p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv;for(let i=0;i<p.count;i++){const r=T.MathUtils.lerp(r0,r1,p.getX(i)+.5),a=T.MathUtils.lerp(a0,a1,p.getZ(i)+.5),y=T.MathUtils.lerp(y0,y1,p.getY(i)+.5);if(Math.abs(n.getY(i))>.5)u.setXY(i,r*2.6,a*5.2);else if(Math.abs(n.getX(i))>.5)u.setXY(i,a*5.2,y*2.6);else u.setXY(i,r*2.6,y*2.6);p.setXYZ(i,Math.cos(a)*r,y-a/A*RISE*helix,Math.sin(a)*r)}g.computeVertexNormals();return g}
@@ -51,12 +52,12 @@ export function world(r){
  const MP=180,dp=[],dg=new T.BufferGeometry();dg.setAttribute('position',new T.BufferAttribute(new Float32Array(MP*3),3));dg.setAttribute('d',new T.BufferAttribute(new Float32Array(MP*2),2));const dust=new T.Points(dg,new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,uniforms:{k:{value:800}},vertexShader:'attribute vec2 d;uniform float k;varying float a;void main(){a=d.y;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=min(d.x*k/-p.z,260.);gl_Position=projectionMatrix*p;}',fragmentShader:'varying float a;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(.34,.29,.22),a*smoothstep(1.,.0,r)*.5);}'}));dust.frustumCulled=false;G.add(dust);
  const puff=(p,n,v,sz)=>{for(let i=0;i<n&&dp.length<MP;i++)dp.push({p:p.clone().add(V(rnd(-.35,.35),rnd(-.05,.05),rnd(-.35,.35))),v:V(rnd(-.3,.3)*v,rnd(-.5,.25)*v,rnd(-.3,.3)*v),l:1,s:rnd(.5,1.3)*sz})};
  // your own candle, hand and boot
- const hand=new T.Group();{const c=new Bouw(),sk=std({color:'#4a3022',roughness:.6}),cl=std({color:'#0e0f13',roughness:.95}),br=std({color:'#3c2a12',metalness:.7,roughness:.5});c.add(br,lathe([[0,0],[.1,0],[.115,.02],[.11,.03],[.03,.03],[.028,.07],[.035,.09],[0,.09]],24),0,0,0);c.add(br,new T.TorusGeometry(.045,.009,8,20),.14,.03,0);c.add(std({color:'#5e5644',roughness:.6,emissive:'#ff8a30',emissiveIntensity:.12}),cyl(.02,.022,.17,14),0,.165,0);for(let i=0;i<4;i++)c.add(sk,new T.CapsuleGeometry(.0165-.001*i,.05,4,10).rotateZ(1.35),.115,.052-i*.031,-.012+i*.004);c.add(sk,new T.CapsuleGeometry(.019,.05,4,10).rotateZ(.7),.105,.085,.035);c.add(sk,new T.SphereGeometry(.052,16,12).scale(1,1.1,.75),.175,.008,0);c.add(sk,new T.CapsuleGeometry(.036,.1,4,12).rotateZ(1.25),.25,-.03,.02);c.add(cl,lathe([[.055,0],[.062,.02],[.075,.3],[.08,.5]],16).rotateZ(-1.95),.29,-.05,.03);c.done(hand)}hand.traverse(o=>o.castShadow=false);const cf=flames([[0,.3,0]]);hand.add(cf);s.add(hand);
- const boot=new T.Group();{const c=new Bouw(),le=std({color:'#2a1c13',roughness:.5}),so=std({color:'#0e0b09',roughness:.9}),tr=std({color:'#1d2026',roughness:.95});c.add(le,new T.CapsuleGeometry(.056,.14,6,14).rotateX(Math.PI/2).scale(1,.85,1),0,.06,-.03);c.add(le,new T.SphereGeometry(.064,16,12).scale(1,.95,1.1),0,.07,.09);c.add(le,lathe([[.055,0],[.062,.08],[.068,.22],[.072,.24]],16),0,.07,.1);c.add(so,box(.11,.022,.29),0,.011,0);c.add(so,box(.1,.035,.09),0,.018,.11);c.add(tr,lathe([[.068,0],[.078,.08],[.1,.62]],16).rotateX(.85),0,.23,.09);c.done(boot)}boot.traverse(o=>o.castShadow=false);boot.visible=false;s.add(boot);
+ const own=candle(),hand=own.g,cf=own.flame;s.add(hand);
+ const leg=legs(),foot=[0,1].map(i=>({n:0,up:0,down:0,way:null,r:STAND+(i?.115:-.115)}));let first=1;leg.g.visible=false;s.add(leg.g);
  // light
  const cl=new T.PointLight('#ffb068',10,14,1.55);cl.shadow.mapSize.set(512,512);cl.shadow.bias=-.004;cl.shadow.normalBias=.03;cl.shadow.camera.near=.12;s.add(cl);const moon=new T.SpotLight('#86a8ff',170,13,.42,.7,1.5);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);moon.shadow.bias=-.0008;moon.shadow.normalBias=.02;G.add(moon,moon.target);const pl=[0,1].map(()=>{const l=new T.PointLight('#ff9c50',0,6,1.8);G.add(l);return l}),fx=new T.PointLight('#ff6040',0,5,1.6);G.add(fx);s.add(new T.HemisphereLight('#3a4c70','#2a180e',1.15));
- const mt=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),one=V(1,1,1),zero=V(0,0,0),dip=new Map();
- const W={scene:s,pics,puff,treads,cam:null,reach:-99,
+ const mt=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),one=V(1,1,1),zero=V(0,0,0),dip=new Map();let yaw=0;
+ const W={scene:s,foot,ready:Promise.all([own.ready,leg.ready]),pics,puff,treads,cam:null,reach:-99,
   /** put every step where it belongs around step cur */
   place(run,cur){const nb=Math.floor(cur/RULES.turn)*RULES.turn;if(nb!==base){const dy=(nb-base)*RISE;for(const c of cp)c.p.y+=dy;for(const c of dp)c.p.y+=dy;for(const g of[...heads,...drop,eyes])g.position.y+=dy;base=nb}
    const c=Math.floor(cur);for(let i=0;i<N;i++){const n=c-UP+i,o=run.stairs.get(n),y=-(n-base)*RISE,k=dip.get(n)||0,w=o.wear;q.setFromEuler(e.set(0,-n*A,0));mt.compose(V(0,y,0),q,one);rails.setMatrixAt(i,mt);q.setFromEuler(e.set((o.seed-.5)*.028*w,-n*A+(o.seed-.5)*.012*w,(o.seed*7%1-.5)*.022*w,'YXZ'));mt.compose(V(0,y-k-w*.012*(o.seed*3%1),0),q,o.broken?zero:one);treads.setMatrixAt(i,mt);wear.setXYZW(i,w,o.seed,0,n===W.reach+1?1:n===W.reach+2?2:0)}
@@ -71,11 +72,19 @@ export function world(r){
   bats(){batT=0;return 2.4},
   fall(i){const g=drop[i%drop.length];W.dr={g,t:0,w:V(rnd(-2,2),rnd(-1,1),rnd(-2,2))};g.visible=true;return 2},
   watch(n){eyes.visible=n!==null;if(n!==null)eyes.position.copy(at(n,1.9,1.5))},
-  boot(p,down,turn){boot.visible=!!p;if(p){boot.position.copy(p).y+=down;boot.rotation.set(-.12-down*1.6,turn,0,'YXZ')}},
+  /** your feet. test: the right toe goes to step n and comes back to the step you stand on; walk: one foot goes first (down at .8), the other follows; stand: both on step n; no kind: out of sight */
+  feet(kind,n,d,home=n){leg.g.visible=!!kind;if(kind==='walk')first^=1;foot.forEach((f,i)=>{if(kind==='stand')Object.assign(f,{n,up:0,down:0,way:null});else if(kind==='walk'||kind==='test'&&!i)f.way={kind,from:f.n,n,home,rest:f.up,t:kind==='test'||i===first?0:-.55*d,d:kind==='test'?d:(i===first?.8:.6)*d}})},
   resize(k){for(const f of[cf,...lights.map(g=>g.userData.f)])f.material.uniforms.k.value=k;dust.material.uniforms.k.value=k},
   quality(l){cl.castShadow=l>1;const z=l>1?1024:512;if(moon.shadow.mapSize.x!==z){moon.shadow.mapSize.set(z,z);moon.shadow.map?.dispose();moon.shadow.map=null}},
   frame(dt,t,cam,run,cur,flame){const fk=.86+.1*Math.sin(t*11)*Math.sin(t*4.3)+.06*Math.sin(t*27);
-   hand.position.copy(cam.localToWorld(V(cam.aspect<.8?.21:.62,(cam.aspect<.8?-.3:-.4)+Math.sin(t*1.3)*.006,-.95)));hand.quaternion.copy(cam.quaternion);q.setFromEuler(e.set(.62,-.25,.05));hand.quaternion.multiply(q);hand.scale.setScalar(.8);hand.visible=W.showHand!==false;cf.visible=flame>.01;cf.material.uniforms.k.value=dust.material.uniforms.k.value*(.2+.2*Math.min(1,flame*1.6));
+   // you hold the candle upright (looking far down, you see it from the side a little longer); it follows your turns a moment later
+   const p=cam.aspect<.8,z=cam.getWorldDirection(V(0,0,0)),turn=Math.atan2(-z.x,-z.z),off=Math.atan2(Math.sin(turn-yaw),Math.cos(turn-yaw));yaw+=off*(calm?1:1-Math.exp(-dt*8));const lag=Math.max(-.25,Math.min(.25,Math.atan2(Math.sin(turn-yaw),Math.cos(turn-yaw))));
+   hand.position.copy(cam.localToWorld(V((p?.1:.36)+lag*.12,(p?-.17:-.23)+Math.sin(t*1.3)*.004-Math.abs(lag)*.05,p?-.7:-.74)));hand.quaternion.copy(cam.quaternion).multiply(q.setFromEuler(e.set(Math.min(.62,Math.asin(clamp(-z.y,-1,1)))+Math.sin(t*.9)*.012,-lag-.5,(p?.03:.19)+Math.sin(t*1.1)*.012+lag*.35,'XYZ')));hand.visible=W.showHand!==false;cf.visible=flame>.01;own.burn(cam,run.candle,flame*fk);cf.material.uniforms.k.value=dust.material.uniforms.k.value*(.2+.2*Math.min(1,flame*1.6));
+   foot.forEach((f,i)=>{const w=f.way;if(w){w.t+=dt;w.rest*=Math.exp(-dt*16);const k=clamp(w.t/w.d,0,1),ease=x=>x*x*(3-2*x),bow=x=>Math.sin(Math.PI*clamp(x,0,1));
+     if(w.kind==='walk'){const e=ease(k);f.n=w.from+(w.n-w.from)*e;f.up=.15*bow(e)+w.rest;f.down=.30*bow(e)*(1-e*.6)}
+     else{const out=k<.42?ease(k/.42):1,back=k>.62?ease((k-.62)/.38):0,there=w.n-.14;f.n=back?there+(w.home-there)*back:w.from+(there-w.from)*out;f.up=.20*Math.max(0,bow(out))**.8*(out<1)+.14*bow(back)+w.rest;f.down=out<1?.13+.42*bow(out):.13*(1-back)+.17*bow(back)}/* toe first */
+     if(k>=1)Object.assign(f,{way:null,up:0,down:0,n:w.kind==='walk'?w.n:w.home})}
+    leg.pose(i,at(f.n+.04,f.r,f.up+.004),f.up,-(f.n*A)+Math.PI+(i?.10:-.10),f.down,cam.position)});
    cl.position.copy(hand.position).add(V(0,.6,0)).lerp(cam.position,.15);cl.intensity=flame>.01?(11+19*Math.min(1,flame*1.5))*fk:0;
    let near=wins[0];for(const g of wins)if(Math.abs(g.userData.n-cur-5)<Math.abs(near.userData.n-cur-5))near=g;moon.position.copy(at(near.userData.n,WALL+1.6,4.3));moon.target.position.copy(at(near.userData.n,-.3,-1.6));moon.intensity+=((170*Math.max(0,1-Math.abs(near.userData.n-cur-4)/15))-moon.intensity)*Math.min(1,dt*4);
    const ls=lights.filter(g=>g.userData.f.visible).sort((a,b)=>Math.abs(a.userData.n-cur)-Math.abs(b.userData.n-cur));pl.forEach((l,i)=>{const g=ls[i];l.intensity=g?4.6*(.88+.14*Math.sin(t*9+i*3)):0;if(g)l.position.copy(at(g.userData.n,WALL-.42,1.7))});

@@ -15,6 +15,7 @@ There are never two rotten steps in a row, so there is always a way down.
 - `js/rules.js`: all rules, without any drawing
 - `js/game.js`: input, camera, HUD and scares
 - `js/world.js`: staircase, walls, light, effects
+- `js/body.js`: your own hand with the candle, and your legs (`hand.bin`, `leg.bin`, made by `tools/hand/make.sh`)
 - `js/audio.js`: synthesized sound
 
 After a change, raise the version number in `index.html`.
