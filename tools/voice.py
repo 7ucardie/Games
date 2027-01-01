@@ -10,6 +10,7 @@ with a growl, a beast one octave below, a whisper around it and a big hall. Just
   python voice.py ghost            all lines (the other two voices are beast and count)
   python voice.py ghost who,in     only these lines
   python voice.py chess            what the Count, the butler and the maid say in The Count's Chess
+  python voice.py throat           everything without words: a laugh, a cough, a gasp, a sigh, and whoever coughs in The Cellar Below
 
 A new line: add it to LINES, run this, and play it with Geluid.stem('name') in lobby/js/main.js.
 """
@@ -88,15 +89,47 @@ LINES={'who':('Who... is calling... at this hour?',.7,.22),
  'back2':('The house... has missed you.',.72,.25),
  'back3':('Still alive? Come in, then.',.72,.3)}
 # the Count at his chess board: closer by, so no breath of the hall and less echo
-CHESS={'sit':('Sit down... Let us play.',.74,.3),'check':('Check, my friend.',.8,0),'mate':('Checkmate, my friend.',.78,.1),'queen':('Your queen... is mine.',.74,.25),'lady':('My lady!',.78,0),'won':('Impossible.',.7,0),'caught':('You... saw nothing.',.74,.3),'stole':('What? I touched nothing.',.76,.25),'draw':('It is a draw... How very dull.',.8,.25),'king':('Your king... has fallen.',.7,.25),'midnight':('Midnight.',.62,0)}
-BUTLER={'sit':('Good evening. I shall play for his lordship.',.88,.25),'check':('Check... if I may.',.86,.2),'mate':('Checkmate. Will there be anything else?',.86,.3),'queen':('I shall take the queen, thank you.',.88,0),'lady':('Her ladyship... has left the table.',.84,.2),'won':('Well played. I shall not tell the Count.',.88,.3),'caught':('I was merely... dusting.',.84,.25),'stole':('Nothing is missing, I am sure.',.88,0),'draw':('A draw. How very tidy.',.86,.3),'king':('The king is dead. I shall fetch a cloth.',.86,.35),'midnight':('Midnight.',.74,0)}
-MAID={'sit':('Oh! You startled me. Shall we play?',.92,.3),'check':('Check. At least... I think it is.',.9,.25),'mate':('Checkmate? Me? Really?',.9,.25),'queen':('I took your queen. Was that allowed?',.9,.3),'lady':('Oh dear. Not my lady!',.9,.25),'won':('Oh, you have won. I was looking out of the window.',.9,.3),'draw':('Nobody wins. How nice.',.88,.3),'king':('Your king is gone. I am so sorry.',.88,.3),'midnight':('Midnight.',.78,0)}
+CHESS={'sit':('Sit down... Let us play.',.74,.3),'check':('Check, my friend.',.8,0),'mate':('Checkmate, my friend.',.78,.1),'queen':('Your queen... is mine.',.74,.25),'lady':('My lady!',.78,0),'won':('Impossible.',.7,0),'caught':('You... saw nothing.',.74,.3),'stole':('What? I touched nothing.',.76,.25),'draw':('It is a draw... How very dull.',.8,.25),'king':('Your king... has fallen.',.7,.25),'midnight':('Midnight.',.62,0),
+ # when a piece is taken: by him, or by you
+ 'took1':('One less.',.72,0),'took2':('That one... is mine.',.74,.2),'took3':('How... delicious.',.72,.2),'lost1':('You will pay... for that.',.74,.2),'lost2':('Careful, my friend.',.76,0),'lost3':('I never liked that one.',.78,0)}
+BUTLER={'sit':('Good evening. I shall play for his lordship.',.88,.25),'check':('Check... if I may.',.86,.2),'mate':('Checkmate. Will there be anything else?',.86,.3),'queen':('I shall take the queen, thank you.',.88,0),'lady':('Her ladyship... has left the table.',.84,.2),'won':('Well played. I shall not tell the Count.',.88,.3),'caught':('I was merely... dusting.',.84,.25),'stole':('Nothing is missing, I am sure.',.88,0),'draw':('A draw. How very tidy.',.86,.3),'king':('The king is dead. I shall fetch a cloth.',.86,.35),'midnight':('Midnight.',.74,0),
+ 'took1':('Pardon me.',.88,0),'took2':('I shall clear that away.',.88,0),'took3':('Most kind of you.',.86,0),'lost1':('As you wish.',.84,0),'lost2':('I shall fetch a brush.',.88,0),'lost3':('His lordship will hear of this.',.88,0)}
+MAID={'sit':('Oh! You startled me. Shall we play?',.92,.3),'check':('Check. At least... I think it is.',.9,.25),'mate':('Checkmate? Me? Really?',.9,.25),'queen':('I took your queen. Was that allowed?',.9,.3),'lady':('Oh dear. Not my lady!',.9,.25),'won':('Oh, you have won. I was looking out of the window.',.9,.3),'draw':('Nobody wins. How nice.',.88,.3),'king':('Your king is gone. I am so sorry.',.88,.3),'midnight':('Midnight.',.78,0),
+ 'took1':('Oh! Sorry.',.92,.15),'took2':('Was somebody using that?',.92,0),'took3':('It came off in my hand.',.92,0),'lost1':('Oh no.',.86,0),'lost2':('I had only just dusted that one.',.92,0),'lost3':('Poor little thing.',.88,0)}
 KINDS={
  'count':({'bm_lewis':.45,'bm_george':.35,'am_onyx':.2},{'hz':80,'formant':.92,'beast':.26,'growl':.2,'whisper':.3,'wet':.42,'swell':.45,'hall':3.0}),
  'beast':({'bm_lewis':.4,'am_onyx':.6},{'hz':62,'formant':.84,'beast':.42,'growl':.46,'whisper':.55,'wet':.27,'swell':.6,'hall':2.4}),
  'ghost':({'bm_lewis':.6,'am_onyx':.4},{'hz':74,'formant':.9,'beast':.2,'growl':.3,'whisper':1.15,'wet':.62,'swell':.75,'hall':3.6,'tail':2.8}),
  'butler':({'bm_george':.6,'bm_fable':.4},{'hz':98,'formant':.95,'beast':.05,'growl':.08,'whisper':.16,'span':.85}),
  'maid':({'bf_emma':.55,'bf_lily':.45},{'hz':196,'formant':1.0,'beast':0,'growl':0,'whisper':.30,'span':.95})}
+# ---------- a throat without words ----------
+def tract(ph,mix):
+    """the shape of somebody's throat while they say one sound: which tones it lets through"""
+    a,sr=K.create(ph,voice=style(mix),speed=1.,lang='en-gb',is_phonemes=True); b=Body(a.astype(np.float64),sr); i=np.argmax(b.sp.sum(1)*(b.f>0)); return np.exp(np.log(b.sp[max(0,i-3):i+4]).mean(0)),sr
+def breath(sp,sr,L,f0,q,voiced=.9,burst=.5,att=.006,hold=.10,dec=.10,late=.035,rasp=.5,wide=1.15):
+    """air through that throat. burst = it was shut and bursts open; after `late` seconds the voice joins in, torn by rasp; att, hold, dec = how it swells, stays and dies away"""
+    n=int(L/.005); k=np.arange(len(sp)); fr=np.linspace(0,1,n); S=np.array([np.interp(k/(wide+(1-wide)*min(1,x*2.2)),k,sp) for x in fr]); ap=np.clip(.15+.5*np.linspace(0,1,len(sp))[None]*np.ones_like(S),1e-3,1)
+    f=f0*(1.10-.38*fr)*(1+.05*q.normal(size=n)); no=pw.synthesize(np.zeros(n),S.copy('C'),np.ones_like(S),sr,5.); vo=pw.synthesize(f,S.copy('C'),ap.copy('C'),sr,5.); m=min(len(no),len(vo)); no=no[:m]/rms(no); vo=vo[:m]/rms(vo); t=np.arange(m)/sr; ph=2*np.pi*np.cumsum(np.interp(t,np.arange(n)*.005,f))/sr; ru=1-rasp*(.5+.5*np.sin(ph/2+.8*np.sin(ph/4)))
+    env=np.clip(t/att,0,1)*np.exp(-np.maximum(0,t-hold)/dec); ev=np.clip((t-late)/.03,0,1)*np.exp(-np.maximum(0,t-hold*1.25)/(dec*1.1)); return no*(env*(.75+.25*ru)+burst*1.6*np.exp(-t/.014))+voiced*vo*ev*ru*1.3
+def bout(mix,ph,at,f0,seed,L=.36,**k):
+    """one after the other, at these moments, never quite the same"""
+    sp,sr=tract(ph,mix); q=np.random.default_rng(seed); o=np.zeros(int(sr*(at[-1]+1.2)))
+    for i,t in enumerate(at): y=breath(sp,sr,L,f0*q.uniform(.94,1.07),q,**k)*(1-.14*i); s=int(sr*(.03+t)); o[s:s+len(y)]+=y
+    return ss.resample_poly(o,SR//300,sr//300)
+def room_(y,wet=.3,sec=1.4):
+    global rng; rng=np.random.default_rng(7); y=np.concatenate([y/np.abs(y).max(),np.zeros(int(.5*SR))]); w=sum(ss.fftconvolve(y,r)[:len(y)] for r in hall(sec)); y=y+wet*w/rms(w)*rms(y); f=int(.4*SR); y[-f:]*=np.linspace(1,0,f)**2; return y/np.abs(y).max()*.8
+def pipe(y):
+    """the same throat at the far end of an iron pipe"""
+    y=np.concatenate([y/np.abs(y).max(),np.zeros(int(.9*SR))]); d=int(.0115*SR); o=np.zeros(len(y)+d); lp=0.; fb=np.zeros(d)
+    for i in range(0,len(y),d): seg=fit(y[i:i+d],d)+.40*fb; fb=ss.lfilter([.55],[1,-.45],seg); o[i:i+d]=seg[:len(o[i:i+d])]
+    o=o[:len(y)]; r=sum(g*ss.lfilter(*ss.iirpeak(f,18,fs=SR),y) for f,g in((87,2.2),(174,1.5),(262,1.1),(523,.6),(1180,.3))); return .8*y+.4*o/np.abs(o).max()+.15*r/np.abs(r).max()
+def throats(game,cellar):
+    save=lambda y,f: (sf.write('line.wav',y,SR),os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame -ac 1 -q:a 5 {f}'),os.remove('line.wav'),print(f.split('/')[-1],'%.1f s'%(len(y)/SR)))
+    M={k:KINDS[k][0] for k in('butler','maid','count')}; v=game+'/voice/'
+    mix,o=KINDS['count']; a,sr=K.create('hˈɑ hˈɑ hˈɑ hˈɑ hˈɑ hɑ.',voice=style(mix),speed=1.8,lang='en-gb',is_phonemes=True); save(horror(a.astype(np.float64),sr,{**o,'lead':.1,'swell':0,'tail':1.2,'hall':2.0,'wet':.34,'stretch':1.08}),v+'laugh.mp3')
+    save(room_(bout(M['butler'],'ˈɜː.',(0,.34),128,5,burst=.3,hold=.07,dec=.08,voiced=.9)),v+'butler-cough.mp3'); save(room_(bout(M['butler'],'ˈɑː.',(0,),120,4,L=.9,voiced=0,burst=0,att=.15,hold=.34,dec=.22)),v+'butler-sigh.mp3')
+    save(room_(bout(M['maid'],'ˈɑː.',(0,),310,4,L=.35,voiced=.25,burst=0,att=.15,hold=.16,dec=.04,late=.12,rasp=.1,wide=1.05)),v+'maid-gasp.mp3'); save(room_(bout(M['maid'],'ˈɑː.',(0,),310,4,L=.8,voiced=0,burst=0,att=.12,hold=.30,dec=.18)),v+'maid-sigh.mp3')
+    for i,(at,f,s) in enumerate((((0,.50),106,13),((0,.41),106,13),((0,.37,1.30),110,3))): save(room_(pipe(bout({'bm_george':.5,'bm_fable':.5},'ˈɜː.',at,f,s,L=.40,burst=.5,hold=.10,dec=.10,voiced=.9)),.3,1.8),f'{cellar}/cough{i+1}.mp3')
 if __name__=='__main__':
     def record(k,lines,out,names=None,near=False,pre=''):
         """near: at the table, so no breath of the hall first and less echo"""
@@ -104,6 +137,8 @@ if __name__=='__main__':
         for n in names or lines:
             if n in lines: t,v,g=lines[n]; a,sr=speak([(t,v,0)],mix); a=wider(a,sr,g); y=horror(a,sr,o); sf.write('line.wav',y,SR); os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame {"-ac 1 -q:a 5" if near else "-q:a 4"} {out}/{pre}{n}.mp3'); os.remove('line.wav'); print(k,n,'%.1f s'%(len(y)/SR))
     k=sys.argv[1]; names=sys.argv[2].split(',') if len(sys.argv)>2 else None
-    if k!='chess': record(k,LINES,OUT,names)
+    root=os.path.join(OUT,'..','..')
+    if k=='throat': throats(root+'/the-counts-chess',root+'/the-cellar-below')
+    elif k!='chess': record(k,LINES,OUT,names)
     else:
         for w,l in(('count',CHESS),('butler',BUTLER),('maid',MAID)): record(w,l,os.path.join(OUT,'..','..','the-counts-chess','voice'),names,True,'' if w=='count' else w+'-')
