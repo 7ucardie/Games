@@ -1,5 +1,5 @@
 // One set of sounds for every game in the house. Everything is synthesized. Silence is the default; a gust of wind passes now and then.
-let c,m,nb,wind,ear,ring,now;const R=Math.random,lines={};
+let c,m,nb,wind,ear,ring,now;const R=Math.random,lines={},tapes={};
 export const Snd={on:true,
  start(){if(c){if(c.state!=='running')c.resume().catch(()=>{});return}const K=window.AudioContext||window.webkitAudioContext;if(!K)return;c=new K();m=c.createGain();m.gain.value=Snd.on?.8*Snd.volume:0;const l=c.createDynamicsCompressor();m.connect(l).connect(c.destination);
   nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
@@ -9,8 +9,12 @@ export const Snd={on:true,
  /** recorded lines, for instance voice/check.mp3 next to the game. fetchLine gets one early, line plays it, loud() says how loud it is right now */
  fetchLine(u){return lines[u]??=fetch(u+(new URL(import.meta.url).search||'')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete lines[u];return null})},
  async line(u,v=1){if(!c||!Snd.on)return;const a=await Snd.fetchLine(u);if(!a)return;try{const b=await c.decodeAudioData(a.slice(0)),s=c.createBufferSource(),g=c.createGain();if(!ear){ear=c.createAnalyser();ear.fftSize=1024;ring=new Float32Array(1024)}s.buffer=b;g.gain.value=v;s.connect(g).connect(m);g.connect(ear);now?.stop();now=s;s.onended=()=>{if(now===s)now=null};s.start()}catch{}},
- /** a recording at a place in the room (pan = what place() gives). Unlike line(), it lets everything else go on */
- async sample(u,{v=1,pan=0}={}){if(!c||!Snd.on)return;const a=await Snd.fetchLine(u);if(!a)return;try{const b=await c.decodeAudioData(a.slice(0)),s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=v;s.connect(g).connect(Snd.out(pan));s.start()}catch{}},
+ /** gets a recording ready to sound at once */
+ ready(u){return tapes[u]??=Snd.fetchLine(u).then(a=>a&&c?c.decodeAudioData(a.slice(0)):null).catch(()=>null).then(b=>{if(!b)delete tapes[u];return b})},
+ /** a recording at a place in the room (pan = what place() gives), rate = how fast it runs. Unlike line(), it lets everything else go on */
+ async sample(u,{v=1,pan=0,rate=1}={}){if(!c||!Snd.on)return;const b=await Snd.ready(u);if(!b)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(Snd.out(pan));s.start()},
+ /** for a game that makes its own music: the clock of the sound, and where to put it */
+ wires:()=>c&&{c,m},
  loud(){if(!now||!ear)return 0;ear.getFloatTimeDomainData(ring);let s=0;for(const x of ring)s+=x*x;return Math.min(1,Math.sqrt(s/1024)*3.4)},
  /** a place in the room: give it as pan to any sound below. Closer than near it is as loud as it gets */
  place(x,y,z,near=1.6,fall=1.3){if(!c)return 0;const p=c.createPanner();p.panningModel=Snd.hrtf?'HRTF':'equalpower';p.distanceModel='inverse';p.refDistance=near;p.rolloffFactor=fall;p.maxDistance=60;const n=c.currentTime;p.positionX?(p.positionX.setValueAtTime(x,n),p.positionY.setValueAtTime(y,n),p.positionZ.setValueAtTime(z,n)):p.setPosition(x,y,z);p.connect(m);return p},

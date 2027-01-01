@@ -10,6 +10,7 @@ with a growl, a beast one octave below, a whisper around it and a big hall. Just
   python voice.py ghost            all lines (the other two voices are beast and count)
   python voice.py ghost who,in     only these lines
   python voice.py chess            what the Count, the butler and the maid say in The Count's Chess
+  python voice.py crypt            the man with the ropes in The Crypt
   python voice.py throat           everything without words: a laugh, a cough, a gasp, a sigh, and whoever coughs in The Cellar Below
 
 A new line: add it to LINES, run this, and play it with Geluid.stem('name') in lobby/js/main.js.
@@ -96,7 +97,10 @@ BUTLER={'sit':('Good evening. I shall play for his lordship.',.88,.25),'check':(
  'took1':('Pardon me.',.88,0),'took2':('I shall clear that away.',.88,0),'took3':('Most kind of you.',.86,0),'lost1':('As you wish.',.84,0),'lost2':('I shall fetch a brush.',.88,0),'lost3':('His lordship will hear of this.',.88,0)}
 MAID={'sit':('Oh! You startled me. Shall we play?',.92,.3),'check':('Check. At least... I think it is.',.9,.25),'mate':('Checkmate? Me? Really?',.9,.25),'queen':('I took your queen. Was that allowed?',.9,.3),'lady':('Oh dear. Not my lady!',.9,.25),'won':('Oh, you have won. I was looking out of the window.',.9,.3),'draw':('Nobody wins. How nice.',.88,.3),'king':('Your king is gone. I am so sorry.',.88,.3),'midnight':('Midnight.',.78,0),
  'took1':('Oh! Sorry.',.92,.15),'took2':('Was somebody using that?',.92,0),'took3':('It came off in my hand.',.92,0),'lost1':('Oh no.',.86,0),'lost2':('I had only just dusted that one.',.92,0),'lost3':('Poor little thing.',.88,0)}
+# the man who lets everything down into The Crypt on ropes: he stands at the top of the shaft
+DIGGER={'start1':('Mind your head, down there.',.94,0),'start2':('Right then. Here comes the first one.',.94,.12),'start3':("Nice and tidy, please. They'll be here a while.",.94,.12),'two1':('Two at once. Very neat.',.92,.15),'two2':('They do like company.',.92,0),'four1':("Four! You've done this before.",.94,.15),'four2':('Now that... is what I call a funeral.',.92,.1),'restless1':('That one is still kicking. Bury it, quick.',.98,.08),'restless2':('Did that coffin... just knock?',.9,.15),'woke1':("Oh dear. He's up.",.88,.2),'woke2':("I told you he wasn't dead.",.94,0),'count1':('Sweet dreams, my lord.',.86,0),'whole1':('That makes one complete set. Rest in peace.',.9,.2),'whole2':('And there he is, all together again.',.92,0),'high1':('It is getting rather full, down there.',.92,0),'high2':("No more room? That's what they all say.",.94,.15),'over1':("That's it. The crypt is full. I'm going home.",.94,.15),'over2':("Well. At least you won't be lonely.",.9,.2)}
 KINDS={
+ 'digger':({'bm_daniel':.45,'bm_fable':.3,'bm_lewis':.25},{'hz':104,'formant':.96,'beast':.04,'growl':.16,'whisper':.16,'span':1.15,'wet':.52,'hall':2.6}),
  'count':({'bm_lewis':.45,'bm_george':.35,'am_onyx':.2},{'hz':80,'formant':.92,'beast':.26,'growl':.2,'whisper':.3,'wet':.42,'swell':.45,'hall':3.0}),
  'beast':({'bm_lewis':.4,'am_onyx':.6},{'hz':62,'formant':.84,'beast':.42,'growl':.46,'whisper':.55,'wet':.27,'swell':.6,'hall':2.4}),
  'ghost':({'bm_lewis':.6,'am_onyx':.4},{'hz':74,'formant':.9,'beast':.2,'growl':.3,'whisper':1.15,'wet':.62,'swell':.75,'hall':3.6,'tail':2.8}),
@@ -133,12 +137,13 @@ def throats(game,cellar):
 if __name__=='__main__':
     def record(k,lines,out,names=None,near=False,pre=''):
         """near: at the table, so no breath of the hall first and less echo"""
-        mix,o=KINDS[k]; o={**o,'lead':.1,'swell':0,'tail':1.5,'hall':2.0,'wet':.34,'stretch':1.08 if k=='count' else 1.} if near else o; os.makedirs(out,exist_ok=True)
+        mix,o=KINDS[k]; o={**o,'lead':.1,'swell':0,'tail':1.5,'hall':2.0,'wet':.34,'stretch':1.08 if k=='count' else 1.,**(KINDS[k][1] if k=='digger' else {})} if near else o; os.makedirs(out,exist_ok=True)
         for n in names or lines:
             if n in lines: t,v,g=lines[n]; a,sr=speak([(t,v,0)],mix); a=wider(a,sr,g); y=horror(a,sr,o); sf.write('line.wav',y,SR); os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame {"-ac 1 -q:a 5" if near else "-q:a 4"} {out}/{pre}{n}.mp3'); os.remove('line.wav'); print(k,n,'%.1f s'%(len(y)/SR))
     k=sys.argv[1]; names=sys.argv[2].split(',') if len(sys.argv)>2 else None
     root=os.path.join(OUT,'..','..')
     if k=='throat': throats(root+'/the-counts-chess',root+'/the-cellar-below')
+    elif k=='crypt': record('digger',DIGGER,root+'/the-crypt/voice',names,True)
     elif k!='chess': record(k,LINES,OUT,names)
     else:
         for w,l in(('count',CHESS),('butler',BUTLER),('maid',MAID)): record(w,l,os.path.join(OUT,'..','..','the-counts-chess','voice'),names,True,'' if w=='count' else w+'-')

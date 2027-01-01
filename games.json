@@ -30,6 +30,13 @@
     "door": "basement"
   },
   {
+    "folder": "the-crypt",
+    "name": "The Crypt",
+    "text": "Coffins, bones and gravestones come down on ropes. Turn them, fit them together, and bury row after row before the crypt is full.",
+    "color": "#9fd8c8",
+    "door": "basement"
+  },
+  {
     "folder": "the-east-wing",
     "name": "The East Wing",
     "text": "Find your way through a wing that keeps moving, and find out what happened to the owner of this house.",
