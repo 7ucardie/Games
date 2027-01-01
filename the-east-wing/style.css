@@ -23,7 +23,8 @@ h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.05;text-wrap:bala
 #pause{background:#000a;cursor:pointer}
 #title{padding:clamp(20px,5vw,70px);background:linear-gradient(90deg,#000b,#0000 62%);pointer-events:none}
 #title>div{max-width:440px;margin:auto 0}
-#title button{pointer-events:auto}
+#title button,#title a{pointer-events:auto}
+.home{align-self:center;display:inline-block;padding:13px 6px;color:var(--ink);font:700 17px/1.1 var(--head);text-underline-offset:4px}
 h1{font-size:clamp(50px,7.6vw,96px);margin-bottom:16px;text-shadow:0 3px 28px #000}
 #title p{margin-bottom:20px;text-shadow:0 1px 8px #000}
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;margin:24px 0 18px;font-size:15px;color:var(--dim);text-shadow:0 1px 6px #000}

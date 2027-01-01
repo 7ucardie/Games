@@ -7,9 +7,9 @@
 <meta name="description" content="The East Wing is closed. Nobody in the house will tell you why.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./style.css?v=4">
+<link rel="stylesheet" href="./style.css?v=5">
 <!-- raise every ?v= after a change, so nobody gets a mix of old and new files -->
-<script type="importmap">{"imports": {"three": "./lib/three.module.min.js", "three/addons/": "./lib/addons/", "./js/audio.js": "./js/audio.js?v=4", "./js/build.js": "./js/build.js?v=4", "./js/candlelight.js": "./js/candlelight.js?v=4", "./js/creature.js": "./js/creature.js?v=4", "./js/family/kit.js": "./js/family/kit.js?v=4", "./js/family/portraits.js": "./js/family/portraits.js?v=4", "./js/family/textures.js": "./js/family/textures.js?v=4", "./js/main.js": "./js/main.js?v=4", "./js/mansion.js": "./js/mansion.js?v=4", "./js/post.js": "./js/post.js?v=4", "./js/rules.js": "./js/rules.js?v=4", "./js/story.js": "./js/story.js?v=4", "./js/textures.js": "./js/textures.js?v=4", "./js/ui.js": "./js/ui.js?v=4", "./js/world.js": "./js/world.js?v=4"}}</script>
+<script type="importmap">{"imports": {"three": "./lib/three.module.min.js", "three/addons/": "./lib/addons/", "./js/audio.js": "./js/audio.js?v=5", "./js/build.js": "./js/build.js?v=5", "./js/candlelight.js": "./js/candlelight.js?v=5", "./js/creature.js": "./js/creature.js?v=5", "./js/family/kit.js": "./js/family/kit.js?v=5", "./js/family/portraits.js": "./js/family/portraits.js?v=5", "./js/family/textures.js": "./js/family/textures.js?v=5", "./js/main.js": "./js/main.js?v=5", "./js/mansion.js": "./js/mansion.js?v=5", "./js/post.js": "./js/post.js?v=5", "./js/rules.js": "./js/rules.js?v=5", "./js/story.js": "./js/story.js?v=5", "./js/textures.js": "./js/textures.js?v=5", "./js/ui.js": "./js/ui.js?v=5", "./js/world.js": "./js/world.js?v=5"}}</script>
 </head>
 <body>
 <canvas id="game" aria-label="The East Wing"></canvas>
@@ -28,13 +28,13 @@
   <h1>The East Wing</h1>
   <p>It has been closed for as long as anyone remembers. Nobody in the house will tell you why. You only wanted a quick look.</p>
   <div id="loading"><div class="candle" aria-hidden="true"><i></i><b></b></div><div><p id="loadText" role="status">Finding a candle</p><div id="loadBar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div></div>
-  <div class="row"><button class="main" id="new" disabled hidden>Open the door</button><button id="continue" hidden>Continue</button></div>
+  <div class="row"><button class="main" id="new" disabled hidden>Open the door</button><button id="continue" hidden>Continue</button><a class="home" href="../#hall">Back to the house</a></div>
   <dl class="mouse"><dt>WASD, mouse</dt><dd>Walk and look, Shift to run</dd><dt>E</dt><dd>Use, read, take</dd><dt>F or right mouse</dt><dd>Flashlight</dd><dt>Space</dt><dd>Hold to crank it. He can hear that.</dd><dt>Tab, M</dt><dd>Bag and notes, map</dd><dt>1, H, left mouse</dt><dd>Lighter, smelling salts, fire</dd></dl>
   <dl class="finger"><dt>Arrows</dt><dd>Walk and turn</dd><dt>Run</dt><dd>Tap to switch running on or off</dd><dt>Drag</dt><dd>Right side of the screen to look around</dd><dt>Bag</dt><dd>Items, notes and map</dd></dl>
   <p class="small">Best with headphones. Loud noises, jump scares and flickering light.</p>
 </div></section>
 
-<section class="screen" id="pause"><div class="mid"><h2>Paused</h2><p>Click to go on</p></div></section>
+<section class="screen" id="pause"><div class="mid"><h2>Paused</h2><p>Click to go on</p><a class="home" href="../#hall">Back to the house</a></div></section>
 <section class="screen dim" id="reader"><article><h2></h2><p class="by"></p><div class="text"></div></article><button class="close">Put it down</button></section>
 <section class="screen dim" id="bag"><div class="panel">
   <nav><button data-tab="items">Bag</button><button data-tab="notes">Notes</button><button data-tab="map">Map</button><button class="close">Close</button></nav>
@@ -43,9 +43,9 @@
   <div id="map"><canvas width="900" height="900"></canvas></div>
 </div></section>
 <section class="screen dim" id="puzzle"><div class="panel"><h2></h2><p class="hint"></p><div class="body"></div><button class="close">Step back</button></div></section>
-<section class="screen black" id="over"><div class="mid"><h2>He took the lamp</h2><p>Mr Rook said he was sorry. He sounded as if he meant it.</p><div class="row"><button class="main" id="again">Back to the guest book</button><button id="fresh">Start over</button></div></div></section>
-<section class="screen black" id="ending"><div class="mid"><h2></h2><div class="text"></div><ul></ul><div class="row"><button class="main" id="back">Walk through it again</button></div></div></section>
+<section class="screen black" id="over"><div class="mid"><h2>He took the lamp</h2><p>Mr Rook said he was sorry. He sounded as if he meant it.</p><div class="row"><button class="main" id="again">Back to the guest book</button><button id="fresh">Start over</button><a class="home" href="../#hall">Back to the house</a></div></div></section>
+<section class="screen black" id="ending"><div class="mid"><h2></h2><div class="text"></div><ul></ul><div class="row"><button class="main" id="back">Walk through it again</button><a class="home" href="../#hall">Back to the house</a></div></div></section>
 <p id="error" role="alert" hidden></p>
-<script type="module" src="./js/main.js?v=4"></script>
+<script type="module" src="./js/main.js?v=5"></script>
 </body>
 </html>

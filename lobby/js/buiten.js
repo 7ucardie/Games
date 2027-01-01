@@ -1,7 +1,7 @@
 // The haunted house from outside: house, garden, fence, trees, bats.
 import * as T from 'three';
 import * as X from './textures.js';
-import {U,V,R,rnd,NOISE,MOVE,alive,depthOf,box,lathe,cyl,tube,ext,arch,Bouw,sky,mist,bats,roomBehind,deadTree} from './kit.js';
+import {U,V,R,rnd,NOISE,MOVE,alive,depthOf,box,lathe,cyl,tube,ext,arch,Bouw,sky,mist,bats,portal,deadTree} from './kit.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const hill=(x,z)=>{const p=X.smooth(1.5,5,Math.abs(x))*X.smooth(4,9,Math.abs(x)+Math.max(0,z-3)*.6);return(X.fbm((x+40)/80%1,(z+60)/120%1,9,4)-.42)*2.6*p+Math.max(0,Math.abs(x)-12)*.06};
 export function buiten(tx,tuin=[]){
@@ -49,8 +49,8 @@ export function buiten(tx,tuin=[]){
  // front door on a hinge
  const deurM=std({...tx.wood,color:'#6b4a35'}),deur=new T.Group();{const c=new Bouw(),br=std({color:'#4a3a22',metalness:.6,roughness:.7});c.add(deurM,ext(arch(1.5,2.85),.1,.015),.75,0,-.05);for(const x of[.4,1.1])for(const[y,h]of[[.25,.8],[1.2,1]])c.add(deurM,box(.5,h,.05),x,y+h/2,.08);c.add(br,new T.TorusGeometry(.11,.02,8,24),.75,1.55,.13);c.add(br,new T.SphereGeometry(.055,14,10),1.36,1.25,.12);for(const y of[.4,2])c.add(br,box(.75,.06,.02),.4,y,.115);c.done(deur)}deur.position.set(-.65,.92,.2);s.add(deur);
  const fr=new Bouw();{const q=arch(1.95,3.15);q.holes.push(arch(1.55,2.88,T.Path));fr.add(M.trim,ext(q,.24,.02),.1,.9,.02)}fr.done(s);
- // view into the hall behind the front door: a box traced per pixel, so it has real depth
- const gat=roomBehind(new T.ShapeGeometry(arch(1.56,2.89)),{w:6.5,h:9,d:16,win:3.6,size:1.9,carpet:1.05,gain:9});gat.position.set(.1,.91,.125);s.add(gat);
+ // behind the front door is the grand hall itself (hal() connects them as soon as it is built)
+ let gat=null;
  const plaat=new T.Mesh(new T.PlaneGeometry(11,15),new T.MeshBasicMaterial({visible:false}));/* the whole house is clickable */plaat.position.set(.1,7.4,2.9);s.add(plaat);
  // garden
  const gg=new T.PlaneGeometry(110,110,130,130).rotateX(-Math.PI/2),gp=gg.attributes.position,gu=gg.attributes.uv;for(let i=0;i<gp.count;i++){gp.setY(i,hill(gp.getX(i),gp.getZ(i))-.02);gu.setXY(i,gp.getX(i),gp.getZ(i))}gg.computeVertexNormals();const grond=new T.Mesh(gg,std(tx.earth));grond.receiveShadow=true;s.add(grond);
@@ -82,7 +82,8 @@ export function buiten(tx,tuin=[]){
  const gloei=new T.Mesh(new T.SphereGeometry(.05,12,10),lamp.material);gloei.position.set(BX+.5,by+paal-.2,BZ+.12);const licht=new T.PointLight('#ff9a4a',9,7,1.8);licht.position.set(BX+.45,by+paal-.1,BZ+.75);s.add(gloei,licht);
  tuin.forEach((game,i)=>{const k=i%2?-1:1,L=2.05,h=.38,q=new T.Shape();q.moveTo(-L/2,-h/2);q.lineTo(L/2-.02,-h/2);q.lineTo(L/2+.2,0);q.lineTo(L/2-.02,h/2);q.lineTo(-L/2,h/2);q.lineTo(-L/2+.05,.02);const m=new T.Mesh(ext(q,.05,.012),hout),t=X.canvas(1024,190,(c,W,H)=>{c.clearRect(0,0,W,H);c.fillStyle='#f3e3bd';c.textAlign='center';c.textBaseline='middle';let f=118;do c.font=`700 ${f-=4}px "Palatino Linotype",Palatino,Georgia,serif`;while(c.measureText(game.name).width>W*.93);c.fillText(game.name,W/2,H/2+4)}),n=new T.Mesh(new T.PlaneGeometry(L*.97,h*.95),std({map:t,transparent:true,roughness:.8,emissive:'#ffcf8a',emissiveMap:t,emissiveIntensity:.35}));n.position.set(k*-.02,0,.072);if(k<0){m.scale.x=-1;m.material=hout.clone();m.material.side=T.DoubleSide}const g=new T.Group();g.add(m,n);g.position.set(BX+k*.16,by+paal-.42-i*.47,BZ+.09);g.rotation.set(0,-.2+k*.05,k*.028);m.castShadow=m.receiveShadow=true;m.userData.bord={game,bord:1,k/* 1 points right, -1 left */,y:g.position.y};borden.push(m);s.add(g)});
  let open=0;
- return{scene:s,plaat,borden,bord:V(BX,by,BZ),extra:paal-2.75,gras,nevel,moon,set open(v){open=v},hidden:[nevel,flock],
+ return{scene:s,deur,
+  /** the hall is the garden moved by -.1, -.91, 8.375 */hal(fo){gat=portal(new T.ShapeGeometry(arch(1.56,2.89)),fo.scene,[fo.spiegel,fo.voor],new T.Matrix4().makeTranslation(-.1,-.91,8.375),8.5,0,1,'#2a1206');gat.position.set(.1,.91,.125);s.add(gat)},kijkdoor(r,cam){gat?.draw(r,cam,open>.01?1:0)},plaat,borden,bord:V(BX,by,BZ),extra:paal-2.75,gras,nevel,moon,set open(v){open=v},hidden:[nevel,flock],
   frame(t,dt,fl){flock.fly(t);
    const f=.8+.25*Math.sin(t*7.3)*Math.sin(t*3.1)+.08*Math.sin(t*23);const st=U.stem.value;porch.intensity=40*f*(1+st*3.6);licht.intensity=9*(.85+.2*Math.sin(t*6.1)*Math.sin(t*2.3));eyeL.intensity=eyeR.intensity=9*(1-U.blink.value)*(.9+.1*f)*(1+st*3);pk.intensity=7*(.8+.3*Math.sin(t*11)*Math.sin(t*5));pm.emissiveIntensity=4.4+1.4*Math.sin(t*11)*Math.sin(t*5);bl2.intensity=fl*5;
    deur.rotation.y=-open*1.75-(1-open)*(Math.max(0,Math.sin(t*.5))*.05+st*(.05+.03*Math.sin(t*47)))*U.life.value;poort.forEach(g=>g.rotation.y=g.userData.k*(1.15+.09*Math.sin(t*.7+g.userData.k)*U.life.value))}};
