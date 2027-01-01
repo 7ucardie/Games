@@ -18,20 +18,21 @@ def earset():
 def skull(V,F):
     """head without the ears: hair must not climb over those"""
     e=earset();q=geo.quads([f for f,_ in F['body'] if all(V[i,1]>6.6 for i in f) and not all(i in e for i in f)]);q,i=geo.compact(q);q2,A=geo.subdiv(q,len(i));P=A@V[i];return P,q2
-def cap(P,Q,N):
+def cap(P,Q,N,inside=inside,C0=C0):
     """the part of the head under the hair, a little thicker"""
     d=inside(P);k=(d>-.14);f=Q[k[Q].all(1)];f,i=geo.compact(f);t=.006+.105*smooth(0,.5,d[i])+.05*smooth(.2,.9,d[i])*smooth(.5,-.3,np.abs(P[i,0]))*smooth(-.3,.6,P[i,2]-C0[2]);return P[i]+N[i]*(t-.03*smooth(.05,.3,d[i]))[:,None],f,i,d[i]
-def locks(P,Q,N,n=2000,seed=3,steps=10):
-    R=np.random.default_rng(seed);S=Cloth(P,Q);d=inside(P);t=geo.tris(Q);c=P[t].mean(1);dc=inside(c);ar=np.linalg.norm(np.cross(P[t[:,1]]-P[t[:,0]],P[t[:,2]]-P[t[:,0]]),axis=1);w=ar*(dc>.0)*(1+3.2*np.exp(-(dc/.10)**2)+1.2*(c[:,2]>C0[2]+.2));w/=w.sum();k=R.choice(len(t),n,p=w);u=R.random((n,2));u=np.where(u.sum(1,keepdims=True)>1,1-u,u);p=P[t[k,0]]+(P[t[k,1]]-P[t[k,0]])*u[:,:1]+(P[t[k,2]]-P[t[k,0]])*u[:,1:]
+def locks(P,Q,N,n=2000,seed=3,steps=10,inside=inside,flow=flow,C0=C0,long=(.9,1.9),grey=lambda h,a:np.exp(-((a-76)/19)**2)*smooth(8.95,8.25,h[1])*.85,thick=1.,full=lambda c:1.):
+    """combed along flow, from every spot where inside > 0; grey: how much of a lock is the second colour"""
+    R=np.random.default_rng(seed);S=Cloth(P,Q);d=inside(P);t=geo.tris(Q);c=P[t].mean(1);dc=inside(c);ar=np.linalg.norm(np.cross(P[t[:,1]]-P[t[:,0]],P[t[:,2]]-P[t[:,0]]),axis=1);w=ar*(dc>.0)*(1+3.2*np.exp(-(dc/.10)**2)+1.2*(c[:,2]>C0[2]+.2))*full(c);w/=w.sum();k=R.choice(len(t),n,p=w);u=R.random((n,2));u=np.where(u.sum(1,keepdims=True)>1,1-u,u);p=P[t[k,0]]+(P[t[k,1]]-P[t[k,0]])*u[:,:1]+(P[t[k,2]]-P[t[k,0]])*u[:,1:]
     out=[];uv=[];col=[];tan=[];nor=[];order=R.permutation(n)
     for i in order:
-        q=p[i];h,nn=S.near(q);nn=nn if nn@(h-C0)>0 else -nn;dq=float(inside(h));L=R.uniform(.9,1.9)*(1.15 if dq<.15 else 1);st=L/(steps-1);lift=R.uniform(.0,.05);wob=R.normal(0,.10);pts=[];ns=[];s=h.copy()
+        q=p[i];h,nn=S.near(q);nn=nn if nn@(h-C0)>0 else -nn;dq=float(inside(h));L=R.uniform(*long)*(1.15 if dq<.15 else 1);st=L/(steps-1);lift=R.uniform(.0,.05);wob=R.normal(0,.10);pts=[];ns=[];s=h.copy()
         for j in range(steps):
-            m,nn=S.near(s);nn=nn if nn@(m-C0)>0 else -nn;di=float(inside(m));x=j*st;th=(.012+.115*smooth(0,.5,max(di,0)))*(.25+.75*smooth(0,.30,x))+lift*smooth(0,.35,x)+.05*smooth(.2,.9,di)*smooth(.5,-.3,abs(m[0]))*smooth(-.3,.6,m[2]-C0[2])
+            m,nn=S.near(s);nn=nn if nn@(m-C0)>0 else -nn;di=float(inside(m));x=j*st;th=(.012+.115*thick*smooth(0,.5,max(di,0)))*(.25+.75*smooth(0,.30,x))+lift*smooth(0,.35,x)+.05*smooth(.2,.9,di)*smooth(.5,-.3,abs(m[0]))*smooth(-.3,.6,m[2]-C0[2])
             pts.append(m+nn*th);ns.append(nn);f=flow(m[None],nn[None])[0];f=f+np.cross(nn,f)*wob*np.sin(x*2.2+i);s=m+nz(f)*st
         pts=np.array(pts);ns=np.array(ns);tg=np.gradient(pts,axis=0);tg/=np.linalg.norm(tg,axis=1)[:,None]+1e-9;b=np.cross(tg,ns);roll=R.normal(0,.30);b=b*np.cos(roll)+ns*np.sin(roll);v=np.linspace(0,1,steps);wd=R.uniform(.026,.050)*(.35+.65*smooth(0,.16,v))*(1-smooth(.62,1.02,v)*.88)
         out.append(np.stack([pts-b*wd[:,None],pts+b*wd[:,None]],1));nor.append(np.stack([nz1(ns-b*.75),nz1(ns+b*.75)],1));tan.append(np.stack([tg,tg],1));r=R.random();uv.append(np.stack([np.stack([np.zeros(steps),v],1),np.stack([np.ones(steps),v],1)],1))
-        a=alpha(h);grey=np.exp(-((a-76)/19)**2)*smooth(8.95,8.25,h[1])*.85+.05*R.random();col.append(np.array([r,min(1,grey*R.uniform(.5,1.4)),smooth(.0,.14,max(dq,0)),1.]))
+        g=grey(h,alpha(h))+.05*R.random();col.append(np.array([r,min(1,g*R.uniform(.5,1.4)),smooth(.0,.14,max(dq,0)),1.]))
     G=np.array(out);f=[]
     for i in range(n):
         o=i*steps*2;a=o+np.arange(steps-1)*2;f.append(np.stack([a,a+1,a+3,a+2],1))
