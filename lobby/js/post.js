@@ -58,7 +58,7 @@ export class Post{
   const D=this.mixM.defines;delete D.DOF;delete D.FOG;if(q>0&&!this.sharp)D.DOF=q>1?26:14;if(this.fog)D.FOG=q>1?6:q>0?4:3;D.SC=(h/800).toFixed(3);this.mixM.needsUpdate=true}
  pass(m,to){this.q.material=m;this.r.setRenderTarget(to);this.q.render(this.r)}
  render(scene,cam,focus,time){const r=this.r;r.setRenderTarget(this.a);r.clear();r.render(scene,cam);
-  this.iP.value.copy(cam.projectionMatrixInverse);const ao=this.level>1;if(ao){this.aoM.uniforms.P.value.copy(cam.projectionMatrix);this.pass(this.aoM,this.ao)}
+  this.iP.value.copy(cam.projectionMatrixInverse);const ao=this.level>1&&!this.plain;/* plain: a game that brings its own shade in corners */if(ao){this.aoM.uniforms.P.value.copy(cam.projectionMatrix);this.pass(this.aoM,this.ao)}
   const u=this.mixM.uniforms;u.tC.value=this.a.texture;u.tAO.value=this.ao.texture;u.useAO.value=ao?1:0;u.focus.value=focus;u.ap.value=this.ap;if(this.fog){const f=this.fog,F=this.F,s=f.moon.shadow;F.iV.value.copy(cam.matrixWorld);F.sm.value=s.map?.texture||null;F.sM.value.copy(s.matrix);F.fogC.value.copy(f.color);F.fogL.value.copy(f.light);F.lampP.value.copy(f.lamp);F.lampC.value.copy(f.glow);F.fogK.value=s.map?f.k:0;F.fT.value=time}this.pass(this.mixM,this.b);
   this.bloom.render(r,null,this.b,0,false);this.end.uniforms.tC.value=this.b.texture;this.end.uniforms.time.value=time;this.pass(this.end,null)}
 }

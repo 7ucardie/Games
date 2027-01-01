@@ -73,13 +73,15 @@ export class Cellar{
   // things: they fall, lie still, and what you carry floats in front of you
   for(const o of things){const q0=[...o.p],V=[...W0,...things.filter(q=>q!==o).map(q=>({...boxOf(q),thing:q})),...(o===this.held?[]:[{...boxOf(y),me:true}])];if(o===this.held){const d=sub(this.hand(m.look),o.p),l=hyp(...d);this.far=l>1.6?(this.far||0)+dt:0;if(this.far>.5){this.drop();continue}const s=hyp(...d)*16,k=s>14?14/s:1,w=this.wrap?turned(this.wrap.a,this.wrap.b,y.v):y.v;/* towards your hands, and along with you */o.v=d.map((v,i)=>v*16*k+w[i]*.85);o.ry=m.yaw??o.ry}else{o.v[1]=max(-32,o.v[1]-FALL*dt);if(o.was){const s=hyp(o.v[0],o.v[2]),k=s?max(0,s-20*dt)/s:0;o.v[0]*=k;o.v[2]*=k}}
    if(o!==this.held&&o.was&&hyp(...o.v)<.3&&!this.linked){/* asleep, as long as something is under it */if(this.hits(o,[o.p[0],o.p[1]-.01,o.p[2]],V)){o.v=[0,0,0];continue}}this.slide(o,dt,V);const g=this.pass(o,q0);if(g){this.ev.push({k:'through',a:g.a,b:g.b,o});if(o===this.held)this.wrap=this.wrap?null:g}
-   if(o.p[1]<this.room.deep){if(o===this.held)this.drop();o.p=[...o.home];o.v=[0,0,0];this.ev.push({k:'splash',o,back:true})}}
+   if(this.wet(o,.3)){if(o===this.held)this.drop();o.p=[...o.home];o.v=[0,0,0];this.ev.push({k:'splash',o,back:true})}}
   // plates and gates
   for(const q of this.plates){const on=[y,...things.filter(o=>o!==this.held)].some(o=>abs(o.p[0]-q.p[0])<q.r&&abs(o.p[2]-q.p[2])<q.r&&o.p[1]-o.lo-q.p[1]<.14&&o.p[1]-o.lo>q.p[1]-.1);if(on!==!!q.on){q.on=on;this.ev.push({k:'plate',q,on})}q.down+=((on?1:0)-q.down)*min(1,dt*9)}
   for(const g of this.gates){const on=this.plates.filter(q=>q.gate===g.id).every(q=>q.on),t=on?1:0;if(g.open!==t){const o=g.open;g.open=max(0,min(1,g.open+(on?dt/1.3:-dt/.7)));if(!on&&this.hits(y,y.p,this.walls.filter(q=>q.k==='gate')))g.open=o;if(!(g.say===on)){g.say=on;this.ev.push({k:'gate',g,on})}}}
   for(const q of this.room.marks||[])if(q!==this.mark&&this.in(q)&&!(q.n<=(this.mark.n||0))){this.mark=q;this.ev.push({k:'mark',q})}
-  if(y.p[1]<this.room.deep){this.ev.push({k:'splash',o:y});this.back()}
+  if(this.wet(y,.7)){this.ev.push({k:'splash',o:y});this.back()}
   if(!this.done&&this.in(this.room.exit)){this.done=true;this.ev.push({k:'done'})}}
+ /** has o fallen in the water, d deep? */
+ wet(o,d){const p=o.p;return(this.room.water||[]).some(w=>p[0]>w.a[0]-.2&&p[0]<w.b[0]+.2&&p[2]>w.a[1]-.2&&p[2]<w.b[1]+.2&&p[1]-o.lo<w.y-d)}
  in(q){const p=this.you.p;return p[0]>q.a[0]&&p[0]<q.b[0]&&p[1]>q.a[1]&&p[1]<q.b[1]&&p[2]>q.a[2]&&p[2]<q.b[2]}
  /* ---------- your hands ---------- */
  /** follows the eye through at most one portal: where a point at distance d in front of you really is */
