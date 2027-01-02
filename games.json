@@ -110,5 +110,13 @@
     "color": "#c0503a",
     "image": "lobby/img/the-garden-nights.jpg",
     "door": "garden"
+  },
+  {
+    "folder": "the-spook-ride",
+    "name": "The Spook Ride",
+    "text": "Take a seat in the cart. It goes through the painted wood, the cellars, the crypt and the yard, and everybody jumps out at you. You have a cork pistol, and the Count takes your picture.",
+    "color": "#e0a040",
+    "image": "lobby/img/the-spook-ride.jpg",
+    "door": "garden"
   }
 ]
