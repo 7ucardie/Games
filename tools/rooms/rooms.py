@@ -13,6 +13,7 @@ HOW={
  'dinner-with-count-vesper':dict(js="document.getElementById('go').click()",wait=5000),
  'the-counts-chess':dict(m=1/.085,floor=-.62-.75/.085,door=13.3+1.25/.085,size=1024),
  'can-we-fix-this':dict(m=1/.16,floor=-.80/.16,door=9+1.1/.16,size=1024,get="({r:IIDY_VIEW.renderer,scene:IIDY_VIEW.scene})",ready="window.IIDY_VIEW&&!document.getElementById('load')"),
+ 'the-organ':dict(door=2.85,wait=2500,js='0'),
  'is-it-dead-yet':dict(floor=-.86,door=3.4,get="({r:spel.view.renderer,scene:spel.view.scene})",ready="window.spel&&spel.view&&spel.view.renderer"),
 }
 SHOOT="""async([get,e,a,f,S,raw])=>{const{r,scene}=eval(get),T=await import('three'),{Post}=await import('/ROOMS/post.js');r.domElement.className='me';r.setPixelRatio(1);r.setSize(S,S,false);

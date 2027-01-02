@@ -13,6 +13,7 @@ with a growl, a beast one octave below, a whisper around it and a big hall. Just
   python voice.py crypt            the man with the ropes in The Crypt
   python voice.py ride             the man with the loudspeaker at The Spook Ride, and who you meet there
   python voice.py train            the lady of the railway on The Ghost Train
+  python voice.py organ            the butler, who whispers while you play The Organ, and how everybody there snores, wakes up and comes for you
   python voice.py throat           everything without words: a laugh, a cough, a gasp, a sigh, and whoever coughs in The Cellar Below
 
 A new line: add it to LINES, run this, and play it with Geluid.stem('name') in lobby/js/main.js.
@@ -107,7 +108,10 @@ HOST={'staff':('So. You have been shooting... at my staff.',.76,.3),'smile':('Sm
 HIT={'mind1':('Do you mind?',.9,0),'mind2':('Excuse me!',.94,0)}
 # the lady of the railway: you hear her from the horns on the wall of the tunnel
 STATION={'start1':('The train now approaching behind you... does not stop here. Or anywhere.',.96,.22),'start2':('Passengers are reminded to keep their heads down. And on.',.98,.2),'start3':('This service has one wagon... no seats... and one stop.',.98,.12),'near':('Please stand clear... of the train behind you.',1.0,.1),'beam':('That was a beam.',.94,0),'lean':('Passengers are kindly asked to lean.',.98,0),'last':('Next stop, the yard. Please take all your belongings with you. And all your limbs.',1.0,.16),'caught1':('We regret to announce... you.',.92,.25),'caught2':('Passenger number thirteen... has been delayed. Permanently.',.96,.2),'caught3':('Your journey ends here. Thank you for travelling with us.',.98,.2),'out1':('You have arrived. That is unusual.',.95,.24),'out2':('Welcome to the yard. The dead are on your left. And on your right.',.97,.2),'record':('That is the fastest anybody has ever left this house. We try not to take it personally.',1.0,.18)}
+# the butler stands beside The Organ and whispers
+HUSH={'start1':('They have only just fallen asleep. Do play gently.',.88,.2),'start2':('The bellows are full. Whenever you are ready.',.88,.2),'start3':('One wrong note may be forgiven. I would not count on two.',.9,.2),'stir1':('Careful.',.86,0),'stir2':('I believe... somebody is sitting up.',.88,.12),'stir3':('Do not... look round.',.84,.12),'caught1':('Oh dear. I shall fetch a bucket.',.88,.2),'caught2':('That was not in the music, I think.',.88,0),'caught3':('Now nobody will get any sleep.',.88,0),'end1':('Beautiful. Not a soul stirred.',.86,.2),'end2':('They slept through most of it.',.88,0),'end3':('They are still in bed. Let us leave it at that.',.88,.2),'best':('In three hundred years... nobody has played it better.',.86,.2)}
 KINDS={
+ 'hush':({'bm_george':.6,'bm_fable':.4},{'hz':92,'formant':.96,'beast':0,'growl':.04,'whisper':.95,'span':.8,'wet':.26,'hall':1.8}),
  'station':({'bf_isabella':.45,'bf_emma':.35,'bf_alice':.2},{'hz':200,'formant':1.0,'beast':0,'growl':0,'whisper':.10,'span':1.0,'wet':.10,'hall':1.0}),
  'showman':({'am_fenrir':.4,'bm_fable':.35,'bm_george':.25},{'hz':128,'formant':1.0,'beast':0,'growl':.06,'whisper':.08,'span':1.35,'wet':.12,'hall':1.2}),
  'digger':({'bm_daniel':.45,'bm_fable':.3,'bm_lewis':.25},{'hz':104,'formant':.96,'beast':.04,'growl':.16,'whisper':.16,'span':1.15,'wet':.52,'hall':2.6}),
@@ -120,14 +124,16 @@ KINDS={
 def tract(ph,mix):
     """the shape of somebody's throat while they say one sound: which tones it lets through"""
     a,sr=K.create(ph,voice=style(mix),speed=1.,lang='en-gb',is_phonemes=True); b=Body(a.astype(np.float64),sr); i=np.argmax(b.sp.sum(1)*(b.f>0)); return np.exp(np.log(b.sp[max(0,i-3):i+4]).mean(0)),sr
-def breath(sp,sr,L,f0,q,voiced=.9,burst=.5,att=.006,hold=.10,dec=.10,late=.035,rasp=.5,wide=1.15):
+def breath(sp,sr,L,f0,q,voiced=.9,burst=.5,att=.006,hold=.10,dec=.10,late=.035,rasp=.5,wide=1.15,end=0):
     """air through that throat. burst = it was shut and bursts open; after `late` seconds the voice joins in, torn by rasp; att, hold, dec = how it swells, stays and dies away"""
     n=int(L/.005); k=np.arange(len(sp)); fr=np.linspace(0,1,n); S=np.array([np.interp(k/(wide+(1-wide)*min(1,x*2.2)),k,sp) for x in fr]); ap=np.clip(.15+.5*np.linspace(0,1,len(sp))[None]*np.ones_like(S),1e-3,1)
     f=f0*(1.10-.38*fr)*(1+.05*q.normal(size=n)); no=pw.synthesize(np.zeros(n),S.copy('C'),np.ones_like(S),sr,5.); vo=pw.synthesize(f,S.copy('C'),ap.copy('C'),sr,5.); m=min(len(no),len(vo)); no=no[:m]/rms(no); vo=vo[:m]/rms(vo); t=np.arange(m)/sr; ph=2*np.pi*np.cumsum(np.interp(t,np.arange(n)*.005,f))/sr; ru=1-rasp*(.5+.5*np.sin(ph/2+.8*np.sin(ph/4)))
-    env=np.clip(t/att,0,1)*np.exp(-np.maximum(0,t-hold)/dec); ev=np.clip((t-late)/.03,0,1)*np.exp(-np.maximum(0,t-hold*1.25)/(dec*1.1)); return no*(env*(.75+.25*ru)+burst*1.6*np.exp(-t/.014))+voiced*vo*ev*ru*1.3
+    env=np.clip(t/att,0,1)*np.exp(-np.maximum(0,t-hold)/dec); ev=np.clip((t-late)/.03,0,1)*np.exp(-np.maximum(0,t-hold*1.25)/(dec*1.1))
+    if end: z=np.clip((t[-1]-t)/end,0,1); env=env*z; ev=ev*z
+    return no*(env*(.75+.25*ru)+burst*1.6*np.exp(-t/.014))+voiced*vo*ev*ru*1.3
 def bout(mix,ph,at,f0,seed,L=.36,**k):
     """one after the other, at these moments, never quite the same"""
-    sp,sr=tract(ph,mix); q=np.random.default_rng(seed); o=np.zeros(int(sr*(at[-1]+1.2)))
+    sp,sr=tract(ph,mix); q=np.random.default_rng(seed); o=np.zeros(int(sr*(at[-1]+max(1.2,L+.1))))
     for i,t in enumerate(at): y=breath(sp,sr,L,f0*q.uniform(.94,1.07),q,**k)*(1-.14*i); s=int(sr*(.03+t)); o[s:s+len(y)]+=y
     return ss.resample_poly(o,SR//300,sr//300)
 def room_(y,wet=.3,sec=1.4):
@@ -155,10 +161,41 @@ def throats(game,cellar):
     save(room_(bout(M['butler'],'ˈɜː.',(0,.34),128,5,burst=.3,hold=.07,dec=.08,voiced=.9)),v+'butler-cough.mp3'); save(room_(bout(M['butler'],'ˈɑː.',(0,),120,4,L=.9,voiced=0,burst=0,att=.15,hold=.34,dec=.22)),v+'butler-sigh.mp3')
     save(room_(bout(M['maid'],'ˈɑː.',(0,),310,4,L=.35,voiced=.25,burst=0,att=.15,hold=.16,dec=.04,late=.12,rasp=.1,wide=1.05)),v+'maid-gasp.mp3'); save(room_(bout(M['maid'],'ˈɑː.',(0,),310,4,L=.8,voiced=0,burst=0,att=.12,hold=.30,dec=.18)),v+'maid-sigh.mp3')
     for i,(at,f,s) in enumerate((((0,.50),106,13),((0,.41),106,13),((0,.37,1.30),110,3))): save(room_(pipe(bout({'bm_george':.5,'bm_fable':.5},'ˈɜː.',at,f,s,L=.40,burst=.5,hold=.10,dec=.10,voiced=.9)),.3,1.8),f'{cellar}/cough{i+1}.mp3')
+def sleepers(out):
+    """how the six of them snore, what they say when something wakes them, and what they say when they are there"""
+    def save(y,f,v=.8,wet=.42,sec=2.2): y=room_(y,wet,sec)*v/.8; sf.write('line.wav',y,SR); os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame -ac 1 -q:a 5 {out}/{f}.mp3'); os.remove('line.wav'); print(f,'%.1f s'%(len(y)/SR))
+    bout_=lambda *a,**k: bout(*a,end=.14,**k)
+    M={k:KINDS[k][0] for k in('butler','maid','count','beast')}; M['lady']={'bf_isabella':.6,'bf_alice':.4}; t_=lambda s:np.arange(int(s*SR))/SR
+    def line(*l):
+        n=max(int(a*SR)+len(y) for y,a,g in l); o=np.zeros(n)
+        for y,a,g in l: i=int(a*SR); o[i:i+len(y)]+=g*y/np.abs(y).max()
+        return o
+    whistle=lambda s,f0,f1: np.sin(2*np.pi*np.cumsum(f0+(f1-f0)*(t_(s)/s)+9*np.sin(2*np.pi*6*t_(s)))/SR)*np.sin(np.pi*t_(s)/s)**1.5
+    def snore(mix,f0,L,out_,ph='ˈɔː.',rasp=.85,voiced=.9,wide=1.15,seed=3,puff=.35,extra=()): return line((bout_(mix,ph,(0,),f0,seed,L=L,voiced=voiced,burst=0,att=L*.40,hold=L*.62,dec=.10,rasp=rasp,wide=wide,late=.02),0,1.),(bout_(mix,'ˈuː.',(0,),f0,seed+1,L=out_,voiced=0,burst=0,att=out_*.25,hold=out_*.45,dec=.28,wide=wide),L+.22,puff),*extra)
+    save(snore(M['maid'],74,1.05,1.0,wide=1.0,rasp=.6,extra=((whistle(.75,1050,1420),1.34,.10),)),'snore-maid',.5)
+    save(snore(M['lady'],1,1.2,1.5,ph='ˈɑː.',voiced=0,wide=1.0,puff=.8),'snore-bride',.45)
+    save(line((bout_(M['lady'],'ˈuː.',(0,),330,3,L=2.3,voiced=.5,burst=0,att=.7,hold=1.1,dec=.45,rasp=.05,wide=1.0,late=.3),0,.6),(bout_(M['lady'],'ˈɑː.',(0,),1,4,L=1.5,voiced=0,burst=0,att=.5,hold=.7,dec=.3,wide=1.),.2,.5)),'snore-ghost',.4,.8,3.2)
+    save(snore(M['beast'],27,1.7,1.4,ph='ˈʌ.',rasp=.95,voiced=.6,wide=1.1,puff=.5),'snore-mummy',.55)
+    save(snore(M['beast'],33,1.6,1.3,rasp=.9,voiced=1.2,wide=1.42,puff=.5),'snore-were',.75)
+    save(snore(M['count'],46,1.2,1.0,rasp=.7,voiced=.8,wide=1.12,puff=.5,extra=((bout_(M['count'],'p.',(0,),60,2,L=.2,voiced=0,burst=1.2,hold=.03,dec=.03),1.42,.35),)),'snore-vesper',.55)
+    # something wakes them
+    save(bout_(M['maid'],'ˈm.',(0,),300,4,L=.5,voiced=1.,burst=0,att=.05,hold=.22,dec=.12,rasp=.05,wide=1.0,late=.0)[::1],'stir-maid',.6)
+    save(bout_(M['lady'],'ˈɑː.',(0,),270,4,L=1.2,voiced=.45,burst=0,att=.25,hold=.5,dec=.35,rasp=.05,wide=1.0,late=.15),'stir-bride',.55)
+    save(bout_(M['lady'],'ˈuː.',(0,),420,5,L=1.3,voiced=.6,burst=0,att=.3,hold=.55,dec=.35,rasp=.0,wide=1.0,late=.1),'stir-ghost',.5,.9,3.2)
+    save(bout_(M['beast'],'ˈɜː.',(0,),58,5,L=1.2,voiced=1.,burst=0,att=.2,hold=.55,dec=.35,rasp=.8,wide=1.2,late=.05),'stir-mummy',.65)
+    save(bout_(M['beast'],'ˈɜː.',(0,.42),66,6,L=.55,voiced=1.2,burst=.3,att=.03,hold=.2,dec=.16,rasp=.9,wide=1.4,late=.0),'stir-were',.75)
+    save(bout_(M['count'],'ˈm.',(0,),104,4,L=.9,voiced=1.,burst=0,att=.12,hold=.45,dec=.25,rasp=.3,wide=1.1,late=.0),'stir-vesper',.65)
+    # and now they are here
+    save(line((bout_(M['maid'],'ˈɑː.',(0,),310,4,L=.35,voiced=.25,burst=0,att=.15,hold=.16,dec=.04,late=.12,rasp=.1,wide=1.05),0,.8),(bout_(M['maid'],'ˈiː.',(0,),620,8,L=.9,voiced=1.3,burst=0,att=.05,hold=.55,dec=.2,rasp=.12,wide=.95,late=0),.45,1.)),'come-maid',.8)
+    save(bout_(M['lady'],'ˈiː.',(0,),560,7,L=1.5,voiced=1.,burst=0,att=.5,hold=.9,dec=.35,rasp=.15,wide=.98,late=.1),'come-bride',.75,.7,3.)
+    save(line((bout_(M['lady'],'ˈiː.',(0,),760,7,L=1.3,voiced=1.,burst=0,att=.3,hold=.8,dec=.35,rasp=.1,wide=.95,late=.05),0,1.),(bout_(M['lady'],'ˈɑː.',(0,),505,9,L=1.4,voiced=1.,burst=0,att=.3,hold=.8,dec=.35,rasp=.15,wide=1.,late=.05),.05,.7)),'come-ghost',.75,.9,3.2)
+    save(bout_(M['beast'],'ˈɑː.',(0,),92,8,L=1.5,voiced=1.2,burst=.2,att=.12,hold=.9,dec=.35,rasp=.9,wide=1.18,late=.02),'come-mummy',.85)
+    save(line((bout_(M['beast'],'ˈɑː.',(0,),120,8,L=1.5,voiced=1.3,burst=.4,att=.05,hold=.9,dec=.35,rasp=1.,wide=1.45,late=.0),0,1.),(bout_(M['beast'],'ˈɜː.',(0,),63,9,L=1.5,voiced=1.3,burst=0,att=.1,hold=1.,dec=.3,rasp=1.,wide=1.5,late=.0),.02,.8)),'come-were',.9)
+    save(line((bout_(M['count'],'ˈs.',(0,),100,8,L=.9,voiced=0,burst=0,att=.35,hold=.5,dec=.12,wide=1.05),0,.6),(bout_(M['count'],'ˈɑː.',(0,),140,8,L=1.2,voiced=1.2,burst=.2,att=.06,hold=.7,dec=.3,rasp=.85,wide=1.2,late=0),.45,1.)),'come-vesper',.85)
 if __name__=='__main__':
     def record(k,lines,out,names=None,near=False,pre=''):
         """near: at the table, so no breath of the hall first and less echo"""
-        mix,o=KINDS[k]; o={**o,'lead':.1,'swell':0,'tail':1.5,'hall':2.0,'wet':.34,'stretch':1.08 if k=='count' else 1.,**(KINDS[k][1] if k in('digger','showman','station') else {})} if near else o; os.makedirs(out,exist_ok=True)
+        mix,o=KINDS[k]; o={**o,'lead':.1,'swell':0,'tail':1.5,'hall':2.0,'wet':.34,'stretch':1.08 if k=='count' else 1.,**(KINDS[k][1] if k in('digger','showman','station','hush') else {})} if near else o; os.makedirs(out,exist_ok=True)
         for n in names or lines:
             if n in lines: t,v,g=lines[n]; a,sr=speak([(t,v,0)],mix); a=wider(a,sr,g); y=horror(a,sr,o); y=tin(y) if k=='showman' else tannoy(y) if k=='station' else y; sf.write('line.wav',y,SR); os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame {"-ac 1 -q:a 5" if near else "-q:a 4"} {out}/{pre}{n}.mp3'); os.remove('line.wav'); print(k,n,'%.1f s'%(len(y)/SR))
     k=sys.argv[1]; names=sys.argv[2].split(',') if len(sys.argv)>2 else None
@@ -167,6 +204,9 @@ if __name__=='__main__':
     elif k=='crypt': record('digger',DIGGER,root+'/the-crypt/voice',names,True)
     elif k=='ride':
         for w,l in(('showman',SHOWMAN),('count',HOST),('maid',HIT)): record(w,l,root+'/the-spook-ride/voice',names,True,'' if w=='showman' else w+'-')
+    elif k=='organ':
+        record('hush',HUSH,root+'/the-organ/voice',names,True)
+        if not names or 'sleepers' in names: sleepers(root+'/the-organ/sound')
     elif k=='train': record('station',STATION,root+'/the-ghost-train/voice',names,True)
     elif k!='chess': record(k,LINES,OUT,names)
     else:
