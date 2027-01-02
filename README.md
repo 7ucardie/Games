@@ -45,6 +45,7 @@
 | The Night Porter (upstairs, left wing) | `the-night-porter` | [Start](https://games.evandervecht.nl/the-night-porter/) |
 | The Count's Chess (upstairs, left wing) | `the-counts-chess` | [Start](https://games.evandervecht.nl/the-counts-chess/) |
 | The Last Séance (upstairs, right wing) | `the-last-seance` | [Start](https://games.evandervecht.nl/the-last-seance/) |
+| The Organ (upstairs, right wing) | `the-organ` | [Start](https://games.evandervecht.nl/the-organ/) |
 | The Crow Keeper (garden) | `the-crow-keeper` | [Start](https://games.evandervecht.nl/the-crow-keeper/) |
 | The Garden Nights (garden) | `the-garden-nights` | [Start](https://games.evandervecht.nl/the-garden-nights/) |
 | The Spook Ride (garden) | `the-spook-ride` | [Start](https://games.evandervecht.nl/the-spook-ride/) |
@@ -92,7 +93,7 @@ You can leave out `image`; the first letter of the name then appears on the door
 
 ### The same look and sound
 
-The ten newest games are built on `shared/`. It holds the title and loading screen, buttons, camera, sounds and set pieces, and it uses the wood, wallpaper, candles and portraits of the house itself. A new game then needs three files: `index.html`, `game.js` and `rules.js`. Copy `the-family-portraits/` for a short example. These games take their version from `version.txt`, so raise that number after a change.
+All newer games are built on `shared/`. It holds the title and loading screen, buttons, camera, sounds and set pieces, and it uses the wood, wallpaper, candles and portraits of the house itself. A new game then needs three files: `index.html`, `game.js` and `rules.js`. Copy `the-family-portraits/` for a short example. These games take their version from `version.txt`, so raise that number after a change.
 
 ### More nights in the garden
 
@@ -154,6 +155,17 @@ A race against the clock through a tunnel, with a train behind you. `rules.js` h
 
 `tools/train/make.sh` makes what you see and hear. `train.py` reads the pieces from `rules.js` and builds them side by side, each with the light of its own candles. `things.py` makes the wagon, the obstacles and the train with its skull, `bar.py` closes both your hands around the bar, and `sound.py` works out the rest.
 
+### The Organ
+
+A church organ that you play in time with the music, with somebody asleep behind you. `rules.js` holds the music and every rule, and draws nothing, so a robot can play it. A piece (`PIECES`) is three lines of text: `top` is the melody, which is yours, `low` and `mid` are the pedals and the other hand, which the organ plays by itself. `A4:1.5` is a note and how many beats it lasts, `R` is a rest, and the bar lines are only there to check the sum. All of it is old enough to belong to everybody. `chart` decides which notes come down to your four keys: the heavy beats first, and as many others as your hands can manage (`HANDS`: a pupil gets fewer notes of the very same piece). High notes lie to the right, low notes to the left. So a new piece is a new block of text, with a line in `STOPS` (`sounds.js`) for what it sounds like.
+
+- `Play` judges you: 55 thousandths of a second off is perfect, 110 is good, 160 is just in time (`WITHIN`). Missed notes and wrong keys wake the sleeper up, right ones let them doze off again. Three candles are 55%, 82% and 95% well played (`STARS`).
+- `sounds.js` makes every pipe live, because the note has to sound the moment you press. An organist pulls stops, and so does `STOPS`: kinds of pipe (`PIPE`), an octave higher or lower, and for the Mountain King more and more of them as it goes on. The music runs on the clock of the sound, and `music.time` tells when you really hear it. Headphones without a wire are late; under "Pause" you can move the souls along.
+- `guest.js` is whoever sleeps there: how they breathe, turn over, sit up, stand, come closer, and go back to bed. They come from `the-garden-nights/cast/`.
+- `look.js` puts up the organ and the hall. The mirror is no reflection: behind the frame stands a second room, tilted forward, and only what the frame shows is drawn. The candles in there can go out, from the far end to the front.
+
+`tools/organ/make.sh` makes what you see and hear. `organ.py` builds the organ, the keys and the hall with the light of every candle, `sound.py` works out the wind, the footsteps and the bellows, and `tools/voice.py organ` lets the butler whisper and everybody snore.
+
 ### The Count's Chess
 
 `rules.js` holds the classic rules and `house.js` the house rules. Neither draws anything, so scripts can play them against each other. The hearts, blows and powers of the pieces are short lists at the top of `house.js`; how strong each opponent plays is in `RIVALS` (classic) and `LEVELS` (house rules).
@@ -166,7 +178,7 @@ The five pictures in `lobby/img/family/` hang in the wings, in The Family Portra
 
 ## The voice of the house
 
-The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. What the Count, the butler and the maid say at the chess board comes from the same script (`CHESS`, `BUTLER` and `MAID`), and so do the man with the ropes in The Crypt (`DIGGER`) and the man with the loudspeaker at The Spook Ride (`SHOWMAN`). Everything without words comes from it too: `tools/voice.py throat` shapes air the way a throat does, for the laugh of the Count, a polite cough, a gasp, a sigh, and for whoever coughs in the pipes of The Cellar Below. The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
+The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. What the Count, the butler and the maid say at the chess board comes from the same script (`CHESS`, `BUTLER` and `MAID`), and so do the man with the ropes in The Crypt (`DIGGER`), the man with the loudspeaker at The Spook Ride (`SHOWMAN`), the lady of the railway (`STATION`) and the butler beside The Organ (`HUSH`). Everything without words comes from it too: `tools/voice.py throat` shapes air the way a throat does, for the laugh of the Count, a polite cough, a gasp, a sigh, and for whoever coughs in the pipes of The Cellar Below. The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
 
 ## Change the lobby
 

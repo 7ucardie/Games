@@ -104,6 +104,15 @@
     "room": {"w": 6, "h": 3.6, "d": 5.4, "from": 4, "angle": 50}
   },
   {
+    "folder": "the-organ",
+    "name": "The Organ",
+    "text": "Play the big organ in time with the music. In the mirror above the keys you can see who is asleep behind you, and every wrong note brings them closer.",
+    "color": "#e8b25a",
+    "image": "lobby/img/the-organ.jpg",
+    "door": "upper-right",
+    "room": {"w": 7, "h": 5.6, "d": 4.8, "from": 3, "angle": 54}
+  },
+  {
     "folder": "the-crow-keeper",
     "name": "The Crow Keeper",
     "text": "Trade shiny things with the crows for hints, and dig up the right grave before sunrise.",

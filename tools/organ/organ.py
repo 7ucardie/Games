@@ -19,12 +19,12 @@ def skull2(k,open_=.42):
     q=solid(a.rough(.004,.07,5),uv=.64,k=k);j=solid(b.rough(.003,.07,6),uv=.64,k=k);c,w=np.cos(open_),np.sin(open_);M=np.array([[1,0,0],[0,c,-w],[0,w,c]]);pv=np.array([0,-.10,-.06])*k;return merge([q,((j[0]-pv)@M.T+pv,j[1]@M.T,*j[2:])])
 class Organ(Ride):
     def __init__(s,tex):
-        s.name='organ';s.beads=[];s.P=np.zeros((3,5));s.q=dict(solids=[dict(a=[-900,900,900],b=[-899,901,901])],panels=[],water=[],moons=[]);s.parts={};s.extra=dict(flames=[],windows=[],webs=[],heads=[],bulbs=[],mirrors=[]);s.H=np.load(tex+'/wall.npy');s.H=s.H-s.H.mean();s.tex={k:np.load(f'{tex}/{k}.npy') for k in('brick','bones')}
+        s.name='organ';s.beads=[];s.mouths=[];s.P=np.zeros((3,5));s.q=dict(solids=[dict(a=[-900,900,900],b=[-899,901,901])],panels=[],water=[],moons=[]);s.parts={};s.extra=dict(flames=[],windows=[],webs=[],heads=[],bulbs=[],mirrors=[]);s.H=np.load(tex+'/wall.npy');s.H=s.H-s.H.mean();s.tex={k:np.load(f'{tex}/{k}.npy') for k in('brick','bones')}
     def damp(s,P,N):return np.clip(-.30-.34*sm(-.5,1.5,lump(P,2.2,1.,92)+.3*lump(P,.5,1.,93)),-1,1)
     def put_(s,mat,b,x=0,y=0,z=0,*r,**k):s.add(mat,put(b,x,y,z,*r,**k))
     def pipe(s,x,z,y0,h,r,mat='tin',mouth=.0,n=24):
         """a speaking pipe: a foot, a mouth, a body. It looks towards you"""
-        f=.26+.7*r;t=R.uniform(-.12,.12);s.put_(mat,lathe([(r*.22,0),(r*.97,f-.02),(r*1.0,f),(r*1.0,f+.004),(r*.985,f+.010),(r*.985,h-.030),(r*1.05,h-.026),(r*1.07,h-.012),(r*1.05,h),(r*.95,h),(r*.93,h-.05)],n,U_,t,.4),x,y0,z);s.put_('black',lathe([(r*.94,h-.06),(0,h-.06)],n,U_,-1.),x,y0,z)
+        f=.26+.7*r;s.mouths.append([round(float(v),3) for v in(x,y0+f+r*.2,z+r,h)]);t=R.uniform(-.12,.12);s.put_(mat,lathe([(r*.22,0),(r*.97,f-.02),(r*1.0,f),(r*1.0,f+.004),(r*.985,f+.010),(r*.985,h-.030),(r*1.05,h-.026),(r*1.07,h-.012),(r*1.05,h),(r*.95,h),(r*.93,h-.05)],n,U_,t,.4),x,y0,z);s.put_('black',lathe([(r*.94,h-.06),(0,h-.06)],n,U_,-1.),x,y0,z)
         w=r*1.16;s.put_('black',bend(block(w,r*.34,.006,.001,(6,1,1),0,0,-1.,.64),lambda p:np.c_[p[:,0],p[:,1],np.sqrt(np.maximum(1e-6,(r*1.006)**2-p[:,0]**2))+p[:,2]-r*.0]),x,y0+f+r*.20,z)
         # the lips: a pointed shield above the mouth, a round one below
         a=np.linspace(-1,1,15);c=lambda u:np.sqrt(np.maximum(1e-6,(r*1.01)**2-(u*w/2)**2));up=f+r*.37+r*1.5*(1-np.abs(a)**1.35);lo=f+r*.03-r*.62*np.sqrt(np.maximum(0,1-a*a))
@@ -107,8 +107,19 @@ def front(s):
         bx,by,bz=o*.765,1.43,-.84;s.put_('gold',lathe([(0,0),(.034,.0),(.040,.008),(.030,.016),(.016,.024),(0,.026)],16,U_,.1),bx,1.30,-1.028,0,1.5708)
         for dx,dz,h in((.0,.03,.15),(.078,-.02,.11),(-.078,-.02,.12)):q=np.linspace(0,1,9);s.add('gold',rod(np.c_[bx+dx*sm(.15,1,q),1.30-.045*np.sin(q*np.pi)+(by-.012-1.30)*q**2.2,-1.01+(bz+dz+1.01)*np.sin(q*np.pi/2)],[.011,.011,.010,.010,.009,.009,.008,.008,.008],8));s.light_(bx+dx,by,bz+dz,h,4.2)
         s.light_(o*1.43,2.255,-.965,.16,5.2);s.light_(o*1.02,2.255,-.955,.12,4.2)
+    for o in(-1,1):
+        x,z=o*2.78,-1.18;s.put_('iron',lathe([(0,0),(.22,0),(.22,.022),(.06,.055),(.024,.13),(.020,.9),(.034,.95),(.020,1.0),(.018,1.58),(.055,1.61),(0,1.62)],14,U_),x,0,z)
+        for a in range(5):
+            w=a*1.2566+.3;q=0 if a==0 else .19
+            if q:s.add('iron',rod([[x,1.46,z],[x+np.cos(w)*.11,1.42,z+np.sin(w)*.11],[x+np.cos(w)*q,1.58,z+np.sin(w)*q]],.010,6))
+            s.light_(x+np.cos(w)*q,1.61 if not q else 1.57,z+np.sin(w)*q,R.uniform(.10,.18),2.0)
     # behind it all: the wall of the house
-    for x0,x1,y0,y1 in((-5,-1,-.2,6.4),(1,5,-.2,6.4),(-1,1,-.2,2.0),(-1,1,3.85,6.4)):s.add('wall',slab(lambda u,v:np.c_[x0+(x1-x0)*u,y0+(y1-y0)*v,np.full(len(u),-1.95)],int((x1-x0)*4),int((y1-y0)*4),(5.6,2.8),-.5));s.add('floor',slab(lambda u,v:np.c_[-4+8*u,np.zeros(len(u)),-2+4.5*v],12,8,(3.2,3.2),-.4))
+    for x0,x1,y0,y1 in((-5,-1,-.2,6.4),(1,5,-.2,6.4),(-1,1,-.2,2.0),(-1,1,3.85,6.4)):s.add('wall',slab(lambda u,v:np.c_[x0+(x1-x0)*u,y0+(y1-y0)*v,np.full(len(u),-1.95)],int((x1-x0)*4),int((y1-y0)*4),(5.6,2.8),-.5));turn=lambda g,n:(lambda N:(g[0],N,g[2],g[3],outward(g[0],N,g[4])))(g[1]*np.sign((g[1]*n).sum(1))[:,None]);s.add('floor',turn(slab(lambda u,v:np.c_[-3.6+7.2*u,np.zeros(len(u)),-2+5.3*v],30,22,(3.2,3.2),-.4),np.array([0,1.,0])))
+    # the room you sit in, for whoever looks in at the door: two walls, and beams overhead
+    for o in(-1,1):s.add('wall',turn(slab(lambda u,v:np.c_[np.full(len(u),o*3.5),5.7*v,-1.95+5.2*u],22,24,(5.6,2.8),-.45),np.array([-o,0,0.])))
+    s.add('oak',turn(slab(lambda u,v:np.c_[-3.6+7.2*u,np.full(len(u),5.6),-2+5.3*v],16,12,(2.4,1.2),-.7),np.array([0,-1.,0])))
+    for z in(-1.0,.5,2.0):s.put_('oak',board(7.,.28,.24,.02,.008,10,-.35),0,5.40,z)
+    s.put_('rug',put(block(2.4,.02,1.7,.006,(8,1,6),.002,0,-.1),0,0,0),0,.012,1.55)
 def quilt(f,lu,lv,step=.022,deep=.020,d=.125):
     """padding with buttons: f(u, v) gives a point and which way is out, for u, v in metres"""
     U=np.linspace(0,lu,max(4,int(lu/step)));V_=np.linspace(0,lv,max(4,int(lv/step)));v,u=np.meshgrid(V_,U,indexing='ij');u=u.ravel();v=v.ravel();h=lambda u,v:deep*np.sqrt(np.abs(np.sin(np.pi*(u+v)/d/1.4142)*np.sin(np.pi*(u-v)/d/1.4142)))*sm(0,.02,v)*sm(0,.02,lv-v);g=lambda u,v:(lambda q:q[0]+q[1]*h(u,v)[:,None])(f(u,v));e=2e-3;P=g(u,v);N=unit(np.cross(g(u+e,v)-g(u-e,v),g(u,v+e)-g(u,v-e)));n=f(u,v)[1];N=N*np.sign((N*n).sum(1))[:,None];return P,N,np.c_[u,v]/1.28+R.random(2),-.55+.5*h(u,v)/deep,outward(P,N,grid(len(U)-1,len(V_)-1))
@@ -200,7 +211,7 @@ def build(tex):
     s=Organ(tex);s.still=True;front(s);keys(s)
     with s.at(FAR,0,0):hall(s)
     s.q['moons']=[{'from':[FAR+1.3,11.9,-17.9],'to':[FAR-.1,.9,-8.1],'w':.2,'i':56.}]
-    s.cells=[['front',[-9,-9,-9],[9,9,9]],['hall',[FAR-20,-9,-20],[FAR+20,20,9]]];fl=s.extra['flames'];s.extra={'front':[f for f in fl if f[0]<30],'hall':[[round(f[0]-FAR,4),*f[1:]] for f in fl if f[0]>30],'far':FAR,'lane':LANE,'path':s.path,'keyz':KEYZ,'keytop':KEYTOP,'mirror':[*MIR,MZ],'glass':s.glass,'bed':BED,'beads':s.beads,'eyes':[[o*.15*.165,MIR[2]+.075+.15*.055,MZ+.050+.15*.40] for o in(-1,1)],'windows':[],'flames':fl};return s
+    s.cells=[['front',[-9,-9,-9],[9,9,9]],['hall',[FAR-20,-9,-20],[FAR+20,20,9]]];fl=s.extra['flames'];s.extra={'front':[f for f in fl if f[0]<30],'hall':[[round(f[0]-FAR,4),*f[1:]] for f in fl if f[0]>30],'far':FAR,'lane':LANE,'path':s.path,'keyz':KEYZ,'keytop':KEYTOP,'mirror':[*MIR,MZ],'glass':s.glass,'bed':BED,'beads':s.beads,'pipes':sorted(s.mouths[:14],key=lambda p:-p[3]),'eyes':[[o*.15*.165,MIR[2]+.075+.15*.055,MZ+.050+.15*.40] for o in(-1,1)],'windows':[],'flames':fl};return s
 if __name__=='__main__':
     tex,dir=sys.argv[1:3];s=build(tex)
     if len(sys.argv)>3 and sys.argv[3]=='dry':print({k:sum(len(q[4]) for q in v) for k,v in s.parts.items()});sys.exit()

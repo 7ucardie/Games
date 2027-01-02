@@ -39,7 +39,7 @@ export const PIECES=[
  {id:'mountain',n:'In the Hall of the Mountain King',by:'Edvard Grieg, 1875',who:'were',bar:4,lead:1,bpm:[[0,108],[48,124],[96,146],[144,176],[196,196]],top:`${x(2,MKA)} | ${x(2,MKB)} | ${x(2,MKA)} | ${x(2,up(MKA,12))} | ${x(1,up(MKB,0))} | ${x(1,up(MKB,12))} | ${x(2,up(MKA,12))} | B5+D5:.5 R:1.5 B5+D5:.5 R:1.5 | B4:.5 C#5:.5 D5:.5 E5:.5 F#5:.5 D5:.5 F#5 | B5+D5:.5 R:1.5 B5+D5:.5 R:1.5 | B4+D5:3 R`,low:`${x(2,MKL)} | ${x(2,MKBL)} | ${x(2,MKL)} | ${x(2,MKL)} | ${x(2,MKBL)} | ${x(2,MKL)} | B1+B2:.5 R:1.5 B1+B2:.5 R:1.5 | B2:.5 R:.5 F#3:.5 R:.5 B2:.5 R:.5 F#3:.5 R:.5 | B1+B2:.5 R:1.5 B1+B2:.5 R:1.5 | B1+B2:3 R`,mid:`${x(2,'R:16')} | ${x(2,MKBM)} | ${x(2,MKM)} | ${x(2,MKM)} | ${x(2,MKBM)} | ${x(2,MKM)} | D4+F#4:.5 R:1.5 D4+F#4:.5 R:1.5 | R:4 | D4+F#4:.5 R:1.5 D4+F#4:.5 R:1.5 | D4+F#4:3 R`},
  {id:'toccata',n:'Toccata in D minor',by:'Johann Sebastian Bach, about 1704',who:'count',bar:4,lead:1,bpm:[[0,70],[31.9,70],[32,96],[60,100],[63.9,84],[64,88],[92,96],[95.9,70],[96,66]],top:TOC.top.join(' | '),low:TOC.low.join(' | '),mid:TOC.mid.join(' | ')}];
 /** how well you can play. gap = notes never come closer than this (seconds), two = now and then two keys at once, wait = how long a note takes to come down */
-export const HANDS=[{n:'Pupil',gap:.52,two:0,wait:2.5},{n:'Organist',gap:.27,two:.25,wait:2.0},{n:'Possessed',gap:.125,two:1,wait:1.55}];
+export const HANDS=[{n:'Pupil',gap:.52,two:0,wait:2.5},{n:'Organist',gap:.27,two:.25,wait:1.9},{n:'Possessed',gap:.125,two:1,wait:1.3}];
 export const KEYS=4;
 /** how far off you may be, in seconds: perfect, good, just */export const WITHIN=[.055,.110,.160];
 /** when beat b sounds, in seconds */

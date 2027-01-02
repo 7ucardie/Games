@@ -26,16 +26,17 @@ export async function guest(name,A){const D=await unpack(here(`../the-garden-nig
   for(const[c,g]of[['L',1],['R',-1]]){const m=a*.10*Math.max(0,S(t*1.1+g));q.set('leg'+c,-.02-m-.05*k,0,g*.035);q.set('shin'+c,.05+m*1.8+.04*k,0,0);q.set('foot'+c,.34,0,g*.10)}
   for(const c of['cape','back','front','tailL','tailR'])if(c in q.id)q.set(c,c==='front'?-.02:.04,0,0)};
  const stand=()=>{if(W.stand)return W.stand(q,t);if(W.float)return f(q,t*W.beat%1);walk(.35);f(q,.13+.012*S(t*1.4),.35);q.side=q.fwd=0;q.up=-.30+.06*S(t*1.7);plant(q,[[.07,.05,0,0,.12],[-.06,.05,.05,0,.18]])};
- const me={o,name,get where(){return where},get z(){return z},get sit(){return sit},get v(){return v},pose:q,
+ const tell=(k,o)=>me.on?.(k,o),me={o,name,/** on(what, how): what you can hear of them: snore, creak, gust, step */on:null,get where(){return where},get z(){return z},get sit(){return sit},get v(){return v},pose:q,
   sleep(){A.cover.scale.y=1;where='bed';sit=0;z=OUT;dir=0;v=0;blink=0;swap=null;near=0;turn=0;roll=0},
   /** puts somebody there at once, for the tests */at(w,o={}){where=w;({sit=sit,z=z,dir=dir,v=v,t=t}=o)},
   /** a gust of wind: all the lights in the hall go down for a moment, and when they are back something has changed */
-  gust(f){if(blink>0)return;blink=.001;swap=f},
-  frame(dt,{wake,end=0}){t+=dt;stir=ease(stir,where==='bed'?sm(.16,.42,wake)*(1-sm(.5,.6,wake)*.6):0,3,dt);roll=ease(roll,side*(1-sm(0,.2,wake)),.9,dt);if(R_(dt,.05))side=-side;
+  gust(f){if(blink>0)return;blink=.001;swap=f;tell('gust')},
+  frame(dt,{wake,end=0}){const t0=t,ph0=ph%1,sit0=sit;t+=dt;stir=ease(stir,where==='bed'?sm(.16,.42,wake)*(1-sm(.5,.6,wake)*.6):0,3,dt);roll=ease(roll,side*(1-sm(0,.2,wake)),.9,dt);if(R_(dt,.05))side=-side;
    if(blink>0){const b=blink;blink+=dt/.62;if(b<.42&&blink>=.42){swap?.();swap=null;me.moved?.()}if(blink>=1)blink=0}A.back.on.value=blink?1-.97*sm(0,.16,blink)*(1-sm(.55,1,blink))*(.9+.1*S(t*60)):1;
    if(end>0){/* now they really come for you, and the candles go out behind them */if(where==='bed'&&!blink){where='floor';sit=1;z=Math.max(z,-4.6);dir=0}z=Math.min(-.62+.42*sm(1.25,1.9,end),Math.max(z,-3.4)+dt*3.4);v=z<-.63?2.2:0;dir=ease(dir,0,9,dt);near=sm(1.05,1.55,end);ph+=dt*1.25}
    else if(where==='bed'){const to=wake>=.38?1:wake<.30?0:sit>.5?1:0;sit=clamp(sit+(to?dt/1.25:-dt/1.7));if(wake>=BED0&&sit>=1&&!blink)me.gust(()=>{where='floor';z=OUT;dir=0;v=0;near=0})}
    else{const goal=mix(OUT,NEAR,clamp((wake-BED0)/(1-BED0))),d=goal-z;/* a little further than they should be does not matter; much further and they turn round and go back */if(!turn&&d<-.75)turn=1;if(turn&&(d>-.08||d>.2))turn=0;const face=turn?Math.PI:0;dir+=clamp(face-dir,-dt*3.2,dt*3.2);const ahead=turn?-d:d,aim=Math.abs(face-dir)<.5&&ahead>.10?Math.min(W.v,ahead*1.6+.28):0;v=ease(v,aim,3.5,dt);z+=(turn?-1:1)*v*dt;if(wake<BED0-.12&&z<OUT+.35&&!blink)me.gust(()=>{where='bed';sit=1;z=OUT;dir=0;turn=0;v=0})}
+   /* what there is to hear */if(where==='bed'){if(sit<.04&&stir<.3&&!end&&S(t0*1.25)<0&&S(t*1.25)>=0)tell('snore');if(sit0<=.02&&sit>.02||sit0>=.98&&sit<.98)tell('creak')}else if(!W.float&&v>.08){const p=ph%1;for(const h of[.27,.77])if(ph0<h&&p>=h&&p-ph0<.5)tell('step',{z})}
    q.reset();const e=sm(0,1,sit),y0=B.y+.065+.12*C(B.tilt),z0=B.z-.14;
    q.grip=where==='bed'?1:0;if(where==='bed')lie(e,stir);else if(near>0){f(q,ph%1,1.2);if(!W.float){q.side=0;q.up=(q.up||0)-.1}for(const[c,g]of[['L',1],['R',-1]]){const a=near;q.e[q.id['arm'+c]*3]=mix(q.e[q.id['arm'+c]*3],-1.72+.06*S(t*9+g),a);q.e[q.id['arm'+c]*3+2]=mix(q.e[q.id['arm'+c]*3+2],g*.34,a);q.e[q.id['fore'+c]*3]=mix(q.e[q.id['fore'+c]*3],-.42,a);q.e[q.id['hand'+c]*3]=mix(0,-.35,a)}if('jaw'in q.id)q.set('jaw',.25+.35*near,0,0)}
    else if(v>.06||Math.abs(dir-(turn?Math.PI:0))>.25){const s=Math.max(.35,v,Math.abs(dir)>.1&&Math.abs(dir)<3?.5:0);if(W.float)ph+=dt*W.beat;else{walk(s);ph+=dt*s/(q.gait?.S||1)}f(q,ph%1,s)}else{stand();ph=.02}

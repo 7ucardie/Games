@@ -18,7 +18,7 @@ function waves(c,l){const o=[];for(const half of[0,1]){const s=l.filter((_,i)=>i
 /** a church of stone: three seconds before it is quiet again */
 function church(c,s=3.1){const n=c.sampleRate*s|0,b=c.createBuffer(2,n,c.sampleRate);for(const k of[0,1]){const d=b.getChannelData(k);let l=0,h=0;for(let i=0;i<n;i++){const t=i/c.sampleRate,w=(R()*2-1)*Math.exp(-t*2.15);l+=(w-l)*(.10+.62*Math.exp(-t*2.4));h+=(l-h)*.004;d[i]=(l-h)*Math.min(1,t/.018)*.9}for(let j=0;j<14;j++){const i=(.011+.085*R()**1.2)*c.sampleRate|0;d[i]+=(R()<.5?-1:1)*(.55-.03*j)}}return b}
 let c=null,bus=null,hiss=null,live=new Set(),bank={},piece='lullaby';
-function wire(){const w=Snd.wires();if(!w)return null;if(c===w.c)return c;c=w.c;const out=c.createGain(),wet=c.createConvolver(),send=c.createGain(),dry=c.createGain(),trem=c.createGain(),lfo=c.createOscillator(),vib=c.createGain(),sway=c.createGain(),top=c.createGain();wet.buffer=church(c);dry.gain.value=.78;send.gain.value=.50;out.gain.value=1;top.connect(dry);top.connect(send);dry.connect(out);send.connect(wet).connect(out);out.connect(w.m);trem.gain.value=1;trem.connect(top);lfo.frequency.value=5.4;vib.gain.value=0;sway.gain.value=0;lfo.connect(vib);lfo.connect(sway).connect(trem.gain);lfo.start();bus={out,top,trem,vib,sway,dry,send};
+function wire(){const w=Snd.wires();if(!w)return null;if(c===w.c)return c;c=w.c;/* music also sounds when the switch on the side of an iPhone is on silent */try{navigator.audioSession.type='playback'}catch{}const out=c.createGain(),wet=c.createConvolver(),send=c.createGain(),dry=c.createGain(),trem=c.createGain(),lfo=c.createOscillator(),vib=c.createGain(),sway=c.createGain(),top=c.createGain();wet.buffer=church(c);dry.gain.value=.78;send.gain.value=.50;out.gain.value=1;top.connect(dry);top.connect(send);dry.connect(out);send.connect(wet).connect(out);out.connect(w.m);trem.gain.value=1;trem.connect(top);lfo.frequency.value=5.4;vib.gain.value=0;sway.gain.value=0;lfo.connect(vib);lfo.connect(sway).connect(trem.gain);lfo.start();bus={out,top,trem,vib,sway,dry,send};
  hiss=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;return c}
 /** the waves of a hand in this part of the piece; more stops join as it goes on */
 function stops(k,at=1){const s=STOPS[piece][k].filter(q=>(q[3]||0)<=at),id=piece+k+s.length;return bank[id]??=waves(c,s)}
@@ -53,11 +53,11 @@ export const music={
 // ---------- the hall ----------
 const ONE=(n,v,o={})=>Snd.sample(here('sound/'+n+'.mp3'),{v,...o});
 export const hear=(k,o={})=>{switch(k){
- case'snore':return ONE('snore-'+o.who,o.v??.34,{rate:.97+R()*.06});
+ case'snore':return ONE('snore-'+o.who,o.v??.26,{rate:.97+R()*.06});
  case'stir':return ONE('stir-'+o.who,.50,{rate:.97+R()*.06});
  case'gust':return ONE('gust',.62,{rate:.95+R()*.1});
  case'creak':return ONE('bed',.50,{rate:.94+R()*.12});
- case'step':return ONE('step-'+(o.soft?'soft':'hard'),o.v??.3,{rate:.92+R()*.16,pan:o.pan||0});
+ case'step':return ONE(o.z>-6.3?'step-soft':'step-hard',Math.min(1,.26+.12*Math.max(0,o.z+6)),{rate:.90+R()*.18});
  case'come':return ONE('come-'+o.who,.85);
  case'out':return ONE('candles',.7);
  case'stop':return ONE('stop',.55,{rate:.94+R()*.12});
@@ -67,4 +67,5 @@ export const fetchAll=()=>{for(const k of KINDS)for(const n of['snore-','stir-',
 export const warmUp=w=>{for(const n of['snore-','stir-','come-'])Snd.ready(here('sound/'+n+w+'.mp3'));for(const n of['gust','bed','step-soft','step-hard','candles'])Snd.ready(here('sound/'+n+'.mp3'))};
 const LINES=['start1','start2','start3','stir1','stir2','stir3','caught1','caught2','caught3','end1','end2','end3','best'];
 export const speak=(k,v=.9)=>Snd.line(here('voice/'+k+'.mp3'),v);
-export {Snd,STOPS,LINES,wire,pipe};
+const BUS=()=>bus;
+export {Snd,STOPS,LINES,wire,pipe,BUS};
