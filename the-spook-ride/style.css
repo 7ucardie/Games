@@ -1,0 +1,23 @@
+/* The Spook Ride: a sight, words that rise from what you hit, the name of every scene, and a photo at the end */
+body:not(.touchy) .touch,.touchy .keys{display:none}
+#panel{display:none!important}
+@media(min-aspect-ratio:21/20){#title{background:linear-gradient(90deg,#04050af2 14%,#04050ab0 34%,#04050a00 56%)}}
+@media(max-aspect-ratio:21/20){#title{background:linear-gradient(#04050a00 36%,#04050ad8 50%,#04050af2 66%)}}
+@media(max-aspect-ratio:21/20) and (min-height:900px){#title{background:linear-gradient(#04050a00 50%,#04050ad8 66%,#04050af2 78%)}}
+@media(orientation:landscape) and (max-height:520px){#say{left:50%}}
+.playing:not(.touchy) #gl{cursor:none}
+#stat{gap:4px 14px;font-variant-numeric:tabular-nums;font-size:20px}#stat>b{min-width:2.2em}
+.times{display:inline-flex;align-items:center;gap:8px;color:var(--dim);transition:color .2s}.times b{min-width:1.6em}.times i{display:inline-flex;gap:3px}.times u{width:7px;height:15px;border-radius:2px;background:#ffffff26;transition:background .15s}.times u.on{background:var(--flame)}
+.times[data-n="2"]{color:#ffd58a}.times[data-n="3"]{color:#ffb457}.times[data-n="4"]{color:#ff8a3c}.times[data-n="5"]{color:#ff5a36}.times.lost{animation:lost .5s}
+@keyframes lost{30%{transform:translateX(-5px);color:var(--bad)}60%{transform:translateX(5px);color:var(--bad)}}
+.pop{position:fixed;z-index:3;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;font:700 25px/1 var(--head);color:#ffe7b8;text-shadow:0 0 14px #ff7a1a,0 2px 5px #000,0 0 3px #000;opacity:0}.pop.small{font-size:19px}.pop.big{font-size:34px}.pop.gold{font-size:42px;color:#ffe27a;text-shadow:0 0 22px #ffb300,0 2px 6px #000}.pop.bad{font-size:34px;color:var(--bad);text-shadow:0 2px 6px #000}
+#scene{position:fixed;z-index:3;left:0;right:0;bottom:max(9vh,calc(env(safe-area-inset-bottom) + 26px));text-align:center;pointer-events:none;font:700 clamp(27px,5vw,46px)/1.05 var(--head);color:#ffdfa8;text-shadow:0 2px 22px #000,0 0 5px #000;opacity:0}#scene.on{animation:scene 3.4s ease-out}
+@keyframes scene{0%{opacity:0;letter-spacing:.10em}14%{opacity:1}74%{opacity:1}100%{opacity:0;letter-spacing:.02em}}
+#hurt{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#7a0a0400 42%,#8a0c04d0 100%)}#hurt.on{animation:hurt .6s ease-out}@keyframes hurt{0%{opacity:1}100%{opacity:0}}
+#white{position:fixed;inset:0;z-index:4;pointer-events:none;background:#fff8ea;opacity:0}
+#aim{position:fixed;left:0;top:0;z-index:3;width:0;height:0;pointer-events:none;color:#ffe9c4}#aim::before,#aim::after{content:"";position:absolute;box-sizing:border-box}#aim::before{width:34px;height:34px;left:-17px;top:-17px;border:2px solid;border-radius:50%;box-shadow:0 0 4px #000,inset 0 0 4px #000;transition:transform .1s}#aim::after{width:4px;height:4px;left:-2px;top:-2px;border-radius:50%;background:currentColor;box-shadow:0 0 3px #000}#aim.on{color:#ff8a3c}#aim.on::before{transform:scale(.72)}
+#ring{position:fixed;z-index:3;width:64px;height:64px;margin:-32px;border:2px solid #ffe9c4;border-radius:50%;pointer-events:none;opacity:0}#ring.on{animation:ring .32s ease-out}@keyframes ring{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1)}}
+#over .dim{color:var(--dim);font-size:16px}#over .row+.row{margin-top:0}
+#over.end>div{width:min(430px,100%);padding:18px 18px 20px;gap:12px}#over.end h2{font-size:28px;text-align:center}.photo{display:block;width:min(100%,46vh);margin:0 auto;transform:rotate(-1.6deg);box-shadow:0 10px 34px #000c;border-radius:3px}
+@media(orientation:landscape) and (max-height:520px){#over.end>div{width:min(640px,100%);grid-template-columns:auto 1fr;align-items:center}#over.end .photo{grid-row:1/4;width:auto;height:76vh}#over.end h2{text-align:left}}
+@media(prefers-reduced-motion:reduce){#scene.on{animation-name:fade}@keyframes fade{0%,100%{opacity:0}14%,74%{opacity:1}}.times.lost,#ring.on{animation:none}.photo{transform:none}}

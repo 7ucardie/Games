@@ -1,4 +1,4 @@
-"""Your own hand, holding a candlestick (or, for tools/cellar/lamp.py, a lantern): a right hand on the free MakeHuman base (CC0), posed, painted and dressed in a sleeve.
+"""Your own hand, holding a candlestick (or a lantern for tools/cellar/lamp.py, or a pistol for tools/ride/fist.py): a right hand on the free MakeHuman base (CC0), posed, painted and dressed in a sleeve.
 Everything is made as a left hand (that is where the skin layout is) and mirrored at the end. Units: decimetres, origin under the middle of the saucer."""
 import sys,os,numpy as np
 H=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[os.path.join(H,'..','count'),os.path.join(H,'..','cast')]
@@ -12,7 +12,7 @@ r=pose.Rig(V);wr=r.head['wrist.L'];J0=np.array([[r.head[f'finger{k}-{j}.L'] for 
 # the candlestick, mirrored: its ring sticks out to the left (-x)
 SAUCER=.86;RING=np.array([-1.09,.13,0.]);RR=.215   # radius of the saucer, middle and radius of the ring
 # where the hand points, where the palm faces, where the elbow is
-FD,PN,EL=[un(v) for v in dict(candle=([.16,.10,-.98],[.95,-.20,.22],[-.46,-.30,.84]),lamp=([.30,-.10,-.95],[.16,-.98,.14],[-.42,-.46,.78]))[os.environ.get('HOLD','candle')]]
+FD,PN,EL=[un(v) for v in dict(candle=([.16,.10,-.98],[.95,-.20,.22],[-.46,-.30,.84]),lamp=([.30,-.10,-.95],[.16,-.98,.14],[-.42,-.46,.78]),gun=([.10,-.20,-.97],[.99,-.02,.10],[-.26,-.36,.90]))[os.environ.get('HOLD','candle')]]
 h0=r.tail['metacarpal2.L']-wr;side=r.tail['metacarpal1.L']-r.tail['metacarpal4.L'];p0=np.cross(h0,side);Rh=frame(FD,PN)@frame(h0,p0).T
 f0=wr-r.head['lowerarm01.L'];Rf=frame(-EL,Rh@p0)@frame(f0,p0).T;Tw=Rh@Rf.T;q,an=log(Tw);tw=an*(q@-EL)
 def solve(bend,thumb,splay=(0,0,0,0)):

@@ -47,6 +47,7 @@
 | The Last Séance (upstairs, right wing) | `the-last-seance` | [Start](https://games.evandervecht.nl/the-last-seance/) |
 | The Crow Keeper (garden) | `the-crow-keeper` | [Start](https://games.evandervecht.nl/the-crow-keeper/) |
 | The Garden Nights (garden) | `the-garden-nights` | [Start](https://games.evandervecht.nl/the-garden-nights/) |
+| The Spook Ride (garden) | `the-spook-ride` | [Start](https://games.evandervecht.nl/the-spook-ride/) |
 | The Endless Stairs (basement) | `the-endless-stairs` | [Start](https://games.evandervecht.nl/the-endless-stairs/) |
 | The Cellar Below (basement) | `the-cellar-below` | [Start](https://games.evandervecht.nl/the-cellar-below/) |
 | The Crypt (basement) | `the-crypt` | [Start](https://games.evandervecht.nl/the-crypt/) |
@@ -131,6 +132,16 @@ A falling-block puzzle with coffins, bones and gravestones. `rules.js` holds eve
 
 `tools/crypt/make.sh` makes what you see and hear. `pieces.py` sculpts every thing in clay, up to the knots on the cross. `bake.py` takes its portrait straight from the front, with grain, cracks and moss, and makes a light model that carries it. A new thing needs a function in `pieces.py`, a place in `PLACE` (`bake.py`), a line in `KIND` and a line in `HAT`. `ossuary.py` stacks the wall of skulls and thigh bones, `wall.py` builds the arches, niches and candles, and `sound.py` works out every knock and rumble.
 
+### The Spook Ride
+
+A fairground ride on rails with a cork pistol. `rules.js` holds the whole ride and draws nothing, so a robot can take a seat: where the rails go (`TRACK`, straight pieces and bends), how fast the cart runs (`SPEED`), where it stands still (`STOPS`), who waits where and how they move (`guests`), what they are worth (`KIND`) and what you are called at the end (`RANKS`). A new guest is one line in `guests`: who, after how many metres, for how long, and a small function that says where they are. On a phone you see little of what is beside you, so your head turns towards whoever shows up, one at a time; that is `glance`.
+
+- `stage.js` gives everybody a body. People and animals come from `the-garden-nights/cast/`, the graves from The Crypt (`shared/things.js`), and for the last few seconds the Count comes over from his own chess table, face and all. He takes your picture too (`photo`).
+- `look.js` puts up what stands still. Only the part that you ride through is drawn. Behind every mirror stands the same gallery once more, the other way round, with you in it.
+- `sounds.js` has the wheels, the guests, the man with the loudspeaker (`SAY`) and one waltz in three dresses (`STOPS`): a fairground organ, a music box and a church organ. `shared/tune.js` plays it live; The Crypt uses it as well.
+
+`tools/ride/make.sh` makes what you see and hear. `ride.py` reads the rails from `rules.js` and builds everything around them, scene by scene, with the light of every candle and bulb. `fist.py` closes a hand from `tools/hand` around the pistol (`shared/near.js` lights it, and the hand with the lantern in The Cellar Below). `sound.py` works out every squeak and roar.
+
 ### The Count's Chess
 
 `rules.js` holds the classic rules and `house.js` the house rules. Neither draws anything, so scripts can play them against each other. The hearts, blows and powers of the pieces are short lists at the top of `house.js`; how strong each opponent plays is in `RIVALS` (classic) and `LEVELS` (house rules).
@@ -143,7 +154,7 @@ The five pictures in `lobby/img/family/` hang in the wings, in The Family Portra
 
 ## The voice of the house
 
-The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. What the Count, the butler and the maid say at the chess board comes from the same script (`CHESS`, `BUTLER` and `MAID`), and so does the man with the ropes in The Crypt (`DIGGER`). Everything without words comes from it too: `tools/voice.py throat` shapes air the way a throat does, for the laugh of the Count, a polite cough, a gasp, a sigh, and for whoever coughs in the pipes of The Cellar Below. The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
+The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. What the Count, the butler and the maid say at the chess board comes from the same script (`CHESS`, `BUTLER` and `MAID`), and so do the man with the ropes in The Crypt (`DIGGER`) and the man with the loudspeaker at The Spook Ride (`SHOWMAN`). Everything without words comes from it too: `tools/voice.py throat` shapes air the way a throat does, for the laugh of the Count, a polite cough, a gasp, a sigh, and for whoever coughs in the pipes of The Cellar Below. The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
 
 ## Change the lobby
 

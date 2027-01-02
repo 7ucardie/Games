@@ -1,7 +1,7 @@
 """python lamp.py outdir : your own right hand around the handle of the lantern, with its sleeve, and the lantern that hangs under it. The hand comes from tools/hand.
 Everything is made as a left hand in decimetres, with the middle of the handle at 0,0,0, and mirrored at the end."""
 import os,sys,json,numpy as np
-HERE=os.path.dirname(os.path.abspath(__file__));os.environ['HOLD']='lamp';sys.path[:0]=[HERE,os.path.join(HERE,'..','hand')]
+HERE=os.path.dirname(os.path.abspath(__file__));os.environ.setdefault('HOLD','lamp');sys.path[:0]=[HERE,os.path.join(HERE,'..','hand')]
 import hand as H
 from pose import norm,rot
 from scipy.optimize import minimize
@@ -63,17 +63,20 @@ def lantern():
     B.append(put(turn([(.0070,-.0035),(.0074,.0),(.0074,.0045),(.0055,.0062),(0,.0066)],16),0,-.2325,.0560,0,1.5708));B.append(put(turn([(.0016,-.006),(.0016,.006)],8),.0560*.7071,-.2325,.0560*.7071,.7854,1.5708));B.append(put(turn([(.0,-.0016),(.0068,-.0016),(.0074,.0),(.0068,.0016),(0,.0016)],14),.0615*.7071,-.2325,.0615*.7071,.7854,1.5708))
     for m in(-1,1):B.append(put(turn([(.0068,-.2035),(.0060,-.2005),(.0042,-.1990),(.0040,-.1925),(.0046,-.1915),(.0046,-.1900),(.0030,-.1900),(.0028,-.1930)],16),m*.0165,0,0));I.append(rod([[m*.0165,-.1925,0],[m*.0165,-.1880,0]],[.0022,.0017],7,tone=-.95))
     return {k:merge(v) for k,v in o.items()}
-def main(out):
+def bake(L,lights,out,wide,extra):
+    """how open every point is, and how well it sees the lights; then everything goes to outdir/parts"""
     from embreex import rtcore_scene as rs
     from embreex.mesh_construction import TriangleMesh
-    os.makedirs(out+'/parts',exist_ok=True);off,b=hold();A=H.arm(off,out);t=np.arctan2(b[2],b[0]);c,s=np.cos(t),np.sin(t);R=np.array([[c,0,s],[0,1,0],[-s,0,c]])*[[-.1],[.1],[.1]];L=[]
-    for p in A:L.append(dict(name=p['name'],P=p['P']@R.T,N=un_(p['N']@(R*10).T),uv=p['uv'],W=np.zeros(len(p['P'])),T=p['T'][:,::-1]))
-    for k,(P,N,UV,W,T) in lantern().items():L.append(dict(name=k,P=P,N=un_(N),uv=UV,W=W,T=T))
     sc=rs.EmbreeScene();keep=[TriangleMesh(sc,(q['P'][q['T']]*10).astype(np.float32)) for q in L];J=[];n=96;i=np.arange(n)+.5;z=np.sqrt(1-i/n);f=i*2.399963;D=np.stack([np.sqrt(i/n)*np.cos(f),np.sqrt(i/n)*np.sin(f),z],1);rnd=np.random.default_rng(3)
     for q in L:
         P,N=q['P']*10,q['N'];a=un_(np.cross(N,np.where(np.abs(N[:,:1])<.8,[[1.,0,0]],[[0,1.,0]])));e=np.cross(N,a);ray=np.einsum('rk,nkj->nrj',D,np.stack([a,e,N],1)).reshape(-1,3);o_=np.repeat(P+N*.012,n,0);d=sc.run(o_.astype(np.float32),ray.astype(np.float32),query='DISTANCE');ao=np.sqrt(np.clip(d/1.1,0,1)).reshape(-1,n).mean(1);see=np.zeros(len(P))
-        for _ in range(24):w=(np.array(FLAME[_%2])+rnd.normal(size=3)*[.004,.010,.004])*10-P;r_=norm(w,axis=1);see+=sc.run((P+N*.012).astype(np.float32),(w/r_[:,None]).astype(np.float32),np.maximum(r_-.05,0).astype(np.float32),query='OCCLUDED')<0
-        by=lambda v:np.uint8(np.clip(v,0,1)*255+.5);C=np.c_[by(ao),by(see/24),by(q['W']*.5+.5),np.full(len(P),255,np.uint8)];g=out+'/parts/'+q['name'];q['P'].astype(np.float32).tofile(g+'.pos');q['N'].astype(np.float32).tofile(g+'.nor');(q['uv']-np.floor(q['uv'].min(0))).astype(np.float32).tofile(g+'.uv');q['T'].astype(np.uint32).tofile(g+'.idx');C.tofile(g+'.col');J.append(dict(name=q['name'],mat=q['name'],uv=1,col=4,**({'tris':5200,'err':.01} if q['name']=='skin' else {'tris':2600,'err':.02} if q['name']=='coat' else {})));print(q['name'].ljust(8),len(P),'points',len(q['T']),'triangles, open %.2f, sees the flames %.2f'%(ao.mean(),(see/24).mean()))
-    json.dump(dict(bones=[],axes=[],extra=dict(flames=FLAME),parts=J),open(out+'/parts/parts.json','w'))
+        for _ in range(24):w=(np.array(lights[_%2])+rnd.normal(size=3)*wide)*10-P;r_=norm(w,axis=1);see+=sc.run((P+N*.012).astype(np.float32),(w/r_[:,None]).astype(np.float32),np.maximum(r_-.05,0).astype(np.float32),query='OCCLUDED')<0
+        by=lambda v:np.uint8(np.clip(v,0,1)*255+.5);C=np.c_[by(ao),by(see/24),by(q['W']*.5+.5),np.full(len(P),255,np.uint8)];g=out+'/parts/'+q['name'];q['P'].astype(np.float32).tofile(g+'.pos');q['N'].astype(np.float32).tofile(g+'.nor');(q['uv']-np.floor(q['uv'].min(0))).astype(np.float32).tofile(g+'.uv');q['T'].astype(np.uint32).tofile(g+'.idx');C.tofile(g+'.col');J.append(dict(name=q['name'],mat=q['name'],uv=1,col=4,**({'tris':5200,'err':.01} if q['name']=='skin' else {'tris':2600,'err':.02} if q['name']=='coat' else {})));print(q['name'].ljust(8),len(P),'points',len(q['T']),'triangles, open %.2f, sees the light %.2f'%(ao.mean(),(see/24).mean()))
+    json.dump(dict(bones=[],axes=[],extra=extra,parts=J),open(out+'/parts/parts.json','w'))
+def main(out):
+    os.makedirs(out+'/parts',exist_ok=True);off,b=hold();A=H.arm(off,out);t=np.arctan2(b[2],b[0]);c,s=np.cos(t),np.sin(t);R=np.array([[c,0,s],[0,1,0],[-s,0,c]])*[[-.1],[.1],[.1]];L=[]
+    for p in A:L.append(dict(name=p['name'],P=p['P']@R.T,N=un_(p['N']@(R*10).T),uv=p['uv'],W=np.zeros(len(p['P'])),T=p['T'][:,::-1]))
+    for k,(P,N,UV,W,T) in lantern().items():L.append(dict(name=k,P=P,N=un_(N),uv=UV,W=W,T=T))
+    bake(L,FLAME,out,(.004,.010,.004),dict(flames=FLAME))
 un_=lambda v:v/np.maximum(norm(v,axis=1),1e-9)[:,None]
 if __name__=='__main__':main(sys.argv[1])
