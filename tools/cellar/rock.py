@@ -98,7 +98,7 @@ class Room:
         print('light:',len(P),'points',len(F),'triangles',len(s.extra['flames']),'candles',flush=True);args=(V,G,P,N,s.extra['flames'],moons,rays);ctx=get_context('fork');cut_=np.array_split(np.arange(len(P)),16)
         global JOB;JOB=args
         with ctx.Pool(2) as p:r=p.map(gather,cut_,1)
-        E=np.concatenate([q[0] for q in r]);live=E*[0,1];E=E-live;D0=np.concatenate([q[1] for q in r]);ao=np.concatenate([q[2] for q in r]);nf=len(F);al=np.r_[alb,np.zeros(len(G)-nf)]/np.pi;FF=np.r_[F,np.zeros((len(G)-nf,3),int)];T=frame_(N);tot=E+live;B=np.zeros_like(E);wd=np.zeros((len(P),3))
+        E=np.concatenate([q[0] for q in r]);live=E*[0,0 if getattr(s,'still',0) else 1]/1;E=E-live;D0=np.concatenate([q[1] for q in r]);ao=np.concatenate([q[2] for q in r]);nf=len(F);al=np.r_[alb,np.zeros(len(G)-nf)]/np.pi;FF=np.r_[F,np.zeros((len(G)-nf,3),int)];T=frame_(N);tot=E+live;B=np.zeros_like(E);wd=np.zeros((len(P),3))
         # light that bounces: what a point sees gives back part of what it got itself
         for turn in range(4):
             T0=(tot*(1-.45*np.clip(-W,0,1))[:,None]).astype(np.float32);o=0

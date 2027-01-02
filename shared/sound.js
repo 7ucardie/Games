@@ -13,6 +13,8 @@ export const Snd={on:true,
  ready(u){return tapes[u]??=Snd.fetchLine(u).then(a=>a&&c?c.decodeAudioData(a.slice(0)):null).catch(()=>null).then(b=>{if(!b)delete tapes[u];return b})},
  /** a recording at a place in the room (pan = what place() gives), rate = how fast it runs. Unlike line(), it lets everything else go on */
  async sample(u,{v=1,pan=0,rate=1}={}){if(!c||!Snd.on)return;const b=await Snd.ready(u);if(!b)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(Snd.out(pan));s.start()},
+ /** a recording that goes round and round, from its first tenth of a second and `period` seconds long. turn(how loud, how fast) */
+ async loop(u,period){const b=c&&await Snd.ready(u);if(!b)return null;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;s.loopStart=.1;s.loopEnd=.1+period;g.gain.value=0;s.connect(g).connect(m);s.start(0,.1);return{turn(v,r){g.gain.setTargetAtTime(v,c.currentTime,.07);s.playbackRate.setTargetAtTime(r,c.currentTime,.07)}}},
  /** for a game that makes its own music: the clock of the sound, and where to put it */
  wires:()=>c&&{c,m},
  loud(){if(!now||!ear)return 0;ear.getFloatTimeDomainData(ring);let s=0;for(const x of ring)s+=x*x;return Math.min(1,Math.sqrt(s/1024)*3.4)},

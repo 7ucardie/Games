@@ -11,6 +11,7 @@ with a growl, a beast one octave below, a whisper around it and a big hall. Just
   python voice.py ghost who,in     only these lines
   python voice.py chess            what the Count, the butler and the maid say in The Count's Chess
   python voice.py crypt            the man with the ropes in The Crypt
+  python voice.py ride             the man with the loudspeaker at The Spook Ride, and who you meet there
   python voice.py throat           everything without words: a laugh, a cough, a gasp, a sigh, and whoever coughs in The Cellar Below
 
 A new line: add it to LINES, run this, and play it with Geluid.stem('name') in lobby/js/main.js.
@@ -99,7 +100,12 @@ MAID={'sit':('Oh! You startled me. Shall we play?',.92,.3),'check':('Check. At l
  'took1':('Oh! Sorry.',.92,.15),'took2':('Was somebody using that?',.92,0),'took3':('It came off in my hand.',.92,0),'lost1':('Oh no.',.86,0),'lost2':('I had only just dusted that one.',.92,0),'lost3':('Poor little thing.',.88,0)}
 # the man who lets everything down into The Crypt on ropes: he stands at the top of the shaft
 DIGGER={'start1':('Mind your head, down there.',.94,0),'start2':('Right then. Here comes the first one.',.94,.12),'start3':("Nice and tidy, please. They'll be here a while.",.94,.12),'two1':('Two at once. Very neat.',.92,.15),'two2':('They do like company.',.92,0),'four1':("Four! You've done this before.",.94,.15),'four2':('Now that... is what I call a funeral.',.92,.1),'restless1':('That one is still kicking. Bury it, quick.',.98,.08),'restless2':('Did that coffin... just knock?',.9,.15),'woke1':("Oh dear. He's up.",.88,.2),'woke2':("I told you he wasn't dead.",.94,0),'count1':('Sweet dreams, my lord.',.86,0),'whole1':('That makes one complete set. Rest in peace.',.9,.2),'whole2':('And there he is, all together again.',.92,0),'high1':('It is getting rather full, down there.',.92,0),'high2':("No more room? That's what they all say.",.94,.15),'over1':("That's it. The crypt is full. I'm going home.",.94,.15),'over2':("Well. At least you won't be lonely.",.9,.2)}
+# the man with the tin loudspeaker at The Spook Ride, and two of the household whom you run into there
+SHOWMAN={'start1':('Keep your arms and legs inside the cart. You will want them back.',1.0,.16),'start2':('Shoot whatever moves! Except the maid. She has had a long day.',1.02,.14),'start3':('No refunds! Not even for your family.',1.0,.18),'cellar':('The wine cellar! Do help yourself. Everybody else does.',1.0,.16),'queen':('That is Beatrice. She only wants a hug.',.96,.2),'glass':('One of these... is you. Probably.',.94,.22),'drop':('Did I mention... the drop?',.96,.2),'crypt':('Please do not wake the residents. Oh. Too late.',.98,.2),'yard':('Ah! Fresh air. Try not to breathe it.',.98,.18),'maid':('Not the maid!',1.0,0),'good':('Magnificent! I shall need new staff.',1.0,.16),'fine':('Not bad at all! Most of them will recover.',1.0,.16),'poor':('Well. At least you were there.',.96,.2)}
+HOST={'staff':('So. You have been shooting... at my staff.',.76,.3),'smile':('Smile.',.66,0)}
+HIT={'mind1':('Do you mind?',.9,0),'mind2':('Excuse me!',.94,0)}
 KINDS={
+ 'showman':({'am_fenrir':.4,'bm_fable':.35,'bm_george':.25},{'hz':128,'formant':1.0,'beast':0,'growl':.06,'whisper':.08,'span':1.35,'wet':.12,'hall':1.2}),
  'digger':({'bm_daniel':.45,'bm_fable':.3,'bm_lewis':.25},{'hz':104,'formant':.96,'beast':.04,'growl':.16,'whisper':.16,'span':1.15,'wet':.52,'hall':2.6}),
  'count':({'bm_lewis':.45,'bm_george':.35,'am_onyx':.2},{'hz':80,'formant':.92,'beast':.26,'growl':.2,'whisper':.3,'wet':.42,'swell':.45,'hall':3.0}),
  'beast':({'bm_lewis':.4,'am_onyx':.6},{'hz':62,'formant':.84,'beast':.42,'growl':.46,'whisper':.55,'wet':.27,'swell':.6,'hall':2.4}),
@@ -127,6 +133,12 @@ def pipe(y):
     y=np.concatenate([y/np.abs(y).max(),np.zeros(int(.9*SR))]); d=int(.0115*SR); o=np.zeros(len(y)+d); lp=0.; fb=np.zeros(d)
     for i in range(0,len(y),d): seg=fit(y[i:i+d],d)+.40*fb; fb=ss.lfilter([.55],[1,-.45],seg); o[i:i+d]=seg[:len(o[i:i+d])]
     o=o[:len(y)]; r=sum(g*ss.lfilter(*ss.iirpeak(f,18,fs=SR),y) for f,g in((87,2.2),(174,1.5),(262,1.1),(523,.6),(1180,.3))); return .8*y+.4*o/np.abs(o).max()+.15*r/np.abs(r).max()
+def tin(y):
+    """the same voice out of a tin horn on a pole, with a click when it is switched on and an echo from the trees"""
+    y=y.mean(1) if y.ndim>1 else y; y=band(band(y,430,None,3),None,3300,3); y=peak(peak(y/np.abs(y).max(),980,7,1.6),2050,5,2.2); y=np.tanh(y/np.abs(y).max()*3.2); q=np.random.default_rng(3); n=len(y); t=np.arange(n)/SR; y=y+.012*band(q.standard_normal(n),900,3000)+.010*np.sign(np.sin(2*np.pi*100*t))
+    y=np.concatenate([.5*band(q.standard_normal(700),800,4000)*np.exp(-np.arange(700)/90),np.zeros(1500),y]); e=band(y,500,1900); o=y.copy()
+    for d,g in((.118,.24),(.263,.12)): o[int(d*SR):]+=g*e[:len(y)-int(d*SR)]
+    f=int(.3*SR); o[-f:]*=np.linspace(1,0,f)**2; return o/np.abs(o).max()*.8
 def throats(game,cellar):
     save=lambda y,f: (sf.write('line.wav',y,SR),os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame -ac 1 -q:a 5 {f}'),os.remove('line.wav'),print(f.split('/')[-1],'%.1f s'%(len(y)/SR)))
     M={k:KINDS[k][0] for k in('butler','maid','count')}; v=game+'/voice/'
@@ -137,13 +149,15 @@ def throats(game,cellar):
 if __name__=='__main__':
     def record(k,lines,out,names=None,near=False,pre=''):
         """near: at the table, so no breath of the hall first and less echo"""
-        mix,o=KINDS[k]; o={**o,'lead':.1,'swell':0,'tail':1.5,'hall':2.0,'wet':.34,'stretch':1.08 if k=='count' else 1.,**(KINDS[k][1] if k=='digger' else {})} if near else o; os.makedirs(out,exist_ok=True)
+        mix,o=KINDS[k]; o={**o,'lead':.1,'swell':0,'tail':1.5,'hall':2.0,'wet':.34,'stretch':1.08 if k=='count' else 1.,**(KINDS[k][1] if k in('digger','showman') else {})} if near else o; os.makedirs(out,exist_ok=True)
         for n in names or lines:
-            if n in lines: t,v,g=lines[n]; a,sr=speak([(t,v,0)],mix); a=wider(a,sr,g); y=horror(a,sr,o); sf.write('line.wav',y,SR); os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame {"-ac 1 -q:a 5" if near else "-q:a 4"} {out}/{pre}{n}.mp3'); os.remove('line.wav'); print(k,n,'%.1f s'%(len(y)/SR))
+            if n in lines: t,v,g=lines[n]; a,sr=speak([(t,v,0)],mix); a=wider(a,sr,g); y=horror(a,sr,o); y=tin(y) if k=='showman' else y; sf.write('line.wav',y,SR); os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame {"-ac 1 -q:a 5" if near else "-q:a 4"} {out}/{pre}{n}.mp3'); os.remove('line.wav'); print(k,n,'%.1f s'%(len(y)/SR))
     k=sys.argv[1]; names=sys.argv[2].split(',') if len(sys.argv)>2 else None
     root=os.path.join(OUT,'..','..')
     if k=='throat': throats(root+'/the-counts-chess',root+'/the-cellar-below')
     elif k=='crypt': record('digger',DIGGER,root+'/the-crypt/voice',names,True)
+    elif k=='ride':
+        for w,l in(('showman',SHOWMAN),('count',HOST),('maid',HIT)): record(w,l,root+'/the-spook-ride/voice',names,True,'' if w=='showman' else w+'-')
     elif k!='chess': record(k,LINES,OUT,names)
     else:
         for w,l in(('count',CHESS),('butler',BUTLER),('maid',MAID)): record(w,l,os.path.join(OUT,'..','..','the-counts-chess','voice'),names,True,'' if w=='count' else w+'-')

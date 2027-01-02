@@ -4,6 +4,7 @@ import * as T from 'three';
 import {U,V,R,rnd,flames} from '../lobby/js/kit.js';
 import {unpack} from '../shared/unpack.js';
 import {AIR,MODE,lit,surfaces,web,shaft} from '../shared/stone.js';
+import {held,FRONT} from '../shared/near.js';
 import {holed} from './portals.js';
 import {ray} from './world.js';
 const std=o=>new T.MeshStandardMaterial(o),here=f=>new URL(f,import.meta.url).href+new URL(import.meta.url).search;
@@ -42,25 +43,8 @@ export async function furnish(r,root,name,room){const[M,H]=await Promise.all([ma
  const show=p=>{const s=p&&room.see?.find(q=>[0,1,2].every(i=>p[i]>=q.a[i]&&p[i]<=q.b[i]))?.cells;for(const[o,c]of part)o.visible=!s||s.includes(c)};
  return{M,geo,flames:all,X,show,live:k=>lit(std({map:M[k].map,normalMap:M[k].normalMap,metalness:M[k].metalness,color:M[k].color,roughness:M[k].roughness}),{live:1,grain:k==='oak'?5.1:2.3,rough:.12,shine:k==='lump'?.075:0}),light(p,out){let e=0,x=0,y=0,z=0;for(const f of X.flames){const d=[f[0]-p[0],f[1]-p[1],f[2]-p[2]],l=Math.hypot(...d);if(l>9)continue;const u=d.map(v=>v/l),h=ray(p,u,l-.3,room.solids);if(h)continue;const k=f[3]/(l*l+.05);e+=k;x+=u[0]*k;y+=u[1]*k;z+=u[2]*k}out.e=e;out.d=e?[x/e,y/e,z/e]:[0,1,0];return out}}}
 /* ---------- what you hold in your hand ---------- */
-/** everything so close by is lit by the two flames (uF, where they are; uFc, how bright), by what shines around you (uA) and by the strongest candle near you (uB, from uBd) */
-export const NEAR={uF:{value:V(0,0,-1)},uFc:{value:new T.Color(0,0,0)},uA:{value:new T.Color(0,0,0)},uB:{value:new T.Color(0,0,0)},uBd:{value:V(0,1,0)}};
-/* always in front: it never sticks into a wall */const FRONT='gl_Position.z=mix(-gl_Position.w,gl_Position.z,.03);';
-function near(m,key,{skin,paint=''}={}){m.defines={...m.defines,USE_UV:'',...(skin?{SKIN:1}:{})};m.onBeforeCompile=q=>{Object.assign(q.uniforms,NEAR,{grain:AIR.grain});q.vertexShader='attribute vec4 aC;centroid varying vec4 vC;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvC=aC;').replace('#include <project_vertex>','#include <project_vertex>\n'+FRONT);
- q.fragmentShader='centroid varying vec4 vC;uniform vec3 uF,uFc,uA,uB,uBd;uniform sampler2D grain;\n'+q.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat ao=vC.r,rg=1.;vec3 nT=vec3(.5,.5,1.);\n#ifdef USE_NORMALMAP\nnT=texture2D(normalMap,vNormalMapUv).xyz;\n#endif\n{'+paint+'}').replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(roughness*nT.b*rg,.08,1.);')
-  .replace('#include <normal_fragment_maps>','#ifdef USE_NORMALMAP\nvec3 mapN=vec3((nT.xy*2.-1.)*normalScale,0.);mapN.z=sqrt(max(.06,1.-dot(mapN.xy,mapN.xy)));normal=normalize(tbn*mapN);\n#endif')
-  .replace('#include <lights_fragment_begin>',`vec3 geometryPosition=-vViewPosition,geometryNormal=normal,geometryViewDir=normalize(vViewPosition),geometryClearcoatNormal=vec3(0.);IncidentLight b;b.visible=true;
-   for(int i=0;i<2;i++){vec3 f=uF-geometryPosition;float d=dot(f,f);if(i==0){b.direction=f/sqrt(d);/* what the roof of the lantern keeps in the dark still gets a little, from the glass and the floor */b.color=uFc*(.16+.84*vC.g)/(.0016+d);}else{b.direction=uBd;b.color=uB*(.3+.7*ao);}RE_Direct(b,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
-   #ifdef SKIN
-   {vec3 s=vec3(.42,.15,.08),w=max(vec3(0.),(vec3(dot(normal,b.direction))+s)/(1.+s));reflectedLight.directDiffuse+=(w*w*(1.+.3*s)-saturate(dot(normal,b.direction)))*b.color*BRDF_Lambert(material.diffuseColor);}
-   #endif
-   }
-   vec3 iblIrradiance=vec3(0.),irradiance=uA*ao*(.72+.28*dot(normal,normalize(vec3(-.35,-.55,.5)))),radiance=vec3(0.),clearcoatRadiance=vec3(0.);`)
-  .replace('#include <lights_fragment_maps>','#ifdef USE_ENVMAP\nradiance+=getIBLRadiance(geometryViewDir,geometryNormal,material.roughness)*ao*(.12+.6*dot(uA,vec3(.33)));\n#endif')};m.customProgramCacheKey=()=>'near-'+key;return m}
-const WEAVE='vec2 w=vUv*vec2(58.,130.);float k=abs(fract(w.x+floor(w.y)*.5)-.5)+abs(fract(w.y)-.5);k=mix(k,.5,clamp((fwidth(vUv.x)*58.+fwidth(vUv.y)*130.)*1.6-.3,0.,1.));diffuseColor.rgb*=.55+.60*k+.7*(texture2D(grain,vUv*.7).b-.5);';
 /** the lantern with its two flames and the hand that carries it. arm = what belongs to your hand, swing = what hangs from it */
-export async function carried(M,colors){const L=new T.TextureLoader(),skin='../the-endless-stairs/hand',get=(f,c)=>L.loadAsync(here(f)).then(t=>{if(c)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}),[H,map,nor]=await Promise.all([unpack(here('lamp.bin')),get(skin+'.jpg',1),get(skin+'-n.jpg')]),g=new T.Group(),arm=new T.Group(),swing=new T.Group(),fl=[],v2=k=>new T.Vector2(k,k);g.add(arm,swing);
- const coat=near(std({color:'#4b4036',roughness:.92}),'coat',{paint:WEAVE}),brass=near(std({color:'#a5793a',metalness:.92,roughness:.62,normalMap:M.iron.normalMap,normalScale:v2(.30)}),'brass',{paint:'/* rubbed bright where it is touched, dark and green where nobody comes */float d=texture2D(grain,vUv*1.7).b*.6+texture2D(grain,vUv*.37).b*.4,o=smoothstep(.95,.45,ao+(d-.5)*.9);diffuseColor.rgb=mix(diffuseColor.rgb*(.72+.5*d),vec3(.060,.058,.038),o*.82);rg=.55+.55*o+.5*(d-.5);'}),
-  S={skin:near(std({map,normalMap:nor,normalScale:v2(.9),roughness:1}),'skin',{skin:1}),shirt:near(std({color:'#b9ae97',roughness:.9}),'shirt',{paint:WEAVE}),coat,cuff:coat,button:brass,brass,wire:near(std({...{map:M.iron.map,normalMap:M.iron.normalMap},metalness:.5,roughness:.8}),'wire'),grip:near(std({map:M.oak.map,normalMap:M.oak.normalMap,color:'#a98e78',roughness:.72}),'grip')};
+export async function carried(M,colors){const[H,S]=await Promise.all([unpack(here('lamp.bin')),held(M)]),g=new T.Group(),arm=new T.Group(),swing=new T.Group(),fl=[];g.add(arm,swing);
  for(const p of H.parts){const o=new T.Mesh(H.geo[p.name],S[p.name]);(['brass','wire'].includes(p.name)?swing:arm).add(o)}
  /* a flame: white where it is hottest, thin at the top, never quite still */const fire=i=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:U.t,k:{value:1},s:{value:i*3.7},c:{value:new T.Color(colors[i])}},vertexShader:'uniform float t,s;varying float f,h;void main(){vec3 p=position;h=p.y/.058+.5;float w=1.-.86*h*h;p.xz*=w;p.x+=(sin(t*9.+s+h*3.)*.0035+sin(t*17.+s*2.+h*5.)*.0015)*h;p.y*=1.+.10*sin(t*11.+s)*sin(t*4.3+s);vec4 v=modelViewMatrix*vec4(p,1.);f=abs(dot(normalize(normalMatrix*normal),normalize(-v.xyz)));gl_Position=projectionMatrix*v;'+FRONT+'}',fragmentShader:'uniform float k;uniform vec3 c;varying float f,h;void main(){vec3 o=mix(c,vec3(1.),.8*smoothstep(.55,1.,f)*(1.-h)*(1.-.5*h));gl_FragColor=vec4(o*k*pow(max(0.,f),1.2)*smoothstep(-.02,.12,h)*(1.1-.5*h)*2.4,1.);}'});
  H.extra.flames.forEach((p,i)=>{const f=new T.Mesh(new T.SphereGeometry(.0150,18,16).scale(1,.029/.0150,1).translate(0,.006,0),fire(i));f.position.set(...p);swing.add(f);fl.push(f)});
