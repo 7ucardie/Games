@@ -51,6 +51,7 @@
 | The Endless Stairs (basement) | `the-endless-stairs` | [Start](https://games.evandervecht.nl/the-endless-stairs/) |
 | The Cellar Below (basement) | `the-cellar-below` | [Start](https://games.evandervecht.nl/the-cellar-below/) |
 | The Crypt (basement) | `the-crypt` | [Start](https://games.evandervecht.nl/the-crypt/) |
+| The Ghost Train (basement) | `the-ghost-train` | [Start](https://games.evandervecht.nl/the-ghost-train/) |
 | The East Wing (its own door) | `the-east-wing` | [Start](https://games.evandervecht.nl/the-east-wing/) |
 
 ## Lobby controls
@@ -141,6 +142,17 @@ A fairground ride on rails with a cork pistol. `rules.js` holds the whole ride a
 - `sounds.js` has the wheels, the guests, the man with the loudspeaker (`SAY`) and one waltz in three dresses (`STOPS`): a fairground organ, a music box and a church organ. `shared/tune.js` plays it live; The Crypt uses it as well.
 
 `tools/ride/make.sh` makes what you see and hear. `ride.py` reads the rails from `rules.js` and builds everything around them, scene by scene, with the light of every candle and bulb. `fist.py` closes a hand from `tools/hand` around the pistol (`shared/near.js` lights it, and the hand with the lantern in The Cellar Below). `sound.py` works out every squeak and roar.
+
+### The Ghost Train
+
+A race against the clock through a tunnel, with a train behind you. `rules.js` holds the whole run and draws nothing, so a robot can ride it. Every kind of tunnel is one line in `PIECE` (how long it is, how far it bends, how steep it is), and the way out is a few lines of text (`WAY`): one piece after the other, and behind each slash what hangs there. `b` is a beam, `l` and `r` are doors on that side, `c` hangs in the middle, `a` is the axe, `x` is a swarm of bats, and `o ( ) _` are souls that push you along. So a new tunnel is a new line of text. The trains (`TRAINS`) each have a time; beat it and the next one comes after you.
+
+- `look.js` lays the tunnel while you ride. Every piece exists once, with its light in it, and is used again and again. Both ways behind a fork are already there before you choose.
+- `stage.js` has the wagon, your hands, everything that hangs in the way, the ghost of your own best ride and the train. At speed the edges of the picture streak by (`G.rush` in `shared/shell.js`).
+- `game.js` keeps your record: where you were every fifth of a second, how far you leaned and whether you ducked. The best score counts down from ten minutes, so that higher is better here too; `clock` in `games.json` tells the lobby to show it as a time.
+- `sounds.js` has the wheels, the wind, the lady of the railway (`SAY`), and a gallop that gets more instruments with every train.
+
+`tools/train/make.sh` makes what you see and hear. `train.py` reads the pieces from `rules.js` and builds them side by side, each with the light of its own candles. `things.py` makes the wagon, the obstacles and the train with its skull, `bar.py` closes both your hands around the bar, and `sound.py` works out the rest.
 
 ### The Count's Chess
 

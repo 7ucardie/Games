@@ -37,6 +37,14 @@
     "door": "basement"
   },
   {
+    "folder": "the-ghost-train",
+    "name": "The Ghost Train",
+    "text": "Get out of the house through the tunnel, in a wagon for coal, before the train behind you gets there. Duck, lean and dodge: a race against the clock.",
+    "color": "#62e0bb",
+    "door": "basement",
+    "clock": 600000
+  },
+  {
     "folder": "the-east-wing",
     "name": "The East Wing",
     "text": "Find your way through a wing that keeps moving, and find out what happened to the owner of this house.",

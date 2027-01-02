@@ -2,7 +2,7 @@
 In metres. Every piece begins at 0, 0, 0 and runs towards -z; here they stand side by side, 90 metres apart, so that no candle shines into the next one."""
 import sys,os,json,subprocess,numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[HERE,HERE+'/../ride',HERE+'/../crypt',HERE+'/../cellar']
-import ride as RD
+import ride as RD,kit as KT
 from ride import *
 import room
 K.SIZE.update(ember=(.64,.64),leaf=(.64,.64),rail=(.64,.64));K.GREY.update(ember=.3,leaf=.06,rail=K.GREY['iron']);GAME=os.path.abspath(HERE+'/../../the-ghost-train');FAR=90.
@@ -93,7 +93,7 @@ def mine(s,k):
             o=1 if k=='minebend' else (-1)**i;q,f,r,u=s.at_(d);c=q+r*o*1.40+u*1.55+(-f)*.12;s.sconce(*c,a,5.2,.15)
         if k=='minebend':s.arrows(1,(2.1,5.4,8.9,12.2),1.72,1.35)
         for _ in range(26):
-            d=R.uniform(.3,L-.3);o=R.choice([-1,1]);q,f,r,u=s.at_(d);z=.05+.16*R.random()**2;c=q+r*o*R.uniform(1.05,1.7);s.add('wall',put(rock(z,.7,1,R.uniform(-.7,-.2),5.6),c[0],c[1]+z*.35,c[2],R.uniform(0,6)))
+            d=R.uniform(.3,L-.3);o=R.choice([-1,1]);q,f,r,u=s.at_(d);z=.05+.16*R.random()**2;c=q+r*o*R.uniform(1.05,1.7);s.add('coal',put(KT.chunk(z*.9,R.uniform(-.3,.2)),c[0],c[1]+z*.35,c[2],R.uniform(0,6)))
         s.note()
 CAVE=12.5
 def cave(s,k):

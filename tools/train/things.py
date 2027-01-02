@@ -15,22 +15,24 @@ def elbow(s,h,l1,l2,pole):
 def tub(o):
     """the wagon for coal that you stand in, with a bar in front of you and a lantern"""
     I=[];O=[];C=[];f=lambda l,b,**k:l.append(put(b,**k));tone=lambda:R.uniform(-.25,.10)
+    # low sides: you have to see where you are going
+    HH=.48;Y=.42+HH/2;xs=lambda y:.42+.197*(y-.42);TOP_=.42+HH
     for s in(-1,1):
-        f(I,bend(block(1.74,.66,.018,.004,(9,5,1),.0025,.3,tone(),.64),lambda p:np.c_[p[:,0],p[:,1],p[:,2]+.197*p[:,1]]),x=s*.485,y=.75,z=-.06,ry=s*1.5708)
+        f(I,bend(block(1.74,HH,.018,.004,(9,4,1),.0025,.3,tone(),.64),lambda p:np.c_[p[:,0],p[:,1],p[:,2]+.197*p[:,1]]),x=s*xs(Y),y=Y,z=-.06,ry=s*1.5708)
         for z in(-.80,-.34,.12,.58):
-            f(I,bend(block(.055,.66,.016,.003,(1,5,1),.001,.3,0,.64),lambda p:np.c_[p[:,0],p[:,1],p[:,2]+.197*p[:,1]]),x=s*.499,y=.75,z=z,ry=s*1.5708)
-            for y in(.47,.61,.75,.89,1.02):f(I,rodhead(.0125),x=s*(.508+.197*(y-.75)),y=y,z=z,ry=s*1.5708);f(I,rodhead(.0095),x=s*(.474+.197*(y-.75)),y=y,z=z,ry=-s*1.5708)
+            f(I,bend(block(.055,HH,.016,.003,(1,4,1),.001,.3,0,.64),lambda p:np.c_[p[:,0],p[:,1],p[:,2]+.197*p[:,1]]),x=s*(xs(Y)+.014),y=Y,z=z,ry=s*1.5708)
+            for y in(.47,.60,.73,.85):f(I,rodhead(.0125),x=s*(xs(y)+.023),y=y,z=z,ry=s*1.5708);f(I,rodhead(.0095),x=s*(xs(y)-.011),y=y,z=z,ry=-s*1.5708)
     for g,z in((1,.81),(-1,-.93)):
-        f(I,bend(block(.95,.66,.018,.004,(6,5,1),.0025,.3,tone(),.64),lambda p:np.c_[p[:,0]*(1+.29*p[:,1]),p[:,1],p[:,2]+.06*p[:,1]]),y=.75,z=z,ry=0 if g>0 else np.pi)
-        for x in(-.40,-.14,.14,.40):
-            f(I,bend(block(.05,.66,.016,.003,(1,5,1),.001,.3,0,.64),lambda p:np.c_[p[:,0],p[:,1],p[:,2]+.06*p[:,1]]),x=x,y=.75,z=z+g*.014,ry=0 if g>0 else np.pi)
-            for y in(.47,.66,.85,1.02):f(I,rodhead(.0115),x=x,y=y,z=z+g*(.024+.06*(y-.75)),ry=0 if g>0 else np.pi);f(I,rodhead(.0085),x=x,y=y,z=z-g*(.008-.06*(y-.75)),ry=np.pi if g>0 else 0)
-        for s in(-1,1):f(I,rod([[s*.425,.42,z],[s*.553,1.08,z+g*.02]],.016,7))
-    q=np.array([[-.552,1.085,-.948],[.552,1.085,-.948],[.552,1.085,.828],[-.552,1.085,.828]]);e=np.concatenate([np.linspace(a,b,12)[:-1] for a,b in zip(q,np.roll(q,-1,0))]);f(I,rod(e,.0185,9,tone=.15,closed=True))
+        f(I,bend(block(.915,HH,.018,.004,(6,4,1),.0025,.3,tone(),.64),lambda p:np.c_[p[:,0]*(1+.30*p[:,1]),p[:,1],p[:,2]+.06*p[:,1]]),y=Y,z=z,ry=0 if g>0 else np.pi)
+        for x in(-.38,-.13,.13,.38):
+            f(I,bend(block(.05,HH,.016,.003,(1,4,1),.001,.3,0,.64),lambda p:np.c_[p[:,0],p[:,1],p[:,2]+.06*p[:,1]]),x=x,y=Y,z=z+g*.014,ry=0 if g>0 else np.pi)
+            for y in(.47,.64,.84):f(I,rodhead(.0115),x=x,y=y,z=z+g*(.024+.06*(y-Y)),ry=0 if g>0 else np.pi);f(I,rodhead(.0085),x=x,y=y,z=z-g*(.008-.06*(y-Y)),ry=np.pi if g>0 else 0)
+        for s in(-1,1):f(I,rod([[s*.422,.42,z],[s*xs(TOP_),TOP_,z+g*.015]],.016,7))
+    w_=xs(TOP_)+.002;q=np.array([[-w_,TOP_+.005,-.945],[w_,TOP_+.005,-.945],[w_,TOP_+.005,.825],[-w_,TOP_+.005,.825]]);e=np.concatenate([np.linspace(a,b,12)[:-1] for a,b in zip(q,np.roll(q,-1,0))]);f(I,rod(e,.0185,9,tone=.15,closed=True))
     # the bar that you hold, on two curved irons. From your own eyes the bar comes with your hands (bar.py)
     Q=[];f(Q,rod([[-.47,1.278,-.930],[-.24,1.280,-.934],[0,1.281,-.935],[.24,1.280,-.934],[.47,1.278,-.930]],.0118,10,tone=.35))
     for s in(-1,1):
-        f(I,rod([[s*.44,1.00,-.905],[s*.44,1.10,-.885],[s*.44,1.20,-.893],[s*.44,1.278,-.931]],[.014,.0135,.0125,.013],8));f(Q,put(lathe([(0,-.018),(.019,-.018),(.021,-.012),(.021,.012),(.019,.018),(0,.018)],14,U,.3),s*.44,1.278,-.931,0,0,1.5708));f(Q,put(lathe([(0,-.014),(.016,-.014),(.019,-.006),(.016,.010),(0,.014)],12,U,.3),s*.475,1.278,-.930,0,0,s*1.5708))
+        f(I,rod([[s*.44,.80,-.910],[s*.44,.92,-.893],[s*.44,1.06,-.878],[s*.44,1.18,-.888],[s*.44,1.278,-.931]],[.015,.0145,.0140,.0130,.013],8));f(Q,put(lathe([(0,-.018),(.019,-.018),(.021,-.012),(.021,.012),(.019,.018),(0,.018)],14,U,.3),s*.44,1.278,-.931,0,0,1.5708));f(Q,put(lathe([(0,-.014),(.016,-.014),(.019,-.006),(.016,.010),(0,.014)],12,U,.3),s*.475,1.278,-.930,0,0,s*1.5708))
     # wood: floor, two beams, a bumper
     for i in range(6):f(O,board(1.72,.145,.035,.005,.003,4,R.uniform(-.6,-.3)),x=-.37+i*.148,y=.425,z=-.06,rx=1.5708,rz=0,ry=0) if False else O.append(put(put(board(1.72,.145,.035,.005,.003,4,R.uniform(-.6,-.3)),0,0,0,0,1.5708),-.37+i*.148,.425,-.06,1.5708))
     for s in(-1,1):f(O,board(2.02,.14,.12,.012,.003,5,-.3),x=s*.25,y=.345,z=-.05,ry=1.5708)
@@ -43,8 +45,8 @@ def tub(o):
         for x in(-.30,.30):
             g=1 if x>0 else -1;f(I,lathe([(.030,-.035),(.055,-.035),(.060,-.012),(.125,-.010),(.135,-.030),(.168,-.030),(.172,.012),(.200,.016),(.200,.030),(.140,.030),(.060,.018),(.055,.045),(0,.047)],26,U,.0,.5),x=x,y=.333,z=z,rz=g*1.5708);f(I,block(.10,.13,.10,.012,(1,1,1),.002,.3,-.1,.64),x=x*.84,y=.385,z=z)
     # what was in it before you: a bit of coal in front, a sack
-    x,z=np.meshgrid(np.linspace(-.46,.46,13),np.linspace(-.90,.78,19));h=.60+.20*sm(-.35,-.85,z)+.05*sm(.3,.7,z);P=np.c_[x.ravel(),h.ravel(),z.ravel()];P[:,1]+=lump(P,.25,.022,3);N=unit(np.c_[P[:,0]*.3,np.ones(len(P)),P[:,2]*.1]);C.append((P,N,P[:,[0,2]]/1.6,np.full(len(P),-.3),outward(P,N,grid(12,18))))
-    for _ in range(70):u,v=R.uniform(-.43,.43),R.uniform(-.88,-.25);z_=.026+.055*R.random()**1.7;C.append(put(chunk(z_),u,.60+.20*float(sm(-.35,-.85,v))+z_*.4,v))
+    x,z=np.meshgrid(np.linspace(-.42,.42,13),np.linspace(-.90,.78,19));h=.52+.15*sm(-.35,-.85,z)+.05*sm(.3,.7,z);P=np.c_[x.ravel(),h.ravel(),z.ravel()];P[:,1]+=lump(P,.25,.022,3);N=unit(np.c_[P[:,0]*.3,np.ones(len(P)),P[:,2]*.1]);C.append((P,N,P[:,[0,2]]/1.6,np.full(len(P),-.3),outward(P,N,grid(12,18))))
+    for _ in range(70):u,v=R.uniform(-.39,.39),R.uniform(-.88,-.25);z_=.026+.055*R.random()**1.7;C.append(put(chunk(z_),u,.52+.15*float(sm(-.35,-.85,v))+z_*.4,v))
     # the lantern on its bracket, in front on the left: low, so that you look over it
     L=(-.43,.735,-1.085);lan=lambda p,**k:f(I,lathe(p,20,U,**k),x=L[0],y=L[1]-1.135,z=L[2]);lan([(0,1.135),(.088,1.135),(.092,1.142),(.090,1.156),(.074,1.162),(.070,1.176),(.074,1.186),(0,1.186)]);lan([(0,1.392),(.060,1.390),(.100,1.372),(.104,1.378),(.098,1.390),(.070,1.412),(.046,1.438),(.042,1.450),(.050,1.456),(.046,1.466),(.020,1.476),(0,1.478)]);D=dict(x=L[0],y=L[1]-1.135,z=L[2])
     for i in range(6):t=i*np.pi/3+.26;c_=.0665;f(I,rod([[c_*np.cos(t),1.178,c_*np.sin(t)],[c_*1.03*np.cos(t),1.28,c_*1.03*np.sin(t)],[c_*np.cos(t),1.384,c_*np.sin(t)]],.0048,6),**D)
