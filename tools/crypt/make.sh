@@ -8,6 +8,6 @@ for part in ${@:-things bones wall sound}; do case $part in
  things) $PY bake.py $W/things; node ../count/pack.mjs $W/things/parts $OUT/things.bin; cp $W/things/*.webp $OUT/tex/;;
  bones) $PY ossuary.py $W/tex; cp $W/tex/bones*.webp $OUT/tex/;;
  wall) [ -f $W/tex/wall.npy ] && [ -f $W/tex/brick.npy ] || $PY ../cellar/stone.py $W/tex wall brick; [ -f $W/tex/bones.npy ] || $PY ossuary.py $W/tex; $PY wall.py $W/tex $W/wall; node ../count/pack.mjs $W/wall/parts $OUT/wall.bin;;
- sound) $PY sound.py $OUT/sound;;
+ sound) $PY ../sound/crypt.py;;
 esac; done
 [ -n "$WORK" ] || rm -rf work; rm -rf __pycache__ ../cellar/__pycache__

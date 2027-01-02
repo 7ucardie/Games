@@ -2,11 +2,6 @@
 import sys,os;HERE=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[HERE]
 from lib import *;from pack import write,ready,loop
 OUT=os.environ.get('OUT',HERE+'/../../the-dolls-house/sound');R=np.random.default_rng(11);u=R.uniform
-def mixed(*l,sec=None):
-    """(what, when, how loud) laid over each other"""
-    l=[(x if x.ndim==1 else x.mean(1),t,v) for x,t,v in l];o=np.zeros(int((sec or max(t+len(x)/SR for x,t,v in l)+.02)*SR))
-    for x,t,v in l:o=put(o,t,x[:max(0,len(o)-int(t*SR))],v/peak(x))
-    return o
 one=lambda l:l[R.integers(len(l))]
 # ---------- what the floor does ----------
 WOOD=[f'footstep_wood_00{i}' for i in range(5)];RUG=[f'footstep_carpet_00{i}' for i in range(5)];STAIR=[(.57,.97),(1.70,2.10),(2.26,2.68),(3.30,3.75)];_w=[0]*9
@@ -66,19 +61,11 @@ S['dim']=lambda:[ready(mixed((fade(band(rec(n,k=.55),90,2600),.03,.2),0,1.),(boa
 S['relight']=lambda:[ready(mixed((rec('metalClick',k=1.1),0,.35),(fade(band(rec(n,k=.9),300,7000)[:int(.55*SR)],.02,.3),.05,.8)),.34,room='nursery') for n in('spell_fire_01','spell_fire_03')]
 S['lid']=lambda:[ready(rec(n,k=1.25),.30) for n in('metalLatch','bookPlace1','bookPlace2')]
 S['front']=lambda:[ready(mixed((board(.7,.9),0,.55),(rec('3-103401-B',.4,1.5,.82),.1,.45),(rec('doorClose_2',k=.92),1.02,1.),(rec('wood_close_01',k=.85),1.03,.55),(rec('metalLatch',k=.95),1.16,.35)),.72,room='nursery')]
-def heart(k):
-    """two soft blows on a bass drum, pressed until a small speaker can play them too"""
-    b,c=[load(VCSL+f'Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_pp{i}.wav') for i in(1,2)];y=mixed((fade(band(b[:int(.26*SR)],38,520),.003,.14),0,1.),(fade(band(c[:int(.24*SR)],38,420),.003,.14),.25*k,.70));y=np.tanh(y/peak(y)*3.);return ready(fade(y,.002,.08),.82,lo=40,hi=900)
-S['heart']=lambda:[heart(1.),heart(.97)]
+S['heart']=lambda:[ready(heart(k),.82,lo=40,hi=900) for k in(1.,.97)]
 # the rest of the house: far away, behind a wall, and never the same
 def far(x,v=.30,hi=900):return ready(band(wet(x,place('hall'),1.4).mean(1),70,hi),v,b=.5,floor=-40,most=2.8)
 S['house']=lambda:[far(board(.6,.9)),far(rec('3-103401-B',2.,3.6,.6)),far(mixed((sock(.7),0,1.),(sock(.7),.62,.9),(sock(.68),1.22,.8),(board(.6,.6),1.3,.5)),.34),far(rec('doorClose_4',k=.8),.34,700),far(mixed(*[(rec('wood_hit_04',k=.7),t,v) for t,v in((0,1.),(.31,.7),(.74,.8))]),.26,600),far(rec('5-191497-A',.4,2.6,.7),.26,1100)]
 # ---------- somebody lays a hand on your shoulder ----------
-def strings(notes,sec,kind='Trem',folder='Violin Section',bend=0.,octave=1):
-    I=Inst(VSCO+'Strings/'+folder+'/'+kind,vel=('v1','v2','v3'),octave=octave);o=np.zeros((int(sec*SR),2))
-    for i,m in enumerate(notes):y=I.note(m,sec-.2,.9,.2);o[:len(y)]+=y[:len(o)]*(.8+.2*np.sin(i*2.1))
-    if bend:n=len(o);t=np.arange(n)/SR;p=np.cumsum(1+bend*np.clip(t/sec,0,1)**2);p=p[p<n-1];i=p.astype(int);f=(p-i)[:,None];o=o[i]*(1-f)+o[i+1]*f
-    return o
 def sting(v):
     hi=strings([88,89,91,92,95,96,98] if v else [86,87,90,91,93,96,97],1.9,bend=.10);lo=strings([40,41,46],1.9,'trem','Cello Section');boom=load(VCSL+'Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_ff.wav');gl=rec('bfh1_glass_breaking_03' if v else 'bfh1_glass_breaking_01');sl=rec('slam_0'+('4' if v else '2'),k=.62)
     y=mixed((band(boom,26,400),0,1.),(sl,0,.85),(hi*np.exp(-np.arange(len(hi))/SR*1.1)[:,None],.0,.75),(lo*np.exp(-np.arange(len(lo))/SR*1.3)[:,None],0,.6),(band(gl,900,None),.02,.28),(rec('Unpleasant Scraping 2',.3,1.1,1.1),.02,.30),(tape(bell_(1.),.5),.03,.25));y=np.tanh(y/peak(y)*2.2);return ready(fade(y,.0005,.5),.98,room='nursery',wetness=.35,a=.0005,b=.7,lo=28,most=2.5)
@@ -88,11 +75,6 @@ BEAT=.4
 A1='B5:2 E6 | G6:2 F#6 | E6:2 B5 | C6:3 | C6:2 E6 | A6:2 G6 | F#6 E6 D#6 | E6:3';A2='B5:2 E6 | G6:2 F#6 | E6:2 B5 | C6:3 | C6:2 E6 | B6:2 A6 | G6 F#6 D#6 | E6:3'
 B_='D6:1.5 E6:.5 D6 | B5:2 G5 | F#6:1.5 G6:.5 F#6 | D6:3 | C6:1.5 D6:.5 C6 | A5:2 F#6 | E6 D#6 F#6 | B5:3';A3='B5:2 E6 | G6:2 F#6 | E6:2 B5 | C6:3 | C6 E6 A6 | C7:2 B6 | F#6 G6:.5 F#6:.5 D#6 | E6:3'
 CH=dict(Em=('E4','B4','G5'),Am=('A4','E5','C5'),B7=('B4','D#5','A5'),G=('G4','D5','B4'),D=('D5','F#5','A4'),F=('F5','A4','C5'));CHORD='Em Em Em Am Am Am B7 Em Em Em Em Am Am B7 B7 Em G G D D Am D B7 B7 Em Em Em Am Am Am B7 Em'.split()
-_I={}
-def comb(n,v=.7,dur=2.2):
-    """one tooth of the steel comb: a thumb piano, played so fast that it becomes small, and the shine of a glockenspiel on top"""
-    if not _I:_I['k']=Inst(VCSL+'Idiophones/Plucked Idiophones/Kalimba, Kenya',octave=1);_I['g']=Inst(VCSL+'Idiophones/Struck Idiophones/Glockenspiel',vel=('soft','medium','loud'),struck=True,octave=1)
-    m=midi(n);a=_I['k'].note(m,dur,.9,.5,40);g=_I['g'].note(m,dur,.12,.6,40);g=g/peak(g);a=a/peak(a);n_=max(len(a),len(g));o=np.zeros((n_,2));o[:len(a)]+=band(a,300)*.62;o[:len(g)]+=g*.42;return o*v
 def box():
     """32 bars of a waltz that somebody has wound up too often"""
     n=96*BEAT;o=np.zeros((int((n+4)*SR),2));q=np.random.default_rng(7);late=lambda:abs(q.normal(0,.008));mel=sheet(' '.join((A1,A2,B_,A3)))

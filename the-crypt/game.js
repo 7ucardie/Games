@@ -1,7 +1,8 @@
 // The Crypt: what you do and what you see and hear about it. rules.js decides what happens, stage.js moves everything.
 import {open,G,$,el,btn,say,save,ask,calm,clamp} from '../shared/shell.js';
-import {stage,C,NICHE} from './stage.js';
-import {hear,tune,fetchAll,fetchVoice,warmUp,speak} from './sounds.js';
+import {stage,ink,C,NICHE} from './stage.js';
+import {hear,tune,air,fetchAll,fetchVoice,warmUp,speak,deeper} from './sounds.js';
+import {ALL} from './scare.js';
 import {V,T} from './look.js';
 import {Crypt} from './rules.js';
 let K=null,S,queue=[],wait=0,fell=0,from=null,want=[],paused=false,over=false,fast=false,held=null,shown=0,told=new Set(),hurry=1,full=false,beat=0,from0=1,rest=null;
@@ -23,8 +24,17 @@ function play(e){switch(e.k){
  case'wake':hear('wake');pop('He was not asleep',0,11);speak('woke');return S.wake(e.t);
  case'sleep':pop('The Count sleeps',e.pts,9);speak('count');return 0;
  case'whole':hear('whole');pop('Rest in peace',e.pts,9,'big');speak('whole');parts();return S.whole();
- case'level':hear('level');S.tint(e.l);tune.pace(e.l);stat();pop('Level '+e.l,0,12.5);return 0;
+ case'level':return 0;/* what you see of it comes with 'sink' */
+ case'sink':return under(e);
  case'over':lose();return 0}return 0}
+// ---------- a level is over ----------
+/** who comes to scare you, if anybody does: never after the first level, always after the second, and never twice in a row. They take turns, so that you meet all four */
+const scary=()=>save.data().scares!==false&&!calm,nextOne=()=>ALL[(save.data().met||0)%ALL.length];let since=0;
+function somebody(l){const n=l-from0;if(!scary()||n<2){since++;return null}const first=!save.data().met;if(first||since>1&&Math.random()<[0,0,.45,.6,.75][Math.min(4,since)]){const k=nextOne();if(!S.who.has(k))return null;since=0;save.store({...save.data(),met:(save.data().met||0)+1});return k}since++;return null}
+/** the bell, the dark, the floor that opens, perhaps somebody, and then the candles of the next level */
+function under(e){const k=somebody(e.l),d=deeper(e.l,k);tune.hush(true);air.level(2.2);B.classList.add('dark');/* before somebody comes it is very, very quiet */S.after(2.5,()=>air.level(k?.2:1.3));const s=S.sink(e,k,()=>{B.classList.remove('dark');stat();parts();tune.pace(e.l);tune.hush(false);air.level(1);title(e.l,d.text);S.after(.45,d.say);if(scary()&&!calm)S.who.ready(nextOne())});return s}
+/** how deep you are now, in the colour of the candles */
+function title(l,t){const d=el('div',{className:'floor'},el('b',{textContent:'Level '+l}),el('span',{textContent:t}));d.style.setProperty('--c',ink(l));document.querySelector('.floor')?.remove();B.append(d);setTimeout(()=>d.remove(),4200)}
 /** words that rise from a place in the grave */
 function pop(t,pts,y,kind=''){const[x,h]=G.screen(V(0,y*C,0)),d=el('div',{className:'pop '+kind},el('b',{textContent:t}),pts?el('span',{textContent:'+'+num(pts)}):null);d.style.left=x+'px';d.style.top=clamp(h,120,innerHeight-90)+'px';B.append(d);pops.push({d,t:0})}
 const pops=[],rise=dt=>{for(let i=pops.length-1;i>=0;i--){const p=pops[i],q=(p.t+=dt)/1.9;if(q>=1){p.d.remove();pops.splice(i,1);continue}const up=calm?0:18*Math.min(1,q*6)+95*Math.max(0,q-.16)**1.5,s=calm?1:q<.14?.7+2.6*q:q<.24?1.064-.64*(q-.14):1;p.d.style.opacity=Math.min(1,q*8)*Math.min(1,(1-q)*3.2);p.d.style.transform=`translate(-50%,-50%) translateY(${-up}px) scale(${s})`}};
@@ -35,10 +45,11 @@ function bar(){figure=el('span',{className:'whole'});figure.innerHTML=BODY;figur
 function stat(){level.textContent='Level '+K.level}
 function parts(){const n={};let got=0;figure.querySelectorAll('g').forEach(g=>{const k=g.dataset.k,i=n[k]=(n[k]||0)+1,on=(K.part[k]||0)>=i;got+=on;if(on&&!g.classList.contains('got'))g.classList.add('new');g.classList.toggle('got',on)});figure.setAttribute('aria-label',`${got} of 7 parts of a skeleton buried`)}
 // ---------- begin, pause, lose ----------
-function start(){hurry=1;K=new Crypt(undefined,{level:from0});queue=[];want=[];wait=0;fell=0;from=null;over=paused=false;shown=0;held=null;full=false;S.reset();bar();stat();parts();S.tint(K.level);view();flush();warmUp();tune.start();tune.pace(K.level);if(!told.has('how')){told.add('how');say(touch?'Slide to move, tap to turn, flick down to drop.':'Arrows or mouse to move, up or click to turn, space to drop.','',5)}setTimeout(()=>speak('start'),900)}
+function start(){hurry=1;K=new Crypt(undefined,{level:from0});queue=[];want=[];wait=0;fell=0;from=null;over=paused=false;shown=0;held=null;full=false;since=0;air.level(1);B.classList.remove('dark');document.querySelector('.floor')?.remove();S.reset();bar();stat();parts();S.tint(K.level);view();flush();warmUp();tune.start();tune.pace(K.level);if(scary())S.who.ready(nextOne());if(!told.has('how')){told.add('how');say(touch?'Slide to move, tap to turn, flick down to drop.':'Arrows or mouse to move, up or click to turn, space to drop.','',5)}setTimeout(()=>speak('start'),900)}
 function card(h,...k){const d=el('div',{},el('h2',{textContent:h}),...k),w=el('div',{id:'over'},d);w.setAttribute('role','dialog');w.setAttribute('aria-label',h);B.append(w);d.querySelector('.main')?.focus({preventScroll:true});return w}
+const fright=v=>save.store({...save.data(),scares:v});
 function pause(){if(!live()||$('over'))return;paused=true;held=null;fast=false;tune.hush(true);const shut=()=>{w.remove();paused=false;tune.hush(false)},flip=(t,g,s)=>{const b=btn('',()=>{s(!g());tell()}),tell=()=>{b.textContent=t+(g()?' on':' off');b.setAttribute('aria-pressed',g())};tell();return b};
- const w=card('Paused',el('p',{textContent:touch?'Slide: move. Tap: turn. Flick down: drop. Pull down slowly: faster. Flick up, or tap the niche on the left: keep this one for later.':'Left and right: move. Up or X: turn. Z: turn back. Down: faster. Space: drop. C: keep this one for later. With the mouse: move, click to turn, wheel to drop.'}),el('p',{className:'dim',textContent:`Skulls, ribs, spine, two arms and two legs: bury them all and you have a whole skeleton, for a large bonus. A coffin that rattles has to be buried before its number runs out.`}),el('div',{className:'row fill'},flip('Sound',()=>hear.on(),v=>hear.set(v)),flip('Music',()=>tune.on(),v=>tune.set(v))),el('div',{className:'row fill'},btn('Play on',shut,{className:'main'})),el('div',{className:'row fill'},btn('Start again',()=>{w.remove();start()}),el('a',{className:'btn',href:'../#hall',textContent:'Back to the house'})))}
+ const w=card('Paused',el('p',{textContent:touch?'Slide: move. Tap: turn. Flick down: drop. Pull down slowly: faster. Flick up, or tap the niche on the left: keep this one for later.':'Left and right: move. Up or X: turn. Z: turn back. Down: faster. Space: drop. C: keep this one for later. With the mouse: move, click to turn, wheel to drop.'}),el('p',{className:'dim',textContent:`Skulls, ribs, spine, two arms and two legs: bury them all and you have a whole skeleton, for a large bonus. A coffin that rattles has to be buried before its number runs out.`}),el('div',{className:'row fill'},flip('Sound',()=>hear.on(),v=>hear.set(v)),flip('Music',()=>tune.on(),v=>tune.set(v)),calm?null:flip('Scares',scary,fright)),el('div',{className:'row fill'},btn('Play on',shut,{className:'main'})),el('div',{className:'row fill'},btn('Start again',()=>{w.remove();start()}),el('a',{className:'btn',href:'../#hall',textContent:'Back to the house'})))}
 function lose(){over=true;tune.stop();hear('over');S.end();speak('over');const best=save.get(),d=save.data(),k=K;save.set(k.score);save.store({...d,rows:Math.max(d.rows||0,k.rows),level:Math.max(d.level||0,k.level),whole:(d.whole||0)+k.whole});setTimeout(async()=>{if(K!==k)return;const i=await ask('The crypt is full',`${num(k.score)} points${k.score>best?', a new record':''}.\n${k.rows} ${k.rows===1?'row':'rows'} buried, level ${k.level}${k.whole?`, ${k.whole} whole ${k.whole===1?'skeleton':'skeletons'}`:''}.${k.score>best?'':`\n\nYour best is ${num(best)}.`}`,'Play again','Back to the house');if(i)location.href='../#hall';else start()},calm?1500:4200)}
 // ---------- your hands ----------
 const plane=()=>{const a=G.screen(V(-2,3,-.05)),b=G.screen(V(2,3,-.05));return{x0:a[0],cell:(b[0]-a[0])/8}},KEYS={ArrowLeft:-1,KeyA:-1,ArrowRight:1,KeyD:1};
@@ -72,8 +83,10 @@ function frame(dt){if(!S)return;if(!K||paused){S.frame(paused?0:dt);return}
     K.tick(dt*hurry,fast);flush();while(wait<=0&&queue.length)wait+=play(queue.shift())}}
   if(!busy()&&K.now&&S.now)S.follow(K.now,K.ghost());{const h=K.things.reduce((m,t)=>Math.max(m,...t.c.map(q=>q[1]+1)),0);if(h>10&&!full){full=true;speak('high');tune.rush(1.14)}else if(h<9&&full){full=false;tune.rush(1)}if(full&&(beat-=dt)<0){beat=.92;hear('heart');S.alarm()}}if(S.now)S.now.soft=fast}
  if(shown!==K.score){shown+=(K.score-shown)*Math.min(1,dt*9);if(Math.abs(K.score-shown)<.6)shown=K.score;score.textContent=num(shown)}
- rise(dt);S.frame(dt)}
-open({textures:[],lines:['Counting the bones','Polishing the handles','Somebody lets down a rope'],shaded:true,env:[0,3.5,1.5],envPower:1,play:'Open the crypt',more:()=>{/* who got further may begin further down */const l=save.data().level||1,o=[1,4,7,10,15].filter(v=>v<=l);if(o.length<2)return null;const r=el('div',{className:'row deep'},el('span',{textContent:'Begin at level'}),...o.map(v=>btn(String(v),()=>{from0=v;r.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===String(v)))})));r.children[1].setAttribute('aria-pressed',true);return r},best:n=>'Best so far: '+num(n),
+ rise(dt);air.frame(dt);S.frame(dt)}
+open({textures:[],lines:['Counting the bones','Polishing the handles','Somebody lets down a rope'],shaded:true,env:[0,3.5,1.5],envPower:1,play:'Open the crypt',more:()=>{const k=[],n=()=>{b.textContent=scary()?'on':'off';b.setAttribute('aria-pressed',scary())},b=btn('',()=>{fright(!scary());n()});
+  /* who got further may begin further down */const l=save.data().level||1,o=[1,4,7,10,15].filter(v=>v<=l);if(o.length>1){const r=el('div',{className:'row deep'},el('span',{textContent:'Begin at level'}),...o.map(v=>btn(String(v),()=>{from0=v;r.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===String(v)))})));r.children[1].setAttribute('aria-pressed',true);k.push(r)}
+  /* and who has a weak heart may say so */if(!calm){n();b.setAttribute('aria-label','Scares');k.push(el('div',{className:'row deep'},el('span',{textContent:'Somebody may jump at you'}),b))}return k.length?el('div',{},...k):null},best:n=>'Best so far: '+num(n),
  async setup(){S=await stage(G,hear);G.scene.background=new T.Color(0,0,0);heap();innerWidth<innerHeight?(G.eye.set(-3.3,2.0,6.6),G.aim.set(.25,1.75,-.3),G.view={w:4.3,h:5.7}):(G.eye.set(3.6,2.1,6.6),G.aim.set(-1.45,2.95,-.3),G.view={w:7,h:5.7})},
  ready(){S.ready();pads();$('mute').hidden=true;const p=btn('',pause,{className:'ic'});p.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';p.setAttribute('aria-label','Pause');$('mute').before(p);fetchAll();fetchVoice();window.CRYPT={get K(){return K},set K(v){K=v},S,act,play,busy,start,pause,get queue(){return queue},set hurry(v){hurry=v},view,show(){S.reset();K.ev.length=0;queue=[];wait=0;for(const t of K.things){S.lay(t,0)}S.count();if(K.now)S.come(K.now,K.next,null)}};window.SHOW=()=>window.CRYPT.show()},
  start,down,frame});

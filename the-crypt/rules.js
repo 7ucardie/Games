@@ -18,7 +18,7 @@ export const KIND={
 export const WHOLE={skull:1,ribs:1,spine:1,arm:2,leg:2};
 /* how often each comes: from which level, and how many tickets it has in the hat */
 const HAT={skull:[1,5],bone:[1,8],arm:[1,9],ribs:[1,8],leg:[1,10],spine:[1,7],coffin:[1,12],count:[2,2],stone:[1,8],trough:[2,5],cross:[4,3]};
-export const LEVEL=6/* rows for the next level */,WAIT=10/* pieces before a restless coffin opens */;
+export const LEVEL=6/* rows for the next level */,SINK=5/* rows that go down when a level is finished */,WAIT=10/* pieces before a restless coffin opens */;
 /** seconds for one square down */
 export const pace=l=>Math.max(.075,.95*Math.pow(.845,l-1));
 const turned=(c,r,f)=>{let o=c.map(([x,y])=>f?[-x,y]:[x,y]);for(let i=0;i<r;i++)o=o.map(([x,y])=>[y,-x]);const a=Math.min(...o.map(q=>q[0])),b=Math.min(...o.map(q=>q[1]));return o.map(([x,y])=>[x-a,y-b])};
@@ -50,14 +50,19 @@ export class Crypt{
  keep(){if(this.over||!this.now||!this.mayKeep)return false;const q=this.now,o=this.kept;this.kept={k:q.k,f:q.f,wild:q.wild};this.now=null;this.ev.push({k:'keep'});this.come(o||undefined);this.mayKeep=false;return true}
  put(t){for(const[x,y]of t.c)if(y<H+5)this.grid[y][x]=t}lift(t){for(const[x,y]of t.c)if(y<H+5&&this.grid[y][x]===t)this.grid[y][x]=null}
  /** it lies still now */
- lay(){const q=this.now,t={id:++this.id,k:q.k,of:KIND[q.k].of,r:q.r,f:q.f,x:q.x,y:q.y,c:this.cells(),wild:q.wild?WAIT:0,whole:true};this.now=null;this.things.push(t);this.put(t);this.mayKeep=true;this.ev.push({k:'lay',t,at:{...t}});/* at: how it lies right now, because a moment later it may have been pushed up */let chain=0;while(this.bury(++chain))this.settle();
+ lay(){const q=this.now,t={id:++this.id,k:q.k,of:KIND[q.k].of,r:q.r,f:q.f,x:q.x,y:q.y,c:this.cells(),wild:q.wild?WAIT:0,whole:true};this.now=null;this.things.push(t);this.put(t);this.mayKeep=true;this.ev.push({k:'lay',t,at:{...t}});/* at: how it lies right now, because a moment later it may have been pushed up */let chain=0;const l=this.level;while(this.bury(++chain))this.settle();if(this.level>l)this.sink();
   /* whoever cannot sleep gets more restless with every piece */for(const w of this.things)if(w.wild&&w!==t&&--w.wild===0){w.woke=true;this.ev.push({k:'wake',t:w});this.rise()}
   if(this.things.some(o=>o.c.some(([,y])=>y>=H))){this.over=true;this.ev.push({k:'over'});return}this.come()}
  /** full rows go under; what sticks out of them breaks */
  bury(chain){const full=[],rest=[];for(let y=0;y<H+5;y++)if(this.grid[y].every(Boolean))full.push(y);if(!full.length)return false;const hit=new Set(full.flatMap(y=>this.grid[y])),gone=[];for(const t of hit){this.lift(t);this.things.splice(this.things.indexOf(t),1);const set=KIND[t.k]?.set,left=t.c.filter(([,y])=>!full.includes(y));gone.push(t);if(set&&t.whole){/* a part counts as soon as it goes under the ground */this.part[set]=Math.min(WHOLE[set],(this.part[set]||0)+1)}for(const[x,y]of left){const o={id:++this.id,k:'rubble',of:t.of,r:0,f:0,x,y,c:[[x,y]],wild:0,whole:false,seed:this.id};this.things.push(o);this.put(o);rest.push({t:o,x,y})}}
   const n=full.length,pts=[0,100,260,480,760,1100][Math.min(5,n)]*this.level*chain;this.score+=pts;this.rows+=n;const l=this.level;this.level=this.first+Math.floor(this.rows/LEVEL);this.ev.push({k:'bury',rows:full,gone,rest,n,chain,pts});if(this.level>l)this.ev.push({k:'level',l:this.level});
   const c=gone.find(t=>t.k==='count'&&t.whole&&t.c.every(([,y])=>full.includes(y)));if(c){this.score+=500*this.level;this.ev.push({k:'sleep',t:c,pts:500*this.level})}
-  if(Object.keys(WHOLE).every(k=>(this.part[k]||0)>=WHOLE[k])){this.part={};this.whole++;const p=1500+500*this.whole;this.score+=p;this.ev.push({k:'whole',pts:p})}return true}
+  this.complete();return true}
+ /** a whole skeleton under the ground? */
+ complete(){if(Object.keys(WHOLE).every(k=>(this.part[k]||0)>=WHOLE[k])){this.part={};this.whole++;const p=1500+500*this.whole;this.score+=p;this.ev.push({k:'whole',pts:p})}}
+ /** the end of a level: the floor opens, and the lowest rows go down with it. Whatever sticks out above them breaks off; the rest sinks along */
+ sink(n=SINK){const gone=[],broken=[],rest=[];for(const t of[...this.things])if(t.c.some(([,y])=>y<n)){this.lift(t);this.things.splice(this.things.indexOf(t),1);const left=t.c.filter(([,y])=>y>=n),set=KIND[t.k]?.set;(left.length?broken:gone).push(t);if(set&&t.whole)this.part[set]=Math.min(WHOLE[set],(this.part[set]||0)+1);for(const[x,y]of left){const o={id:++this.id,k:'rubble',of:t.of,r:0,f:0,x,y,c:[[x,y]],wild:0,whole:false,seed:this.id};this.things.push(o);this.put(o);rest.push({t:o,x,y})}}
+  for(const t of this.things){t.c=t.c.map(([x,y])=>[x,y-n]);t.y-=n}this.grid=this.grid.slice(n);while(this.grid.length<H+5)this.grid.push(Array(W).fill(null));this.ev.push({k:'sink',n,gone,broken,rest,l:this.level,empty:!this.things.length});this.complete();this.settle()}
  /** everything that hangs in the air comes down, piece by piece */
  settle(){let any=true;const from=new Map();while(any){any=false;for(const t of[...this.things].sort((a,b)=>Math.min(...a.c.map(q=>q[1]))-Math.min(...b.c.map(q=>q[1])))){let n=0;this.lift(t);while(t.c.every(([x,y])=>this.free(x,y-1))){t.c=t.c.map(([x,y])=>[x,y-1]);t.y--;n++}this.put(t);if(n){from.set(t,(from.get(t)||0)+n);any=true}}}if(from.size)this.ev.push({k:'fall',l:[...from].map(([t,n])=>({t,n}))})}
  /** a row of rubble pushes everything up, with one hole in it */

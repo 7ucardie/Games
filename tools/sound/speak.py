@@ -6,6 +6,7 @@ import numpy as np;from air import *
 TTS=os.environ.get('TTS','/home/claude/tts/sherpa-onnx-pocket-tts-2026-01-26');KOKORO=os.environ.get('KOKORO','/home/claude/voice');ASR=os.environ.get('ASR','/home/claude/voice/asr');S24=24000
 TEXT={'girl':"Hello. Do you want to play with me? I have so many dolls, and they all have names. But you must be very quiet. They do not like it when you make a noise. Come and sit down. I will show you my house.",
  'man':"Good evening, and do come in. We have been expecting you for quite some time. Nobody ever leaves without saying goodbye, and hardly anybody ever says it. Mind the third stair. It remembers every foot.",
+ 'digger':"Evening. Mind your step, it is a long way down. I have been digging holes since I was a boy, and not one of them has ever complained. Not to me, anyway. Right. Shall we get on with it?",
  'slow':"Listen. Do you hear that? Somebody is walking upstairs. But nobody has lived up there, not for a hundred years. Do not turn around. Just keep walking, slowly, and do not run."}
 _K=_T=_A=None
 def kokoro(text,mix,speed=1.):
