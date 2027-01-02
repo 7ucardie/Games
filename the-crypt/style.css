@@ -1,0 +1,13 @@
+/* The Crypt: buttons beside the grave, words that rise from it, and a small skeleton that fills up */
+body:not(.touchy) .touch,.touchy .keys{display:none}
+#panel{display:none!important}
+#stat{gap:4px 12px;font-variant-numeric:tabular-nums}#stat b{min-width:1.6em}#stat .lev{color:var(--dim);font-size:16px}
+.whole{display:inline-flex;height:34px;margin:-4px -4px -4px 0}.whole svg{height:100%;width:auto;overflow:visible}.whole g{fill:#ffffff30;transition:fill .5s,stroke .5s}.whole .l{fill:none;stroke:#ffffff30;stroke-width:2.1;stroke-linecap:round}.whole .got{fill:#8fd8ff}.whole .l.got{fill:none;stroke:#8fd8ff}.whole .new{animation:born .9s}
+@keyframes born{0%{filter:drop-shadow(0 0 9px #8fe0ff) brightness(3)}100%{filter:none}}
+.pad{position:fixed;z-index:3;display:none;place-items:center;width:52px;height:60px;padding:0;min-height:0;border-radius:14px;background:#0b0d1480;border:1px solid #ffffff2e;touch-action:none;-webkit-touch-callout:none}.touchy.playing .pad{display:grid}.pad svg{width:30px;height:30px;fill:currentColor;pointer-events:none}.pad.turn svg{transform:scaleX(-1)}.pad.on{background:#6b2f12e0;border-color:#ffcf9a88}
+.pad.left,.pad.drop{left:max(3px,env(safe-area-inset-left))}.pad.right,.pad.turn{right:max(3px,env(safe-area-inset-right))}.pad.left,.pad.right{bottom:max(46px,calc(env(safe-area-inset-bottom) + 24px))}.pad.drop,.pad.turn{bottom:max(114px,calc(env(safe-area-inset-bottom) + 92px))}
+@media(min-width:700px) and (min-height:700px){.pad{width:84px;height:84px;border-radius:22px}.pad svg{width:44px;height:44px}.pad.left,.pad.drop{left:22px}.pad.right,.pad.turn{right:22px}.pad.left,.pad.right{bottom:70px}.pad.drop,.pad.turn{bottom:170px}}
+@media(orientation:landscape) and (max-height:500px){.pad{width:72px;height:64px}.pad.left{left:24px;bottom:22px}.pad.right{left:108px;right:auto;bottom:22px}.pad.turn{right:24px;bottom:22px}.pad.drop{left:auto;right:108px;bottom:22px}}
+.pop{position:fixed;z-index:3;transform:translate(-50%,-50%);display:grid;justify-items:center;pointer-events:none;white-space:nowrap;font-family:var(--head);text-shadow:0 0 16px #2aa0ff,0 2px 6px #000,0 0 3px #000;color:#e6f6ff;opacity:0}.pop b{font-size:25px}.pop span{font-size:21px;color:#9fe0ff;font-weight:700}.pop.big b{font-size:38px}.pop.big span{font-size:27px}
+#say{top:auto;bottom:max(5px,env(safe-area-inset-bottom));font-size:16px;line-height:1.25;padding:5px 13px;z-index:4}@media(min-width:700px){#say{bottom:16px;font-size:19px;padding:8px 18px}}
+.deep{align-items:center;margin:12px 0}.deep span{color:var(--dim)}.deep button{min-width:48px;padding:8px 10px;min-height:44px}#over .dim{color:var(--dim);font-size:16px}#over .row+.row{margin-top:0}

@@ -49,6 +49,7 @@
 | The Garden Nights (garden) | `the-garden-nights` | [Start](https://games.evandervecht.nl/the-garden-nights/) |
 | The Endless Stairs (basement) | `the-endless-stairs` | [Start](https://games.evandervecht.nl/the-endless-stairs/) |
 | The Cellar Below (basement) | `the-cellar-below` | [Start](https://games.evandervecht.nl/the-cellar-below/) |
+| The Crypt (basement) | `the-crypt` | [Start](https://games.evandervecht.nl/the-crypt/) |
 | The East Wing (its own door) | `the-east-wing` | [Start](https://games.evandervecht.nl/the-east-wing/) |
 
 ## Lobby controls
@@ -89,7 +90,7 @@ You can leave out `image`; the first letter of the name then appears on the door
 
 ### The same look and sound
 
-The nine newest games are built on `shared/`. It holds the title and loading screen, buttons, camera, sounds and set pieces, and it uses the wood, wallpaper, candles and portraits of the house itself. A new game then needs three files: `index.html`, `game.js` and `rules.js`. Copy `the-family-portraits/` for a short example. These games take their version from `version.txt`, so raise that number after a change.
+The ten newest games are built on `shared/`. It holds the title and loading screen, buttons, camera, sounds and set pieces, and it uses the wood, wallpaper, candles and portraits of the house itself. A new game then needs three files: `index.html`, `game.js` and `rules.js`. Copy `the-family-portraits/` for a short example. These games take their version from `version.txt`, so raise that number after a change.
 
 ### More nights in the garden
 
@@ -120,6 +121,16 @@ A first-person puzzle with two linked portals. The first two of five rooms are r
 
 What you see is made beforehand by `tools/cellar/make.sh`, all from code. `stone.py` makes the surfaces in metres: rubble walls, brick, flagstones, dressed stone, oak, iron, moonstone and coal. `room.py` reads the blocks from `rooms.js` and builds the cellar around them: walls that really bulge where a stone sticks out, vaults, arches, a timber ceiling, casks, racks, crates and candles, and for the coal room heaps of loose coal, a chute, a wagon on rails, pipes and a fire. `rock.py` then works out the light of all candles and what bounces back from the walls, once, for every point; that is why a phone can show a room full of candles. Only your lantern, the portals and the two beams of moonlight are live. `lamp.py` closes a hand from `tools/hand` around the handle of the lantern. A new room needs a function in `rooms.js`, a line in `ROOMS` and a function with the same name in `room.py`. `see` in `rooms.js` says which parts of a room can be seen from where, so that a phone never draws what is behind a wall.
 
+### The Crypt
+
+A falling-block puzzle with coffins, bones and gravestones. `rules.js` holds every rule and draws nothing, so a robot can play it: which things come down (`KIND`, as squares that hang together), how often (`HAT`), how fast (`pace`), what counts as a whole skeleton (`WHOLE`) and how long a restless coffin waits (`WAIT`). When a row is full, whatever sticks out of it breaks into loose squares, and everything that hangs in the air comes down. That can fill the next row.
+
+- `stage.js` moves everything: the ropes, the falls, the dust, the souls, and the lid of somebody who was not asleep. It follows what the rules report, one event at a time (`play` in `game.js`).
+- `look.js` puts up the wall and gives every thing its surface. `shared/stone.js` holds the masonry that this game shares with The Cellar Below.
+- `sounds.js` plays the sounds, lets the man with the ropes speak (`SAY`), and plays a waltz live, so that it can hurry along with the level. The tune is a list of notes (`TUNE`).
+
+`tools/crypt/make.sh` makes what you see and hear. `pieces.py` sculpts every thing in clay, up to the knots on the cross. `bake.py` takes its portrait straight from the front, with grain, cracks and moss, and makes a light model that carries it. A new thing needs a function in `pieces.py`, a place in `PLACE` (`bake.py`), a line in `KIND` and a line in `HAT`. `ossuary.py` stacks the wall of skulls and thigh bones, `wall.py` builds the arches, niches and candles, and `sound.py` works out every knock and rumble.
+
 ### The Count's Chess
 
 `rules.js` holds the classic rules and `house.js` the house rules. Neither draws anything, so scripts can play them against each other. The hearts, blows and powers of the pieces are short lists at the top of `house.js`; how strong each opponent plays is in `RIVALS` (classic) and `LEVELS` (house rules).
@@ -132,7 +143,7 @@ The five pictures in `lobby/img/family/` hang in the wings, in The Family Portra
 
 ## The voice of the house
 
-The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. What the Count, the butler and the maid say at the chess board comes from the same script (`CHESS`, `BUTLER` and `MAID`). Everything without words comes from it too: `tools/voice.py throat` shapes air the way a throat does, for the laugh of the Count, a polite cough, a gasp, a sigh, and for whoever coughs in the pipes of The Cellar Below. The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
+The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. What the Count, the butler and the maid say at the chess board comes from the same script (`CHESS`, `BUTLER` and `MAID`), and so does the man with the ropes in The Crypt (`DIGGER`). Everything without words comes from it too: `tools/voice.py throat` shapes air the way a throat does, for the laugh of the Count, a polite cough, a gasp, a sigh, and for whoever coughs in the pipes of The Cellar Below. The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
 
 ## Change the lobby
 
