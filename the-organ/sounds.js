@@ -1,6 +1,5 @@
 // The sound of The Organ. Every pipe is made live: you play it yourself, so it has to speak the moment you press. The rest of the hall (snoring, wind, footsteps) is recorded by tools/organ.
 import {Snd} from '../shared/sound.js';
-import {voice} from './rules.js';
 const here=f=>new URL(f,import.meta.url).href,hz=m=>440*2**((m-69)/12),R=Math.random,clamp=(x,a,b)=>x<a?a:x>b?b:x;
 /** the kinds of pipe: how loud their overtones are */
 const PIPE={flute:[1,.13,.17,.04,.05,.015],stopped:[1,.02,.34,.01,.11,0,.04],principal:[1,.60,.38,.24,.16,.11,.08,.055,.04,.03,.02],string:[.55,.80,.72,.60,.46,.36,.28,.22,.17,.13,.10,.08],reed:[.62,.88,1,.86,.72,.56,.44,.34,.27,.21,.16,.13,.10,.08,.06,.05]};

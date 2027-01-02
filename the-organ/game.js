@@ -1,6 +1,6 @@
 // The Organ: what you play, what you see and hear about it, and your best scores. rules.js knows the music and decides who wakes up, sounds.js makes the pipes speak, stage.js moves everything.
-import {open,G,$,el,btn,say,save,calm,clamp} from '../shared/shell.js';
-import {stage,V,T,HUE} from './stage.js';
+import {open,G,$,el,btn,say,save,clamp} from '../shared/shell.js';
+import {stage,T} from './stage.js';
 import {hear,music,speak,fetchAll,warmUp,Snd} from './sounds.js';
 import {Play,PIECES,HANDS,STARS,KEYS} from './rules.js';
 const B=document.body,touch=matchMedia('(pointer:coarse)').matches,aspect=()=>innerWidth/innerHeight;
@@ -42,7 +42,7 @@ function pause(){if(!live())return;paused=true;const at=now();music.stop(.06);wh
  const w=card('Paused','',el('p',{textContent:touch?'Each quarter of the screen is a key. Tap when the soul is in the ring; hold on as long as its tail.':'D, F, J and K are the keys, or the arrows, or your mouse. Press when the soul is in the ring; hold on as long as its tail.'}),el('p',{className:'dim',textContent:'Wrong keys and missed notes wake them up. Every note that is right lets them doze off a little.'}),el('div',{className:'row late'},el('span',{textContent:'The souls come'}),a,ms,b),el('div',{className:'row fill'},flip('Sound',()=>Snd.on,v=>Snd.set(v)),btn('Play on',again,{className:'main'})),el('div',{className:'row fill'},btn('Start again',()=>{w.remove();start()}),btn('Other music',()=>{w.remove();book()}),home()))}
 let back=null;
 /** the last note has sounded, and they are still asleep */
-function finish(){over='done';end=0;const i=data.pick,k=id(i,g.hands),s=g.stars,was=data.best[k]||0,rec=g.score>was;for(const q in data.seen)void q;data.seen.tap=(data.seen.tap||0)+g.count[0]+g.count[1];data.seen.hold=(data.seen.hold||0)+g.notes.filter(q=>q.state===3).length;if(rec)data.best[k]=g.score;const fresh=s>(data.stars[k]||0),shut=i<PIECES.length-1&&!open_(i+1);if(fresh)data.stars[k]=s;g.card={rec,was,s,won:shut&&open_(i+1)?PIECES[i+1]:null};store();save.set(total());g.card.line=rec&&was&&s===3?'best':'end'+(s>=3?1:s===2?2:3);S.after(1.3,()=>speak(g.card.line))}
+function finish(){over='done';end=0;const i=data.pick,k=id(i,g.hands),s=g.stars,was=data.best[k]||0,rec=g.score>was;data.seen.tap=(data.seen.tap||0)+g.count[0]+g.count[1];data.seen.hold=(data.seen.hold||0)+g.notes.filter(q=>q.state===3).length;if(rec)data.best[k]=g.score;const fresh=s>(data.stars[k]||0),shut=i<PIECES.length-1&&!open_(i+1);if(fresh)data.stars[k]=s;g.card={rec,was,s,won:shut&&open_(i+1)?PIECES[i+1]:null};store();save.set(total());g.card.line=rec&&was&&s===3?'best':'end'+(s>=3?1:s===2?2:3);S.after(1.3,()=>speak(g.card.line))}
 const mean=()=>{const l=[...off].sort((a,b)=>a-b);return l.length<20?0:l.slice(l.length>>3,-(l.length>>3)).reduce((a,b)=>a+b,0)/(l.length-2*(l.length>>3))};
 const tally=()=>el('table',{},...[['Perfect',g.count[0]],['Good',g.count[1]],['Just',g.count[2]],['Missed',g.count[3]],['Wrong keys',g.wrong],['Most in a row',g.best]].map(([a,n])=>el('tr',{},el('td',{textContent:a}),el('td',{textContent:n}))));
 function timing(){const m=Math.round(mean()*1000);if(Math.abs(m)<28)return null;const p=el('p',{className:'dim fix'},el('span',{textContent:`You play about ${Math.abs(m)} ms ${m>0?'late':'early'} all the time. Maybe it is your headphones.`})),b=btn('Move the souls along',()=>{data.shift=clamp(data.shift+m,-250,250);store();b.disabled=true;b.textContent='Done'});p.append(b);return p}

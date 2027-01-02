@@ -1,5 +1,5 @@
 // What moves at the organ: the keys, the souls that come down from the skulls, what happens when you hit or miss one, the lights around the mirror, and whoever lies asleep behind you.
-import {furnish,T,U,V,R,rnd,AIR,canvas,add,NZ,HUE} from './look.js';
+import {furnish,T,U,V,R,rnd,canvas,NZ,HUE} from './look.js';
 import {Dots,Smoke,Cards} from '../shared/fx.js';
 import {guest} from './guest.js';
 import {KEYS} from './rules.js';
@@ -35,7 +35,7 @@ export async function stage(G,hear,who='maid'){const S=G.scene,A=await furnish(G
  // ---------- who is asleep ----------
  const people={};let man=null;const invite=async w=>{if(!people[w]){people[w]=await guest(w,A);people[w].on=(k,o={})=>hear(k,{...o,who:w});A.hall.add(people[w].o)}for(const k in people)people[k].o.visible=false;man=people[w];man.o.visible=true;man.sleep();return man};await invite(who);
  /* every note has a pipe: the long ones are low. air = how hard it is being blown */const PIPES=X.pipes,air=new Float32Array(PIPES.length),tint=PIPES.map(()=>[1,.7,.4]),blow=(m,c,k=1)=>{const i=Math.round(clamp((m-36)/46)*(PIPES.length-1));air[i]=Math.max(air[i],k);tint[i]=c};let heard=0;
- const press=new Float32Array(4),vel=new Float32Array(4),glow=new Float32Array(4),flash=new Float32Array(4),hold=[0,0,0,0];let t=0,wake=0,dim=1,fire=1,jolt=0;
+ const press=new Float32Array(4),vel=new Float32Array(4),glow=new Float32Array(4),flash=new Float32Array(4),hold=[0,0,0,0];let t=0,wake=0,dim=1;
  /** a place on a key: k = 0 at the back, 1 at the front edge */const onKey=(i,k=.52)=>new T.Vector3(lane[i],X.keytop+.01,X.keyz[0]+(X.keyz[1]-X.keyz[0])*k);
  const api={A,invite,after,onKey,get man(){return man},WORDS,lane,at,bit,
   /** what the rules report, seen from the keys */
@@ -44,10 +44,10 @@ export async function stage(G,hear,who='maid'){const S=G.scene,A=await furnish(G
    case'held':flash[q.key]=Math.max(flash[q.key],.8);card(1,at(q.key,0),.34,{life:.4,c:HUE[q.key]});return;
    case'let':return says.push({i:q.key,w:4,age:0,c:[.8,.45,.4]});
    case'miss':{const i=q.key;says.push({i,w:4,age:0,c:[.95,.42,.34]});runs.push({p:at(i,-.04).clone(),age:0,s:R(),c:HUE[i]});return}
-   case'wrong':{const i=e.key;jolt=1;G.shake=Math.max(G.shake,.35);card(4,at(i,0),.34,{life:.30,c:[1.5,.25,.10]});card(0,at(i,0),.30,{life:.22,c:[1.3,.18,.08]});says.push({i,w:5,age:0,c:[1,.36,.26]});runs.push({p:at(i,0).clone(),age:0,s:R(),c:[1.1,.24,.14]});return}}},
-  reset(){heard=0;air.fill(0);cards.length=bits.length=says.length=runs.length=later.length=0;glow.fill(0);flash.fill(0);back.dark.value=-20;back.on.value=1;front.on.value=1;dim=1;fire=1;wake=0;A.fog.value=0},
+   case'wrong':{const i=e.key;G.shake=Math.max(G.shake,.35);card(4,at(i,0),.34,{life:.30,c:[1.5,.25,.10]});card(0,at(i,0),.30,{life:.22,c:[1.3,.18,.08]});says.push({i,w:5,age:0,c:[1,.36,.26]});runs.push({p:at(i,0).clone(),age:0,s:R(),c:[1.1,.24,.14]});return}}},
+  reset(){heard=0;air.fill(0);cards.length=bits.length=says.length=runs.length=later.length=0;glow.fill(0);flash.fill(0);back.dark.value=-20;back.on.value=1;front.on.value=1;dim=1;wake=0;A.fog.value=0},
   /** the picture of this moment. g = what you play (may be missing), now = where the music is, in seconds, down = which keys you hold, wake = how awake they are, end = seconds since somebody woke up (or 0) */
-  frame(dt,{g=null,now=0,wait=2,down=[0,0,0,0],awake=0,end=0,wide=0,caught=false}){t+=dt;for(let i=later.length-1;i>=0;i--)if((later[i].s-=dt)<=0){const f=later[i].f;later.splice(i,1);f()}jolt*=Math.exp(-dt*6);wake=ease(wake,awake,awake>wake?5:2.2,dt);
+  frame(dt,{g=null,now=0,wait=2,down=[0,0,0,0],awake=0,end=0,wide=0,caught=false}){t+=dt;for(let i=later.length-1;i>=0;i--)if((later[i].s-=dt)<=0){const f=later[i].f;later.splice(i,1);f()}wake=ease(wake,awake,awake>wake?5:2.2,dt);
    /* ---- the keys go down and come back up ---- */for(let i=0;i<KEYS;i++){const to=down[i]?1:0;vel[i]+=((to-press[i])*(to?2600:900)-vel[i]*(to?74:44))*dt;press[i]=clamp(press[i]+vel[i]*dt,-.06,1.05);keys[i].rotation.x=.050*press[i];flash[i]*=Math.exp(-dt*5.5);glow[i]=ease(glow[i],hold[i]?1:down[i]?.42:0,hold[i]||down[i]?22:7,dt);A.gems[i].uniforms.g.value=clamp(press[i],0,1)*.55+glow[i]*.5+flash[i]*.7;front.beam.value[i]=glow[i]*(.9+.12*Math.sin(t*19+i))+flash[i]*.5;front.ring.value[i]=flash[i]*1.2+glow[i]*.55}hold.fill(0);
    /* ---- the souls ---- */heads.begin();tails.begin();star.begin();let mouth=[0,0,0,0];if(g)for(let j=Math.max(0,g.next-6);j<g.notes.length;j++){const q=g.notes[j],u=(q.t-now)/wait;if(u>1.12)break;const i=q.key,s=q.state,grow=sm(1.10,.93,u),end_=(q.t+q.hold-now)/wait;
      if(q.hold&&end_>0&&(s===0||s===2||s===4||s===-1)){const u0=s===2?0:Math.max(u,s===-1||s===4?-.06:0),l=Math.min(1.04,end_)-u0;if(l>0)tails.put(i,u0,.026,l,s===-1||s===4?.55*sm(-.06,.02,end_):1,s===2?2:s===-1||s===4?3:0,j*.618%1,end_>1.04?2:1)}if(s===2)hold[i]=1;
@@ -56,7 +56,7 @@ export async function stage(G,hear,who='maid'){const S=G.scene,A=await furnish(G
    /* light in the mouths and in the eyes of the skulls */for(let i=0;i<KEYS;i++){const m=mouth[i],c=HUE[i];if(m>.02){const p=at(i,1,.10);star.put(p.x,p.y+.02,p.z,c[0]*.5*m,c[1]*.5*m,c[2]*.5*m,.16,i);}}
    /* ---- the lights around the mirror ---- */const red=.75+.25*Math.sin(t*(3+7*wake));for(let i=0;i<N;i++){const k=sm(-.02,.03,wake*1.04-rank[i]*.98-.02);const w=Math.max(.001,k);/* they light up and swell at the same time */bead.setColorAt(i,K3.setRGB(2.3*red*(.4+.6*k),.16*red,.05));bead.setMatrixAt(i,M.makeScale(w,w,w).setPosition(X.beads[i][0],X.beads[i][1],X.beads[i][2]+.003))}bead.instanceMatrix.needsUpdate=bead.instanceColor.needsUpdate=true;
    {const k=sm(.35,.95,wake)*red,e=X.eyes;if(k>.01&&e)for(const[x,y,z]of e)star.put(x,y,z,2.2*k,.18*k,.05*k,.055)}star.end();
-   /* ---- candles ---- */fire=ease(fire,1,3,dt);const fl=1+.035*Math.sin(t*9.1)*Math.sin(t*3.3)+.02*Math.sin(t*23);front.on.value=dim*fl;A.burn();
+   /* ---- candles ---- */const fl=1+.035*Math.sin(t*9.1)*Math.sin(t*3.3)+.02*Math.sin(t*23);front.on.value=dim*fl;A.burn();
    man?.frame(dt,{wake:awake,caught,end,A});
    /* ---- effects ---- */fx.begin();word.begin();spark.begin();const r=G.cam.rotation;for(let i=cards.length-1;i>=0;i--){const p=cards[i];p.age+=dt;if(p.age>=p.life){cards.splice(i,1);continue}fx.put(p.x,p.y,p.z+.02,p.w,p.w,r.x,r.y,p.k,p.age/p.life,p.seed,p.a,p.c)}
    for(let i=runs.length-1;i>=0;i--){const p=runs[i];p.age+=dt/.62;if(p.age>=1){runs.splice(i,1);continue}const k=p.age*p.age*(3-2*p.age),y0=p.p.y,y1=(mirror.sill+mirror.top)/2;Q.set(p.p.x*(1-k)+Math.sin(p.age*9+p.s*6)*.05*(1-k),y0+(y1-y0)*k+.10*Math.sin(k*3.14),p.p.z+(mirror.z+.03-p.p.z)*k+.26*Math.sin(k*3.14));const s=(.20-.10*k)*Math.min(1,p.age*8);fx.put(Q.x,Q.y,Q.z,s,s*1.3,r.x,r.y,3,0,p.s,1.1*(1-k*k*.7),p.c);if(R()<.7)bit(Q,{vx:rnd(-.1,.1),vy:rnd(-.1,.1),g:0,c:p.c.map(v=>v*.5),life:.4,size:.03})}

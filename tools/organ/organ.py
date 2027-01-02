@@ -39,7 +39,7 @@ class Organ(Ride):
             for v in t:x,y=np.interp(v,L,p[:,0]),np.interp(v,L,p[:,1]);m=np.array([np.interp(v,L,n[:,0]),np.interp(v,L,n[:,1])])*.017;s.add(mat,put(b,x+m[0],y+m[1],s.mz+.020,R.uniform(0,6),k=bead));s.beads.append([round(float(x+m[0]),4),round(float(y+m[1]),4),round(s.mz+.020,4)])
 def slab(f,nu,nv,uv=(2.4,1.2),tone=-.3):
     """a sheet: f(u, v) gives points for u, v from 0 to 1"""
-    v,u=np.meshgrid(np.linspace(0,1,nv+1),np.linspace(0,1,nu+1),indexing='ij');u=u.ravel();v=v.ravel();P=f(u,v);e=1e-3;N=unit(np.cross(f(u+e,v)-f(u-e,v),f(u,v+e)-f(u,v-e)));return P,N,np.c_[P[:,0],P[:,1]+P[:,2]]/uv+R.random(2),np.full(len(P),tone),outward(P,N,grid(nu,nv))
+    v,u=np.meshgrid(np.linspace(0,1,nv+1),np.linspace(0,1,nu+1),indexing='ij');u=u.ravel();v=v.ravel();P=f(u,v);e=1e-3;N=unit(np.cross(f(u+e,v)-f(u-e,v),f(u,v+e)-f(u,v-e)));return P,N,(np.c_[P[:,2],P[:,1]] if np.ptp(P[:,0])<1e-6 else np.c_[P[:,0],P[:,1]+P[:,2]])/uv+R.random(2),np.full(len(P),tone),outward(P,N,grid(nu,nv))
 def front(s):
     """everything in front of you"""
     a=np.array([0,RING[0],RING[1]]);b=np.array([0,SKULL[0],SKULL[1]]);d=(b-a)/np.linalg.norm(b-a);n=np.array([0,-d[2],d[1]]);L=np.linalg.norm(b-a);s.path=dict(a=a[1:].tolist(),b=b[1:].tolist())
@@ -74,7 +74,7 @@ def front(s):
             for j in range(3):x=o*(1.24+.115*i) if i>0 else o*1.24;y=1.12+.135*j;s.put_('ivory',kn,x,y,-1.005+.02*((i*7+j*3)%3));s.put_('oak',ks,x,y,-1.005+.02*((i*7+j*3)%3))
     # the case: boards on both sides of the channels, up to the pipes
     for o in(-1,1):
-        s.put_('oak',block(1.30,1.52,.06,.012,(6,6,1),.003,.3,-.45,(2.4,1.2)),o*1.235,1.42,-1.06);s.put_('oak',block(.10,1.60,.16,.014,(1,6,1),.003,.3,-.25,(1.2,2.4),True),o*.645,1.45,-.995)
+        s.put_('oak',block(1.44,2.18,.06,.012,(6,8,1),.003,.3,-.45,(2.4,1.2)),o*1.30,1.09,-1.06);s.put_('oak',block(1.50,.16,.12,.014,(6,1,1),.002,.3,-.3,(2.4,1.2)),o*1.31,.08,-1.02);s.put_('oak',block(.10,1.60,.16,.014,(1,6,1),.003,.3,-.25,(1.2,2.4),True),o*.645,1.45,-.995)
         # panels with a pointed arch in every one of them, and knobs to pull
         for k in range(3):
             cx=o*(1.06+k*.42);s.mz=-1.022;q=np.linspace(0,1,13);h=.34;e=[(cx-.17,1.54),(cx-.17,1.54+h)]+[(cx-.17+.17*u,1.54+h+.15*np.sin(u*np.pi/2)**.8) for u in q[1:]]+[(cx+.17*u,1.54+h+.15*np.cos(u*np.pi/2)**.8) for u in q[1:]]+[(cx+.17,1.54),(cx-.17,1.54)];s.moulding(e,((0,0,.012),(-.022,.004,.006)))
@@ -115,6 +115,12 @@ def front(s):
             s.light_(x+np.cos(w)*q,1.61 if not q else 1.57,z+np.sin(w)*q,R.uniform(.10,.18),2.0)
     # behind it all: the wall of the house
     for x0,x1,y0,y1 in((-5,-1,-.2,6.4),(1,5,-.2,6.4),(-1,1,-.2,2.0),(-1,1,3.85,6.4)):s.add('wall',slab(lambda u,v:np.c_[x0+(x1-x0)*u,y0+(y1-y0)*v,np.full(len(u),-1.95)],int((x1-x0)*4),int((y1-y0)*4),(5.6,2.8),-.5));turn=lambda g,n:(lambda N:(g[0],N,g[2],g[3],outward(g[0],N,g[4])))(g[1]*np.sign((g[1]*n).sum(1))[:,None]);s.add('floor',turn(slab(lambda u,v:np.c_[-3.6+7.2*u,np.zeros(len(u)),-2+5.3*v],30,22,(3.2,3.2),-.4),np.array([0,1.,0])))
+    # a bench, and wood for your feet
+    s.put_('oak',block(1.15,.06,.36,.014,(5,1,2),.003,.35,-.2,(2.4,1.2)),0,.57,1.12);s.put_('red',block(1.02,.05,.30,.022,(8,1,3),.002,0,-.1),0,.615,1.12)
+    for o in(-1,1):s.put_('oak',block(.06,.54,.30,.012,(1,3,2),.003,.35,-.3,(1.2,2.4),True),o*.50,.27,1.12)
+    s.put_('oak',block(.96,.07,.05,.01,(4,1,1),.002,.3,-.35,(2.4,1.2)),0,.20,1.12)
+    for i in range(15):x=(i-7)*.078;s.put_('ebony' if i%7 in(1,3,6) else 'oak',block(.050,.035,.62 if i%7 not in(1,3,6) else .40,.008,(1,1,4),.001,.3,-.2,(1.2,2.4)),x,.10+(.03 if i%7 in(1,3,6) else 0),.28 if i%7 not in(1,3,6) else .12,0,.05)
+    s.put_('oak',block(1.34,.16,.10,.012,(5,1,1),.002,.3,-.4,(2.4,1.2)),0,.08,-.06)
     # the room you sit in, for whoever looks in at the door: two walls, and beams overhead
     for o in(-1,1):s.add('wall',turn(slab(lambda u,v:np.c_[np.full(len(u),o*3.5),5.7*v,-1.95+5.2*u],22,24,(5.6,2.8),-.45),np.array([-o,0,0.])))
     s.add('oak',turn(slab(lambda u,v:np.c_[-3.6+7.2*u,np.full(len(u),5.6),-2+5.3*v],16,12,(2.4,1.2),-.7),np.array([0,-1.,0])))

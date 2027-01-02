@@ -1,6 +1,6 @@
 // The Organ without any drawing or sound: the pieces on the music stand, which note comes down to which key, when you hit it, and who wakes up.
 // A piece is text: 'A4:1.5 G#4:.5 A4 | …', a note and how many beats it lasts; R is a rest, D4+F4 sounds together, and a bar line is only there to check the sum.
-const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},clamp=(x,a,b)=>x<a?a:x>b?b:x;
+const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 export const midi=n=>{const[,a,b,o]=n.match(/^([A-G])([#b]?)(\d)$/);return{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[a]+(b==='#'?1:b==='b'?-1:0)+12*(+o+1)};
 /** text to [{b: after how many beats, d: how long, m: [pitches]}] */
 export function voice(t){const o=[];let b=0;for(const w of t.replace(/\|/g,' ').trim().split(/\s+/)){const[p,l]=w.split(':'),d=+(l||1);if(p!=='R')o.push({b,d,m:p.split('+').map(midi)});b+=d}return Object.assign(o,{beats:b})}
