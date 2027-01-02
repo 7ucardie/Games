@@ -1,6 +1,7 @@
 /* The Organ: the score, what to do, and the music book */
 body:not(.touchy) .touch,.touchy .keys{display:none}
 #panel{display:none!important}
+#title .row+p{margin-top:14px;color:#ffdfa8}
 @media(min-aspect-ratio:21/20){#title{background:linear-gradient(90deg,#04050af2 12%,#04050ab0 32%,#04050a00 54%)}}
 @media(max-aspect-ratio:21/20){#title{background:linear-gradient(#04050a00 40%,#04050ad8 54%,#04050af2 68%)}}
 #stat{gap:2px 12px;font-variant-numeric:tabular-nums}#stat .score{font-size:24px;min-width:3.4em}#stat small{min-width:5.6em}#stat .x2{color:#ffd58a}#stat .x3{color:#ffb45e}#stat .x4{color:#ff8a4a}
@@ -18,7 +19,10 @@ body:not(.touchy) .touch,.touchy .keys{display:none}
 /* after the music */
 #over.end>div{width:min(400px,100%);padding:16px 18px 18px;gap:10px}#over.end h2{font-size:27px;text-align:center}#over .big{display:flex;gap:14px;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;padding-top:8px}#over .big b{font:700 42px/1 var(--head)}#over .big span:last-child:not(.stars){font-size:19px}#over .big .stars{gap:9px;align-items:flex-end}#over .big .stars i{width:13px;height:26px}#over .big .stars i.on:before{width:13px;height:20px;top:-17px}#over .good{color:var(--good)}#over .bad{color:var(--bad)}#over .won{text-align:center;color:#ffdfa8}#over .quote{font-style:italic;color:#e8d9b8;text-align:center}#over .quote:before{content:"\201C"}#over .quote:after{content:"\201D"}#over.end>div>.dim{text-align:center}
 #over table{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}#over td{padding:3px 0;border-top:1px solid #ffffff14}#over td+td{text-align:right}#over tr:first-child td{border-top:0}
-#over .late{align-items:center;gap:8px}#over .late span{margin-right:auto}#over .late b{min-width:6.6em;text-align:center;font-variant-numeric:tabular-nums}#over .late .ic{width:46px;padding:0;font-size:22px}#over .fix{display:grid;gap:8px;justify-items:center}#over .fix button{min-height:40px;padding:6px 14px;font-size:15px}
+#over .late{align-items:center;gap:8px;flex-wrap:nowrap}#over .late span{margin-right:auto}#over .late b{min-width:5.6em;white-space:nowrap;font-size:16px;text-align:center;font-variant-numeric:tabular-nums}#over .late .ic{width:46px;padding:0;font-size:22px}#over .fix{display:grid;gap:8px;justify-items:center}#over .fix button{min-height:40px;padding:6px 14px;font-size:15px}
 @media(min-aspect-ratio:21/20){#say{top:72px}}
-@media(orientation:landscape) and (max-height:520px){#tell{display:none}#say{left:50%;max-width:70vw}#over.pick>div{width:min(760px,100%)}.book{grid-template-columns:repeat(3,1fr)}.book button{min-height:78px;padding:6px 9px}#over.end>div{width:min(640px,100%);grid-template-columns:1fr 1fr;column-gap:22px}#over.end h2,#over.end>div>p,#over.end>div>.row{grid-column:1}#over.end table{grid-column:2;grid-row:1/6}}
+@media(orientation:landscape) and (max-height:520px){#tell{display:none}#say{left:50%;max-width:70vw}#title>div{max-width:min(400px,50vw)}#title h1{margin-bottom:8px}#title p,#title dl{font-size:15px;margin-bottom:10px;margin-top:0}
+#over{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}#over>div{gap:8px;padding:12px 16px}#over h2,#over.pick h2,#over.end h2{font-size:22px}#over button,#over .btn{min-height:40px;padding:6px 12px;font-size:15px}#over p{font-size:15px;line-height:1.3}#over>div>.dim{display:none}
+#over.pick>div{width:min(760px,100%);padding:10px 14px;gap:7px}.book{grid-template-columns:repeat(3,1fr);gap:6px}.book button{min-height:74px;padding:6px 9px}.book small,.book em{font-size:12.5px}.book .stars{margin-top:9px}
+#over.end>div{width:min(640px,100%);padding:12px 16px;grid-template-columns:1fr 1fr;column-gap:22px}#over.end h2,#over.end>div>p,#over.end>div>.row{grid-column:1}#over.end table{grid-column:2;grid-row:1/7;font-size:15px}#over .big b{font-size:32px}}
 @media(min-width:900px) and (min-height:521px){.book{grid-template-columns:repeat(3,1fr)}#over.pick>div{width:min(720px,100%)}}

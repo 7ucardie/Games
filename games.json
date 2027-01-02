@@ -110,6 +110,7 @@
     "color": "#e8b25a",
     "image": "lobby/img/the-organ.jpg",
     "door": "upper-right",
+    "unit": ["candle", "candles"],
     "room": {"w": 7, "h": 5.6, "d": 4.8, "from": 3, "angle": 54}
   },
   {
