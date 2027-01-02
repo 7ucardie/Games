@@ -39,7 +39,7 @@ def tone(x,near=None,struck=False):
     x=x if x.ndim==1 else x.mean(1);i=int(np.argmax(np.abs(x)));y=x[i+int(.05*SR):i+int(.75*SR)];y=y*np.hanning(len(y));n=1<<17;F=np.abs(np.fft.rfft(y,n));f=np.fft.rfftfreq(n,1/SR);lo=np.searchsorted(f,24)
     if struck:k=lo+np.argmax(F[lo:]*np.minimum(1,f[lo:]/90));p=f[k]
     else:
-        c=np.fft.irfft(F**1.2,n);a,b=int(SR/2100),int(SR/26);k=a+np.argmax(c[a:b]*(1-.12*np.log2(np.arange(a,b)/a)/6));k0,k1,k2=c[k-1],c[k],c[k+1];p=SR/(k+.5*(k0-k2)/(k0-2*k1+k2+1e-12))
+        c=np.fft.irfft(F**1.2,n);a,b=int(SR/2100),int(SR/26);k=a+np.argmax(c[a:b]*(1-.12*np.log2(np.arange(a,b)/a)/6));k0,k1,k2=c[k-1],c[k],c[k+1];p=SR/max(1.,k+.5*(k0-k2)/(k0-2*k1+k2+1e-12))
     m=69+12*np.log2(p/440)
     if near is not None:m=m-12*np.round((m-near)/12) if not struck else m
     return float(m)
@@ -65,6 +65,34 @@ class Inst:
         m=midi(m);w=vel*(s.nv-1);c=sorted(range(len(s.n)),key=lambda i:abs(s.n[i][0]-m)+2.5*abs(s.n[i][1]-w)+(0 if s.n[i][0]<=m else .4));b=s.n[c[0]];c=[i for i in c[:8] if s.n[i][0]==b[0] and s.n[i][1]==b[1]];k=(b[0],b[1]);s.rr[k]=s.rr.get(k,-1)+1;x,p=s.sample(c[s.rr[k]%len(c)]);y=tape(x[:int((dur+rel+.1)*SR*2**((m-p)/12))+400],2**((m-p)/12));n=int((dur+rel)*SR);y=y[:n].copy();r=min(len(y),int(rel*SR))
         if r:y[-r:]*=(np.cos(np.linspace(0,np.pi/2,r))**1.5)[:,None]
         return y*(.25+.75*vel)
+_I={}
+def inst(k):
+    """the instruments that are used more than once"""
+    if k not in _I:
+        W=VSCO+'Woodwinds/';S_=VSCO+'Strings/';_I[k]={'thumb':lambda:Inst(VCSL+'Idiophones/Plucked Idiophones/Kalimba, Kenya',octave=1),'glock':lambda:Inst(VCSL+'Idiophones/Struck Idiophones/Glockenspiel',vel=('soft','medium','loud'),struck=True,octave=1),
+         'organ':lambda:Inst(VCSL+'Aerophones/Edge-blown Aerophones/Pipe Organ/Loud',octave=ORG),'organ-soft':lambda:Inst(VCSL+'Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet',octave=ORG),'pedal':lambda:Inst(VCSL+'Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal',octave=ORG),
+         'flute':lambda:Inst(W+'Flute/susvib',octave=1),'oboe':lambda:Inst(W+'Oboe/Vib',octave=1),'clarinet':lambda:Inst(W+'Clarinet/susLong',octave=1),'bassoon':lambda:Inst(W+'Bassoon/vib',octave=1),
+         'violins':lambda:Inst(S_+'Violin Section/susVib',vel=('v1','v2'),octave=1),'violas':lambda:Inst(S_+'Viola Section/susvib',vel=('v1','v2'),octave=1),'cellos':lambda:Inst(S_+'Cello Section/susvib',vel=('v1','v3'),octave=1),'violin':lambda:Inst(S_+'Solo Violin/Arco Vib',vel=('_p','_f')),
+         'pizz-high':lambda:Inst(S_+'Violin Section/Pizz',vel=('v1','v2'),octave=1),'pizz-mid':lambda:Inst(S_+'Viola Section/pizz',vel=('v1','v2'),octave=1),'pizz-low':lambda:Inst(S_+'Cello Section/pizzT',vel=('v1','v2','v3'),octave=1),'bass':lambda:Inst(S_+'Solo Contrabass/Pizz',vel=('v1','v3'),octave=1),
+         'harp':lambda:Inst(VCSL+'Chordophones/Composite Chordophones/Concert Harp',vel=('_p','_mf','_f')),'harpsi':lambda:Inst(VCSL+'Chordophones/Zithers/Harpsichord, Flemish/Sustains/Low',octave=1)}[k]()
+    return _I[k]
+ORG=1
+def comb(n,v=.7,dur=2.2):
+    """one tooth of a steel comb in a music box: a thumb piano, played so fast that it becomes small, and the shine of a glockenspiel on top"""
+    m=midi(n);a=inst('thumb').note(m,dur,.9,.5,40);g=inst('glock').note(m,dur,.12,.6,40);g=g/peak(g);a=a/peak(a);o=np.zeros((max(len(a),len(g)),2));o[:len(a)]+=band(a,300)*.62;o[:len(g)]+=g*.42;return o*v
+def mixed(*l,sec=None):
+    """(what, when, how loud) laid over each other"""
+    l=[(x if x.ndim==1 else x.mean(1),t,v) for x,t,v in l];o=np.zeros(int((sec or max(t+len(x)/SR for x,t,v in l)+.02)*SR))
+    for x,t,v in l:o=put(o,t,x[:max(0,len(o)-int(t*SR))],v/peak(x))
+    return o
+def heart(k):
+    """two soft blows on a bass drum, pressed until a small speaker can play them too"""
+    b,c=[load(VCSL+f'Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_pp{i}.wav') for i in(1,2)];y=mixed((fade(band(b[:int(.26*SR)],38,520),.003,.14),0,1.),(fade(band(c[:int(.24*SR)],38,420),.003,.14),.25*k,.70));y=np.tanh(y/peak(y)*3.);return fade(y,.002,.08)
+def strings(notes,sec,kind='Trem',folder='Violin Section',bend=0.,octave=1):
+    I=Inst(VSCO+'Strings/'+folder+'/'+kind,vel=('v1','v2','v3'),octave=octave);o=np.zeros((int(sec*SR),2))
+    for i,m in enumerate(notes):y=I.note(m,sec-.2,.9,.2);o[:len(y)]+=y[:len(o)]*(.8+.2*np.sin(i*2.1))
+    if bend:n=len(o);t=np.arange(n)/SR;p=np.cumsum(1+bend*np.clip(t/sec,0,1)**2);p=p[p<n-1];i=p.astype(int);f=(p-i)[:,None];o=o[i]*(1-f)+o[i+1]*f
+    return o
 def sheet(text):
     """'B5:2 E6 .:1 [E4 B4]:3' -> [(beat, [notes], beats)]. A dot is a rest"""
     o=[];t=0.

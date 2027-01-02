@@ -80,7 +80,14 @@ def wet(x,ir,mix=.25,pre=0.,tail=True):
     """a sound in that room. mix = how much of the room you hear beside the sound itself"""
     d=x if x.ndim==2 else np.stack([x,x],1);y=np.stack([fftconvolve(d[:,k],ir[:,k]) for k in(0,1)],1);p=int(pre*SR);o=np.zeros((len(y)+p,2));o[:len(d)]+=d;o[p:p+len(y)]+=y*mix*rms(d)/max(rms(y[:len(d)]),1e-9);return o if tail else o[:len(d)]
 ROOMS={'nursery':dict(size=(4.4,5.4,2.7),absorb=(.20,.26,.50),seconds=.9),'hall':dict(size=(11,16,6.5),src=(5,11,1.6),mic=(5.6,5,1.7),absorb=(.10,.13,.34),seconds=2.6),'crypt':dict(size=(5,7,4.2),src=(2.4,5,1.5),mic=(2.7,2,1.6),absorb=(.05,.07,.20),seconds=2.6),'cellar':dict(size=(6,9,2.6),src=(3,7,1.2),mic=(3.2,2.5,1.6),absorb=(.07,.10,.28),seconds=1.8),'room':dict(size=(5,6,3),absorb=(.24,.32,.56),seconds=.8),'outside':dict(size=(40,60,30),src=(20,35,1.5),mic=(21,25,1.7),absorb=(.55,.62,.85),seconds=1.2)}
+def vault(size,absorb,seconds=2.4,seed=1,**o):
+    """a big room of stone. The mirrors only reach so far; after that the tail goes on as loud as they left it, and every height dies out in its own time"""
+    n=int(seconds*SR);y=room(size,absorb=absorb,seconds=min(seconds,.9),seed=seed,**o);y=np.concatenate([y,np.zeros((max(0,n-len(y)),2))])[:n];V=np.prod(size);F=2*(size[0]*size[1]+size[0]*size[2]+size[1]*size[2]);t1=min(.30,.75*22*min(size)/343);i1=int(t1*SR);t=np.arange(n)/SR;R=np.random.default_rng(seed+5);out=np.zeros((n,2));turn_=np.clip((t-t1*.7)/(t1*.3),0,1)[:,None]
+    for (lo,hi),a in zip([(None,500),(500,3000),(3000,None)],absorb):
+        x=band(y,lo,hi,1);z=band(R.normal(0,1,(n,2)),lo,hi,1);z/=rms(z);rt=max(.2,.161*V/(F*-np.log(1-a)+.008*V*(lo or 300)/1000));g=rms(x[int(i1*.72):i1]);z*=np.exp(-6.9*(t-t1*.86)/rt)[:,None]*g;out+=x*np.sqrt(1-turn_)+z*np.sqrt(turn_)
+    return out/np.sqrt((out**2).sum(0).mean())
+VAULTS={'vault':dict(size=(6.2,10,5.2),absorb=(.095,.095,.20),seconds=2.0,src=(2.6,7.5,1.3),mic=(3.3,2.6,1.7))}
 _R={}
 def place(name):
-    if name not in _R:_R[name]=room(**ROOMS[name])
+    if name not in _R:_R[name]=vault(**VAULTS[name]) if name in VAULTS else room(**ROOMS[name])
     return _R[name]
