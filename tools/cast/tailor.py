@@ -47,7 +47,7 @@ class Fig:
         """col, mat: one value or one per point. mat = roughness, metal, glow. two: thin cloth that you also see from the inside"""
         P=np.asarray(P,float);T=geo.tris(np.asarray(F)) if np.asarray(F).shape[1]==4 else np.asarray(F)
         if flip:T=T[:,::-1]
-        n=len(P);C=np.broadcast_to(np.asarray(col,float),(n,3)).copy();M=np.broadcast_to(np.asarray(mat,float),(n,3)).copy();W=s.solid(n,bone) if bone else(s.near(P) if W is None else W);assert len(W)==n,(len(W),n);N=geo.normals(P,T)
+        n=len(P);W,bone=(np.repeat(np.asarray(bone.w)[None],n,0),None) if hasattr(bone,'w') else (W,bone);C=np.broadcast_to(np.asarray(col,float),(n,3)).copy();M=np.broadcast_to(np.asarray(mat,float),(n,3)).copy();W=s.solid(n,bone) if bone else(s.near(P) if W is None else W);assert len(W)==n,(len(W),n);N=geo.normals(P,T)
         if not sm:P=P[T].reshape(-1,3);C=C[T].reshape(-1,3);M=M[T].reshape(-1,3);W=W[T].reshape(-1,W.shape[1]);T=np.arange(len(P)).reshape(-1,3);N=geo.normals(P,T)
         if two is not False:
             # thin cloth is one layer; the game paints the inside: darker (.02), or in the colour of the lining (.04)
@@ -125,7 +125,7 @@ class Fig:
     # ---------- the end: light in the folds, and out ----------
     def done(s,out,name,tris,scale=.1,extra={}):
         from embreex import rtcore_scene as rs;from embreex.mesh_construction import TriangleMesh
-        P=np.concatenate([p[0] for p in s.parts]);o=np.cumsum([0]+[len(p[0]) for p in s.parts]);s.parts=[p for p in s.parts];T=np.concatenate([p[1]+o[i] for i,p in enumerate(s.parts)]);keep=np.concatenate([np.full(len(p[1]),1-p[6]) for p in s.parts]);N,C,M,W=[np.concatenate([p[k] for p in s.parts]) for k in(2,3,4,5)];sc=rs.EmbreeScene();TriangleMesh(sc,P[T].astype(np.float32));g=np.array([[[-60,-.02,-60],[60,-.02,-60],[60,-.02,60]],[[-60,-.02,-60],[60,-.02,60],[-60,-.02,60]]],np.float32);TriangleMesh(sc,g);R=np.random.default_rng(1);a=np.zeros(len(P));w=np.zeros(len(P))
+        P=np.concatenate([p[0] for p in s.parts]);o=np.cumsum([0]+[len(p[0]) for p in s.parts]);s.parts=[p for p in s.parts];T=np.concatenate([p[1]+o[i] for i,p in enumerate(s.parts)]);keep=np.concatenate([np.full(len(p[1]),1-p[6]) for p in s.parts]);N,C,M,W=[np.concatenate([p[k] for p in s.parts]) for k in(2,3,4,5)];sc=rs.EmbreeScene();TriangleMesh(sc,P[T].astype(np.float32));[TriangleMesh(sc,q.astype(np.float32)) for q in getattr(s,'also',[])];s.air=sc;g=np.array([[[-60,-.02,-60],[60,-.02,-60],[60,-.02,60]],[[-60,-.02,-60],[60,-.02,60],[-60,-.02,60]]],np.float32);TriangleMesh(sc,g);R=np.random.default_rng(1);a=np.zeros(len(P));w=np.zeros(len(P))
         for d in R.normal(size=(72,3)):
             d/=np.linalg.norm(d);c=N@d;k=np.where(c<0,-1,1)[:,None];dd=d*k;c=np.abs(c);h=sc.run((P+N*.03+dd*.01).astype(np.float32),dd.astype(np.float32),query='DISTANCE');h=np.where(np.isfinite(h)&(h>0)&(h<4.5),h/4.5,1.);a+=c*np.sqrt(h);w+=c
         if not hasattr(s,'nm'): # the ankle bends softly: from foot to shin over a hand's breadth

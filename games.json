@@ -95,6 +95,16 @@
     "room": {"w": 6, "h": 4.4, "d": 4.6, "from": 2.6, "angle": 50, "table": [1.25, 1.88]}
   },
   {
+    "folder": "the-dolls-house",
+    "name": "The Doll's House",
+    "text": "Furnish the doll's house the way the note says. But the dolls in the nursery only move when you are not looking, and you cannot look everywhere at once.",
+    "color": "#e08a80",
+    "image": "lobby/img/the-dolls-house.jpg",
+    "door": "upper-left",
+    "unit": ["button", "buttons"],
+    "room": {"w": 5, "h": 2.6, "d": 4.6, "from": 2.6, "angle": 50}
+  },
+  {
     "folder": "the-last-seance",
     "name": "The Last Séance",
     "text": "Question a murdered spirit with a glass on a letter board. It lies about one thing only.",
