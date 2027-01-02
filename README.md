@@ -44,6 +44,7 @@
 | The Clockmaker | `the-clockmaker` | [Start](https://games.evandervecht.nl/the-clockmaker/) |
 | The Night Porter (upstairs, left wing) | `the-night-porter` | [Start](https://games.evandervecht.nl/the-night-porter/) |
 | The Count's Chess (upstairs, left wing) | `the-counts-chess` | [Start](https://games.evandervecht.nl/the-counts-chess/) |
+| The Doll's House (upstairs, left wing) | `the-dolls-house` | [Start](https://games.evandervecht.nl/the-dolls-house/) |
 | The Last Séance (upstairs, right wing) | `the-last-seance` | [Start](https://games.evandervecht.nl/the-last-seance/) |
 | The Organ (upstairs, right wing) | `the-organ` | [Start](https://games.evandervecht.nl/the-organ/) |
 | The Crow Keeper (garden) | `the-crow-keeper` | [Start](https://games.evandervecht.nl/the-crow-keeper/) |
@@ -166,6 +167,17 @@ A church organ that you play in time with the music, with somebody asleep behind
 
 `tools/organ/make.sh` makes what you see and hear. `organ.py` builds the organ, the keys and the hall with the light of every candle, `sound.py` works out the wind, the footsteps and the bellows, and `tools/voice.py organ` lets the butler whisper and everybody snore.
 
+### The Doll's House
+
+A small puzzle in a room full of dolls. A note says how the doll's house has to be furnished, and as long as you look at the house, the dolls in the nursery come closer behind your back. Look at somebody for a second (`STARE`) and they give up, for a while (`REST`). Look away too soon and they only stand still for that moment. In the attic stands the nursery once more, very small: there you see where everybody is, until somebody puts out the light.
+
+- `rules.js` knows everything and draws nothing, so a robot can play it. Six rooms, nine things (`ITEMS`), and rules such as "directly above", "on different sides" and "higher than" (`RULE`). `puzzle` picks a house first, and then adds rules until only that one house is left, so there is always exactly one answer. `HOUSES` has the ten nights: how many things, which dolls and how long they need for the way to you. After that there is a new house every night. `DOLLS` says from which side everybody comes and how fast. Later on somebody moves your furniture (`move`), or the light in the attic goes out (`dark`).
+- `guest.js` has every doll in seven poses, one for every step. Nobody ever sees them move, so there is no walking: only the eyes, the eyelids and the head follow you. The bear has fur, drawn in eight thin layers on top of each other.
+- `stage.js` is the furniture, the dolls and their small twins in the attic, and where you look. `look.js` lights everybody with the same three candles that the room was lit with beforehand, and lets them throw a shadow.
+- `sounds.js` puts every sound on the side where it comes from. With headphones you know who is coming, and the music box slows down when somebody is very close.
+
+`tools/dolls/make.sh` makes what you see and hear. `faces.py` makes porcelain heads from real proportions, with eyes of glass, and breaks one of them; `cast.py` gives them a body (`body.py`) and dresses them; `things.py` is the furniture; `nursery.py` builds the nursery, the doll's house and the small nursery, with the light of every candle and the moon; and `sound.py` works out the music box, the footsteps and the rest. `tools/voice.py dolls` lets a child whisper.
+
 ### The Count's Chess
 
 `rules.js` holds the classic rules and `house.js` the house rules. Neither draws anything, so scripts can play them against each other. The hearts, blows and powers of the pieces are short lists at the top of `house.js`; how strong each opponent plays is in `RIVALS` (classic) and `LEVELS` (house rules).
@@ -178,7 +190,7 @@ The five pictures in `lobby/img/family/` hang in the wings, in The Family Portra
 
 ## The voice of the house
 
-The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. What the Count, the butler and the maid say at the chess board comes from the same script (`CHESS`, `BUTLER` and `MAID`), and so do the man with the ropes in The Crypt (`DIGGER`), the man with the loudspeaker at The Spook Ride (`SHOWMAN`), the lady of the railway (`STATION`) and the butler beside The Organ (`HUSH`). Everything without words comes from it too: `tools/voice.py throat` shapes air the way a throat does, for the laugh of the Count, a polite cough, a gasp, a sigh, and for whoever coughs in the pipes of The Cellar Below. The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
+The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. What the Count, the butler and the maid say at the chess board comes from the same script (`CHESS`, `BUTLER` and `MAID`), and so do the man with the ropes in The Crypt (`DIGGER`), the man with the loudspeaker at The Spook Ride (`SHOWMAN`), the lady of the railway (`STATION`), the butler beside The Organ (`HUSH`) and the child in The Doll's House (`CHILD`). Everything without words comes from it too: `tools/voice.py throat` shapes air the way a throat does, for the laugh of the Count, a polite cough, a gasp, a sigh, and for whoever coughs in the pipes of The Cellar Below. The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
 
 ## Change the lobby
 

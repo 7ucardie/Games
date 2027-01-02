@@ -14,6 +14,7 @@ with a growl, a beast one octave below, a whisper around it and a big hall. Just
   python voice.py ride             the man with the loudspeaker at The Spook Ride, and who you meet there
   python voice.py train            the lady of the railway on The Ghost Train
   python voice.py organ            the butler, who whispers while you play The Organ, and how everybody there snores, wakes up and comes for you
+  python voice.py dolls            the child who whispers in The Doll's House
   python voice.py throat           everything without words: a laugh, a cough, a gasp, a sigh, and whoever coughs in The Cellar Below
 
 A new line: add it to LINES, run this, and play it with Geluid.stem('name') in lobby/js/main.js.
@@ -110,7 +111,10 @@ HIT={'mind1':('Do you mind?',.9,0),'mind2':('Excuse me!',.94,0)}
 STATION={'start1':('The train now approaching behind you... does not stop here. Or anywhere.',.96,.22),'start2':('Passengers are reminded to keep their heads down. And on.',.98,.2),'start3':('This service has one wagon... no seats... and one stop.',.98,.12),'near':('Please stand clear... of the train behind you.',1.0,.1),'beam':('That was a beam.',.94,0),'lean':('Passengers are kindly asked to lean.',.98,0),'last':('Next stop, the yard. Please take all your belongings with you. And all your limbs.',1.0,.16),'caught1':('We regret to announce... you.',.92,.25),'caught2':('Passenger number thirteen... has been delayed. Permanently.',.96,.2),'caught3':('Your journey ends here. Thank you for travelling with us.',.98,.2),'out1':('You have arrived. That is unusual.',.95,.24),'out2':('Welcome to the yard. The dead are on your left. And on your right.',.97,.2),'record':('That is the fastest anybody has ever left this house. We try not to take it personally.',1.0,.18)}
 # the butler stands beside The Organ and whispers
 HUSH={'start1':('They have only just fallen asleep. Do play gently.',.88,.2),'start2':('The bellows are full. Whenever you are ready.',.88,.2),'start3':('One wrong note may be forgiven. I would not count on two.',.9,.2),'stir1':('Careful.',.86,0),'stir2':('I believe... somebody is sitting up.',.88,.12),'stir3':('Do not... look round.',.84,.12),'caught1':('Oh dear. I shall fetch a bucket.',.88,.2),'caught2':('That was not in the music, I think.',.88,0),'caught3':('Now nobody will get any sleep.',.88,0),'end1':('Beautiful. Not a soul stirred.',.86,.2),'end2':('They slept through most of it.',.88,0),'end3':('They are still in bed. Let us leave it at that.',.88,.2),'best':('In three hundred years... nobody has played it better.',.86,.2)}
+# the child in the nursery of The Doll's House
+CHILD={'start1':('Will you help me tidy up? Everything... has its own place.',.86,.2),'start2':('The dolls only move... when you are not looking.',.82,.25),'start3':('Do not turn your back on them. Oh. You have to.',.86,.35),'near1':('She is right beside you.',.80,0),'near2':('Do not breathe.',.78,0),'moved1':('I did not do that. Did you?',.84,.35),'dark1':('Who put out the light?',.82,0),'win1':('It looks just like home.',.84,0),'win2':('Now they have a place to live. And so do you.',.84,.35),'win3':('They like it. They want you to stay.',.82,.35),'caught1':('Now you have to stay... with us.',.80,.25),'caught2':('Now sit still. Dolls do not move.',.80,.4),'caught3':('You will like it here. Everybody does. After a while.',.82,.35)}
 KINDS={
+ 'child':({'bf_lily':.55,'bf_emma':.25,'af_nicole':.2},{'hz':312,'formant':1.19,'beast':0,'growl':0,'whisper':.46,'span':1.05,'wet':.24,'hall':1.1}),
  'hush':({'bm_george':.6,'bm_fable':.4},{'hz':92,'formant':.96,'beast':0,'growl':.04,'whisper':.95,'span':.8,'wet':.26,'hall':1.8}),
  'station':({'bf_isabella':.45,'bf_emma':.35,'bf_alice':.2},{'hz':200,'formant':1.0,'beast':0,'growl':0,'whisper':.10,'span':1.0,'wet':.10,'hall':1.0}),
  'showman':({'am_fenrir':.4,'bm_fable':.35,'bm_george':.25},{'hz':128,'formant':1.0,'beast':0,'growl':.06,'whisper':.08,'span':1.35,'wet':.12,'hall':1.2}),
@@ -195,7 +199,7 @@ def sleepers(out):
 if __name__=='__main__':
     def record(k,lines,out,names=None,near=False,pre=''):
         """near: at the table, so no breath of the hall first and less echo"""
-        mix,o=KINDS[k]; o={**o,'lead':.1,'swell':0,'tail':1.5,'hall':2.0,'wet':.34,'stretch':1.08 if k=='count' else 1.,**(KINDS[k][1] if k in('digger','showman','station','hush') else {})} if near else o; os.makedirs(out,exist_ok=True)
+        mix,o=KINDS[k]; o={**o,'lead':.1,'swell':0,'tail':1.5,'hall':2.0,'wet':.34,'stretch':1.08 if k=='count' else 1.,**(KINDS[k][1] if k in('digger','showman','station','hush','child') else {})} if near else o; os.makedirs(out,exist_ok=True)
         for n in names or lines:
             if n in lines: t,v,g=lines[n]; a,sr=speak([(t,v,0)],mix); a=wider(a,sr,g); y=horror(a,sr,o); y=tin(y) if k=='showman' else tannoy(y) if k=='station' else y; sf.write('line.wav',y,SR); os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame {"-ac 1 -q:a 5" if near else "-q:a 4"} {out}/{pre}{n}.mp3'); os.remove('line.wav'); print(k,n,'%.1f s'%(len(y)/SR))
     k=sys.argv[1]; names=sys.argv[2].split(',') if len(sys.argv)>2 else None
@@ -207,6 +211,7 @@ if __name__=='__main__':
     elif k=='organ':
         record('hush',HUSH,root+'/the-organ/voice',names,True)
         if not names or 'sleepers' in names: sleepers(root+'/the-organ/sound')
+    elif k=='dolls': record('child',CHILD,root+'/the-dolls-house/voice',names,True)
     elif k=='train': record('station',STATION,root+'/the-ghost-train/voice',names,True)
     elif k!='chess': record(k,LINES,OUT,names)
     else:

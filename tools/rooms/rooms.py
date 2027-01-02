@@ -14,6 +14,8 @@ HOW={
  'the-counts-chess':dict(m=1/.085,floor=-.62-.75/.085,door=13.3+1.25/.085,size=1024),
  'can-we-fix-this':dict(m=1/.16,floor=-.80/.16,door=9+1.1/.16,size=1024,get="({r:IIDY_VIEW.renderer,scene:IIDY_VIEW.scene})",ready="window.IIDY_VIEW&&!document.getElementById('load')"),
  'the-organ':dict(door=2.85,wait=2500,js='0'),
+ # without the wall with the door, and with everybody on their way to you
+ 'the-dolls-house':dict(door=2.65,wait=4500,js="(async()=>{const S=DOLLS.S;await S.invite(['clara','jester','soldier','bear','baby','twin']);for(const k in S.A.parts)if(/2@|(paper|cream|gold|wax|iron)@back/.test(k))S.A.parts[k].visible=false;S.LAMP.uC.value[2].set(.3,1.5,3.6,11);S.free={eye:[0,1.68,5.2],aim:[0,1.68,-4],w:3,h:3};const V=S.EYE.constructor,e=new V(0,1.5,5);for(const[k,x,z,s,g]of[['clara',-.62,-.35,3,1],['twin',.62,-.10,1,-1],['soldier',1.30,-.62,1,1],['bear',1.66,.72,2,1],['jester',-1.55,.55,1,-1],['baby',.05,.95,2,1]])S.have[k].set(x,z,Math.atan2(e.x-x,e.z-z),s,g,e);S.dirty=true})()"),
  'is-it-dead-yet':dict(floor=-.86,door=3.4,get="({r:spel.view.renderer,scene:spel.view.scene})",ready="window.spel&&spel.view&&spel.view.renderer"),
 }
 SHOOT="""async([get,e,a,f,S,raw])=>{const{r,scene}=eval(get),T=await import('three'),{Post}=await import('/ROOMS/post.js');r.domElement.className='me';r.setPixelRatio(1);r.setSize(S,S,false);

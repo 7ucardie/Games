@@ -21,7 +21,7 @@ The browser entry is called `haunted-house`. Rules for every game:
 
 - `best` holds one whole number per game folder. Higher is better.
 - A race against the clock counts down: `best` is `clock` (in `games.json`, in thousandths of a second) minus the time. The lobby turns it back into a time.
-- `unit` in `games.json` says what is counted, one and more than one: `["candle", "candles"]` for The Organ. Without it the lobby shows just the number.
+- `unit` in `games.json` says what is counted, one and more than one: `["candle", "candles"]` for The Organ, `["button", "buttons"]` for The Doll's House. Without it the lobby shows just the number.
 - A list holds at most 200 things when it travels to another device. Longer ones go in boxes: The Ghost Train keeps its record as lists of 100 numbers.
 - `save` holds whatever else a game wants to remember for this player, one block per game folder. The Garden Nights keeps its candle stubs, bought tools, open nights, gear, chosen character and picture settings there.
 - A saved game that is still going on gets its own entry: `<folder>-save@<name>`. Without a name it is `<folder>-save`.
