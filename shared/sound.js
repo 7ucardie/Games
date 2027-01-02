@@ -1,5 +1,5 @@
-// One set of sounds for every game in the house. Everything is synthesized. Silence is the default; a gust of wind passes now and then.
-let c,m,nb,wind,ear,ring,now;const R=Math.random,lines={},tapes={};
+// One set of sounds for every game in the house. Games bring their own recordings (pack, loop, line); what is made here on the spot is for the small things. Silence is the default; a gust of wind passes now and then.
+let c,m,nb,wind,ear,ring,now,hall;const R=Math.random,lines={},tapes={},packs={};
 export const Snd={on:true,
  start(){if(c){if(c.state!=='running')c.resume().catch(()=>{});return}const K=window.AudioContext||window.webkitAudioContext;if(!K)return;c=new K();m=c.createGain();m.gain.value=Snd.on?.8*Snd.volume:0;const l=c.createDynamicsCompressor();m.connect(l).connect(c.destination);
   nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
@@ -15,6 +15,14 @@ export const Snd={on:true,
  async sample(u,{v=1,pan=0,rate=1}={}){if(!c||!Snd.on)return;const b=await Snd.ready(u);if(!b)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g).connect(Snd.out(pan));s.start()},
  /** a recording that goes round and round, from its first tenth of a second and `period` seconds long. turn(how loud, how fast) */
  async loop(u,period){const b=c&&await Snd.ready(u);if(!b)return null;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;s.loopStart=.1;s.loopEnd=.1+period;g.gain.value=0;s.connect(g).connect(m);s.start(0,.1);return{turn(v,r){g.gain.setTargetAtTime(v,c.currentTime,.07);s.playbackRate.setTargetAtTime(r,c.currentTime,.07)}}},
+ /** many short recordings in one file, with a list of where each one is (tools/sound/pack.py): <u>.mp3 and <u>.json. Every sound has several versions, and no version comes twice in a row. In front there is a click, because not every browser unpacks an mp3 from the same place */
+ pack(u){return packs[u]??=(()=>{const q=new URL(import.meta.url).search||'',P={map:null,buf:null,last:{},shift:0,
+  fetch(){return P.got??=Promise.all([fetch(u+'.json'+q).then(r=>r.json()),Snd.fetchLine(u+'.mp3')]).then(([m,a])=>{if(!a)throw 0;P.map=m;return a}).catch(()=>{P.got=null;return null})},
+  ready(){return P.buf?Promise.resolve(P):P.busy??=P.fetch().then(a=>a&&c?c.decodeAudioData(a.slice(0)):null).catch(()=>null).then(b=>{P.busy=null;if(!b)return P;const d=b.getChannelData(0);let i=0,m=0;for(let k=b.sampleRate*.13|0;k--;){const v=Math.abs(d[k]);if(v>m){m=v;i=k}}P.shift=i/b.sampleRate-.05;P.buf=b;return P})},
+  /** v = how loud, rate = how fast, spread = how much that may differ, pan = what place() gives, wet = how much of the room you hear, dull = how much is between you and it (0 to 1), n = this version and no other. Gives how long it lasts */
+  play(k,{v=1,rate=1,spread=.03,pan=0,wet=0,dull=0,at=0,n}={}){if(!c||!Snd.on)return 0;if(!P.buf){const t=c.currentTime;P.ready().then(()=>P.buf&&c.currentTime-t<.5&&P.play(k,{v,rate,spread,pan,wet,dull,n}));return 0}const l=P.map[k];if(!l)return 0;let i=n??(l.length>1?R()*(l.length-1)|0:0);if(n===undefined&&l.length>1&&i>=(P.last[k]??-1))i+=P.last[k]===undefined?0:1;P.last[k]=i;const[a,d]=l[i%l.length],r=rate*(1+(R()*2-1)*spread),t=c.currentTime+at,s=c.createBufferSource(),g=c.createGain();s.buffer=P.buf;s.playbackRate.value=r;g.gain.value=v*(.9+R()*.2);let o=s.connect(g);if(dull>.02){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=300+15000*(1-dull)**2.4;o=o.connect(f)}o.connect(Snd.out(pan));if(wet&&hall){const w=c.createGain();w.gain.value=wet;o.connect(w).connect(hall)}s.start(t,Math.max(0,a+P.shift),d);return d/r}};return P})()},
+ /** the answer of a room (tools/sound/air.py): whatever is played with `wet` rings on in it */
+ async room(u,v=1){const a=await Snd.fetchLine(u);if(!a||!c||hall)return;try{const b=await c.decodeAudioData(a.slice(0)),k=c.createConvolver(),g=c.createGain();k.buffer=b;g.gain.value=v;k.connect(g).connect(m);hall=k}catch{}},
  /** for a game that makes its own music: the clock of the sound, and where to put it */
  wires:()=>c&&{c,m},
  loud(){if(!now||!ear)return 0;ear.getFloatTimeDomainData(ring);let s=0;for(const x of ring)s+=x*x;return Math.min(1,Math.sqrt(s/1024)*3.4)},
