@@ -8,7 +8,7 @@
 <script>
 // Every visitor gets matching files after an update: version.txt is never cached, and all code is loaded with ?v=<version>.
 // Changed something in lobby/ ? Raise the number here and in version.txt.
-self.VERSION='21';
+self.VERSION='22';
 fetch('version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():VERSION).then(v=>{v=v.trim();if(/^\d+$/.test(v)&&v!==VERSION&&!location.search.includes('v='+v))location.replace('?v='+v+location.hash)}).catch(()=>{});
 {const q='?v='+VERSION,m={"three":"./lobby/vendor/three.module.min.js","three/addons/":"./lobby/vendor/addons/"};
 for(const f of['main','kit','textures','post','portraits','buiten','foyer','cellar','hal','geluid'])m['./lobby/js/'+f+'.js']='./lobby/js/'+f+'.js'+q;m['./shared/family.js']='./shared/family.js'+q;

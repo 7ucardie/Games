@@ -8,11 +8,15 @@ const meet=(p,q,e=1e-6)=>p.a[0]<q.b[0]-e&&p.b[0]>q.a[0]+e&&p.a[1]<q.b[1]-e&&p.b[
 /** takes box q out of block p: what is left are at most six smaller blocks */
 export function carve(p,q){if(!meet(p,q))return[p];const out=[],a=[...p.a],b=[...p.b];for(const i of[1,0,2]){if(q.a[i]>a[i]+1e-6){const h=[...b];h[i]=q.a[i];out.push({...p,a:[...a],b:h});a[i]=q.a[i]}if(q.b[i]<b[i]-1e-6){const l=[...a];l[i]=q.b[i];out.push({...p,a:l,b:[...b]});b[i]=q.b[i]}}return out}
 /** a cellar starts as solid rock; rooms are cut out of it */
-export class Rock{constructor(a,b){this.solids=[{a,b}];this.panels=[]}
+export class Rock{constructor(a,b){this.solids=[{a,b}];this.panels=[];this.heaps=[]}
  cut(x0,y0,z0,x1,y1,z1){const q={a:[min(x0,x1),min(y0,y1),min(z0,z1)],b:[max(x0,x1),max(y0,y1),max(z0,z1)]};this.solids=this.solids.flatMap(p=>carve(p,q));return this}
  fill(x0,y0,z0,x1,y1,z1,k){this.solids.push({a:[min(x0,x1),min(y0,y1),min(z0,z1)],b:[max(x0,x1),max(y0,y1),max(z0,z1)],...(k?{k}:{})});return this}
+ /** a heap of coal around (x, z) on floor y, rx and rz wide and h high, kept inside box [x0, z0, x1, z1]. The rules walk over it as over small steps; what you see follows the same numbers */
+ heap(x,z,rx,rz,h,y,box,w=.4){const q={at:[x,y,z],rx,rz,h,box};this.heaps.push(q);for(let i=Math.floor((box[0]-x)/w);i*w+x<box[2];i++)for(let j=Math.floor((box[1]-z)/w);j*w+z<box[3];j++){const x0=max(box[0],i*w+x),z0=max(box[1],j*w+z),x1=min(box[2],(i+1)*w+x),z1=min(box[3],(j+1)*w+z),t=high(q,(x0+x1)/2,(z0+z1)/2);if(t>.1&&x1-x0>.02&&z1-z0>.02)this.fill(x0,y,z0,x1,y+t,z1,'coal')}return this}
  /** a slab of moonstone: ax = axis it faces along (0 x, 1 y, 2 z), s = which way (1 or -1), c = where; then the two other axes, low to high */
  moon(ax,s,c,u0,v0,u1,v1){this.panels.push({ax,s,c,lo:[min(u0,u1),min(v0,v1)],hi:[max(u0,u1),max(v0,v1)]});return this}}
+/** how high a heap is at (x, z), above its floor */
+export const high=(q,x,z)=>q.h*max(0,1-hyp((x-q.at[0])/q.rx,(z-q.at[2])/q.rz));
 /** the two axes along a surface that faces along ax */
 export const FLAT=[[2,1],[0,2],[0,1]];
 /** where a line first meets a block. Returns {t, p, ax, s} */
@@ -41,7 +45,7 @@ export class Cellar{
  hollow(){let l=this.room.solids;if(this.linked)for(const p of this.P)l=l.flatMap(q=>carve(q,p.hole));this.solids=l}
  get walls(){const g=this.gates.filter(g=>g.open<.98).map(g=>({a:[g.a[0],g.a[1]+(g.b[1]-g.a[1])*g.open,g.a[2]],b:g.b,k:'gate'}));return g.length?[...this.solids,...g]:this.solids}
  /** can a portal open here? h = where your light hits; look = where you look. Returns the place, or why not */
- spot(i,h,look){if(!h)return{no:'far'};const[U,W]=FLAT[h.ax],q=this.panels.find(p=>p.ax===h.ax&&p.s===h.s&&abs(p.c-h.p[h.ax])<.02&&h.p[U]>p.lo[0]&&h.p[U]<p.hi[0]&&h.p[W]>p.lo[1]&&h.p[W]<p.hi[1]);if(!q)return{no:'stone'};let up;if(h.ax===1){up=abs(look[0])>abs(look[2])?[Math.sign(look[0])||1,0,0]:[0,0,Math.sign(look[2])||-1]}else up=[0,1,0];const e=[abs(up[U])?PH:PW,abs(up[W])?PH:PW].map(v=>v+.03),c=[h.p[U],h.p[W]];for(const k of[0,1]){if(q.hi[k]-q.lo[k]<e[k]*2-.001)return{no:'small'};c[k]=min(q.hi[k]-e[k],max(q.lo[k]+e[k],c[k]))}/* close to the floor it stands on the floor: no doorstep to trip over */if(h.ax!==1&&c[1]-q.lo[1]<PH+.5)c[1]=q.lo[1]+PH;
+ spot(i,h,look){if(!h)return{no:'far'};const[U,W]=FLAT[h.ax],q=this.panels.find(p=>p.ax===h.ax&&p.s===h.s&&abs(p.c-h.p[h.ax])<.02&&h.p[U]>p.lo[0]&&h.p[U]<p.hi[0]&&h.p[W]>p.lo[1]&&h.p[W]<p.hi[1]);if(!q)return{no:'stone'};/* in a floor it lies along your look, or crosswise when that is the only way it fits */const X=[Math.sign(look[0])||1,0,0],Z=[0,0,Math.sign(look[2])||-1],half=u=>[U,W].map(k=>(abs(u[k])?PH:PW)+.03),up=(h.ax!==1?[[0,1,0]]:abs(look[0])>abs(look[2])?[X,Z]:[Z,X]).find(u=>half(u).every((v,k)=>q.hi[k]-q.lo[k]>v*2-.001));if(!up)return{no:'small'};const e=half(up),c=[h.p[U],h.p[W]];for(const k of[0,1]){c[k]=min(q.hi[k]-e[k],max(q.lo[k]+e[k],c[k]))}/* close to the floor it stands on the floor: no doorstep to trip over */if(h.ax!==1&&c[1]-q.lo[1]<PH+.5)c[1]=q.lo[1]+PH;
   const o=this.P[1-i],at=c=>{const p=[0,0,0];p[h.ax]=q.c;p[U]=c[0];p[W]=c[1];return p};if(o.on&&o.n[h.ax]===h.s&&abs(o.p[h.ax]-q.c)<.02){const f=[abs(o.u[U])?PH:PW,abs(o.u[W])?PH:PW],d=[c[0]-o.p[U],c[1]-o.p[W]],n=[e[0]+f[0]+.02,e[1]+f[1]+.02];if(abs(d[0])<n[0]&&abs(d[1])<n[1]){const l=[];for(const k of[0,1])for(const s of[-1,1]){const v=[...c];v[k]=(k?o.p[W]:o.p[U])+s*n[k];if(v[k]>=q.lo[k]+e[k]-.001&&v[k]<=q.hi[k]-e[k]+.001)l.push([abs(v[k]-c[k]),v])}if(!l.length)return{no:'full'};l.sort((a,b)=>a[0]-b[0]);c[0]=l[0][1][0];c[1]=l[0][1][1]}}
   return{p:at(c),n:unit(h.ax,h.s),u:up}}
  /** opens portal i (0 blue, 1 red) where you look */
@@ -58,6 +62,8 @@ export class Cellar{
   o.was=o.ground}
  /** did o go through a portal between p0 and where it is now? */
  pass(o,p0){if(!this.linked)return null;for(const a of this.P){const z0=a.local(p0)[2],l=a.local(o.p);if(z0>=0&&l[2]<0&&z0<3){const k=z0/(z0-l[2]||1),m=a.local(add(p0,sub(o.p,p0),k));if(!a.inside(m,-.02))continue;const b=this.P[1-a.i];o.p=through(a,b,o.p);o.v=turned(a,b,o.v);/* a push, so that nobody falls straight back in */const s=dot(o.v,b.n),need=b.n[1]>.5?5.6:b.n[1]<-.5?.4:1.1;if(s<need)o.v=add(o.v,b.n,need-s);const w=hyp(...o.v);if(w>32)o.v=o.v.map(v=>v*32/w);return{a,b}}}return null}
+ /** falling towards a portal in the floor: a little help to hit it, for you and for what you drop */
+ aid(o,dt){if(!o.ground&&o.v[1]<-3&&this.linked)for(const p of this.P)if(p.n[1]>.5){const d=sub(p.p,o.p);if(d[1]<0&&d[1]>-14&&hyp(d[0],d[2])<2.2){const k=max(3.2,min(6,-1.6*o.v[1]/(1-d[1])))/* hurry when there is little time left */;o.v[0]+=(d[0]*k-o.v[0])*min(1,dt*6.5);o.v[2]+=(d[2]*k-o.v[2])*min(1,dt*6.5)}}}
  /** makes you fit where you just came out: you duck, the eye stays where it is */
  fit(W){const y=this.you;while(y.lo>.24&&this.hits(y,y.p,W))y.lo-=.04;for(let i=0;i<12&&this.hits(y,y.p,W);i++){const p=this.P.find(p=>abs(p.local(y.p)[2])<1.2&&p.inside(p.local(y.p),-.3));if(!p)break;y.p=add(y.p,p.n,.04)}}
  rise_(dt,W){const y=this.you,n=min(EYE-y.lo,dt*5.2);if(n<=0)return;const lo=y.lo;y.lo+=n;if(!this.hits(y,y.p,W))return;y.p[1]+=n;if(this.hits(y,y.p,W)){y.p[1]-=n;y.lo=lo}}
@@ -67,11 +73,10 @@ export class Cellar{
   const w=hyp(m.x,m.z),wx=w>1?m.x/w:m.x,wz=w>1?m.z/w:m.z,h=hyp(y.v[0],y.v[2]);if(y.ground){const slow=h>RUN+.6?16:w>.05?0:46,q=h?max(0,h-slow*dt)/h:0;y.v[0]*=q;y.v[2]*=q;if(w>.05&&h<=RUN+.6){const ax=wx*RUN-y.v[0],az=wz*RUN-y.v[2],l=hyp(ax,az),k=l?min(1,62*dt/l):0;y.v[0]+=ax*k;y.v[2]+=az*k}}
   else if(w>.05){const along=y.v[0]*wx+y.v[2]*wz,room=RUN*min(1,w)-along;if(room>0){const k=min(room,13*dt)/(hyp(wx,wz)||1);y.v[0]+=wx*k;y.v[2]+=wz*k}}
   this.air=y.ground?0:this.air+dt;this.want=m.jump?.12:this.want-dt;if(this.want>0&&this.air<.11&&y.v[1]<=.1){y.v[1]=JUMP;this.want=0;this.air=1;this.ev.push({k:'jump'})}
-  // falling towards a portal in the floor: a little help to hit it
-  if(!y.ground&&y.v[1]<-3&&this.linked)for(const p of this.P)if(p.n[1]>.5){const d=sub(p.p,y.p);if(d[1]<0&&d[1]>-14&&hyp(d[0],d[2])<1.5){y.v[0]+=(d[0]*3.2-y.v[0])*min(1,dt*5);y.v[2]+=(d[2]*3.2-y.v[2])*min(1,dt*5)}}
+   this.aid(y,dt);
   y.v[1]=max(-32,y.v[1]-FALL*dt);const p0=[...y.p];y.rise=0;this.slide(y,dt,W);const g=this.pass(y,p0);if(g){/* what you hold must know at once that you stand on the other side, and look the other way */m={...m,look:turned(g.a,g.b,m.look),yaw:null};if(this.held)this.wrap=this.wrap?null:{a:g.b,b:g.a};this.fit(T(this.walls));this.ev.push({k:'through',a:g.a,b:g.b,me:true})}else this.rise_(dt,W);
   // things: they fall, lie still, and what you carry floats in front of you
-  for(const o of things){const q0=[...o.p],V=[...W0,...things.filter(q=>q!==o).map(q=>({...boxOf(q),thing:q})),...(o===this.held?[]:[{...boxOf(y),me:true}])];if(o===this.held){const d=sub(this.hand(m.look),o.p),l=hyp(...d);this.far=l>1.6?(this.far||0)+dt:0;if(this.far>.5){this.drop();continue}const s=hyp(...d)*16,k=s>14?14/s:1,w=this.wrap?turned(this.wrap.a,this.wrap.b,y.v):y.v;/* towards your hands, and along with you */o.v=d.map((v,i)=>v*16*k+w[i]*.85);o.ry=m.yaw??o.ry}else{o.v[1]=max(-32,o.v[1]-FALL*dt);if(o.was){const s=hyp(o.v[0],o.v[2]),k=s?max(0,s-20*dt)/s:0;o.v[0]*=k;o.v[2]*=k}}
+  for(const o of things){const q0=[...o.p],V=[...W0,...things.filter(q=>q!==o).map(q=>({...boxOf(q),thing:q})),...(o===this.held?[]:[{...boxOf(y),me:true}])];if(o===this.held){const d=sub(this.hand(m.look),o.p),l=hyp(...d);this.far=l>1.6?(this.far||0)+dt:0;if(this.far>.5){this.drop();continue}const s=hyp(...d)*16,k=s>14?14/s:1,w=this.wrap?turned(this.wrap.a,this.wrap.b,y.v):y.v;/* towards your hands, and along with you */o.v=d.map((v,i)=>v*16*k+w[i]*.85);o.ry=m.yaw??o.ry}else{this.aid(o,dt);o.v[1]=max(-32,o.v[1]-FALL*dt);if(o.was){const s=hyp(o.v[0],o.v[2]),k=s?max(0,s-20*dt)/s:0;o.v[0]*=k;o.v[2]*=k}}
    if(o!==this.held&&o.was&&hyp(...o.v)<.3&&!this.linked){/* asleep, as long as something is under it */if(this.hits(o,[o.p[0],o.p[1]-.01,o.p[2]],V)){o.v=[0,0,0];continue}}this.slide(o,dt,V);const g=this.pass(o,q0);if(g){this.ev.push({k:'through',a:g.a,b:g.b,o});if(o===this.held)this.wrap=this.wrap?null:g}
    if(this.wet(o,.3)){if(o===this.held)this.drop();o.p=[...o.home];o.v=[0,0,0];this.ev.push({k:'splash',o,back:true})}}
   // plates and gates

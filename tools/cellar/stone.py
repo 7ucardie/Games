@@ -1,5 +1,5 @@
-"""The surfaces of the cellar, worked out in metres: rubble walls, brick vaults, flagstones, dressed stone, oak, iron, moonstone.
-Every picture repeats without a seam.   python stone.py outdir [wall brick floor trim oak iron moon]
+"""The surfaces of the cellar, worked out in metres: rubble walls, brick vaults, flagstones, dressed stone, oak, iron, moonstone, coal.
+Every picture repeats without a seam.   python stone.py outdir [wall brick floor trim oak iron moon coal]
 <name>.webp = colour, <name>-n.webp = slope to the right, slope up, roughness; <name>.npy = height, for the shape of the wall itself"""
 import sys,os,numpy as np
 from numba import njit,prange
@@ -60,6 +60,17 @@ def planes(ids,dx,dy,C,G):
             i=ids[y,x];b=1e9
             for k in range(C.shape[1]):b=min(b,C[i,k]-G[i,k,0]*dx[y,x]-G[i,k,1]*dy[y,x])
             h[y,x]=b
+    return h
+@njit(parallel=True,fastmath=True)
+def which(ids,dx,dy,C,G):
+    """which of those planes it is"""
+    h=np.zeros(dx.shape,np.int32)
+    for y in prange(dx.shape[0]):
+        for x in range(dx.shape[1]):
+            i=ids[y,x];b=1e9
+            for k in range(C.shape[1]):
+                v=C[i,k]-G[i,k,0]*dx[y,x]-G[i,k,1]*dy[y,x]
+                if v<b:b=v;h[y,x]=k
     return h
 srgb=lambda c:np.where(c<.0031308,c*12.92,1.055*np.clip(c,1e-6,None)**(1/2.4)-.055)
 def save(out,name,s,C,h,rough,size,q=(80,82),k=1.):
@@ -130,5 +141,12 @@ def iron(out):
 def moon(out):
     """moonstone: pale and polished, with long veins. The veins are rough, and that is how the game finds them: they give a little light"""
     s=Tile(2.56,2.56,.0020,71);n=s.noise;line=lambda big,w,wob:(lambda f:np.exp(-(np.abs(f)/(w*(1+.6*smooth(-1,1.5,n(.5,2.6)))))**1.25))(n(big,4.6)+wob*n(.22,3.4)+wob*.28*n(.06,2.8));v1=line(1.35,.022,.085)*smooth(-1.1,.5,n(.9,3.));v2=line(.80,.018,.075)*smooth(-.5,.9,n(.8,3.));v3=line(.42,.016,.07)*smooth(.2,1.4,n(.6,2.8));v=np.maximum(v1,np.maximum(.75*v2,.5*v3));halo=s.blur(v,.022);halo=halo/np.percentile(halo,99.5);cl=smooth(-1.6,1.6,n(.8,3.)+.20*n(.08,2.2));C=mix(np.array([.400,.420,.470]),np.array([.545,.560,.590]),cl)*np.exp(.030*n(.02,1.2)+.03*n(.005,.5))[...,None];C=mix(C,np.array([.215,.255,.370]),.55*np.clip(halo,0,1));C=mix(C,np.array([.105,.135,.235]),.80*v);h=.0004*n(.5,2.8)-.0006*v-.0006*smooth(2.,2.8,n(.03,1.5));save(out,'moon',s,np.clip(C,.01,.85),h,np.clip(.24+.05*n(.3,2.2),.16,.34)+.55*v,(768,768),q=(84,84))
+def coal(out):
+    """a heap of coal: lumps of every size, broken along straight faces. Some faces shine, others are dull, and grey dust lies in between"""
+    s=Tile(1.6,1.6,.0012,83);R=s.R;n=s.noise;p,W=s.pack(560,.86,.75,0,8);ids,e,dx,dy=s.cells(p,W,.86,.0016*n(.05,2.6),.0016*n(.05,2.6));m=len(p);K=7;big=np.sqrt(np.bincount(ids.ravel(),minlength=m)/ids.size*2.56);u=lambda a,b:R.uniform(a,b,m)
+    C=np.c_[big*u(.20,.42),big[:,None]*R.uniform(.24,.62,(m,K-1))];a=R.uniform(0,6.283,(m,K));g=np.c_[u(.0,.35),R.uniform(.45,1.25,(m,K-1))];G=np.stack([np.cos(a)*g,np.sin(a)*g],-1);f=planes(ids,dx,dy,C,G);k=which(ids,dx,dy,C,G);edge=np.clip(e/.006,0,1);f=f+u(-.006,.006)[ids];bed=n(.03,1.4,(7,1))*(R.random(m)<.6)[ids];h=f*np.sqrt(edge*(2-edge))-.020*(1-edge)**2+.00035*bed+.0003*n(.02,1.8)-.0016*smooth(1.4,2.4,n(.03,1.9))
+    dust=-.0105+.003*n(.10,2.2)+.0009*n(.008,.6);h=np.maximum(h,dust);d=smooth(.0016,-.0002,h-dust);ao=s.blur(hollow(h.astype(np.float32),s.px,.06,12,9),.0015);face=R.random((m,K))[ids,k];tone=(R.random((m,K))*.5+R.random(m)[:,None]*.5)[ids,k]
+    C=np.array([.0330,.0320,.0335])*(.50+1.15*tone)[...,None]*np.exp(.22*n(.02,1.4)+.12*bed)[...,None];brown=(R.random(m)<.12)[ids]*smooth(-.4,1.2,n(.04,1.8));C=mix(C,np.array([.085,.058,.038]),.5*brown);ash=smooth(.2,1.6,n(.16,2.)+.5*n(.012,.9))*(1-.5*face);C=mix(C,np.array([.080,.076,.071]),.34*ash);C=mix(C,np.array([.036,.033,.031])*np.exp(.3*n(.006,.4))[...,None],d);C=C*(.22+.78*ao**1.1)[...,None]
+    rough=np.clip(.30+.34*face**.8+.05*n(.01,1.)+.22*ash+.10*brown,.22,.9);save(out,'coal',s,np.clip(C,.002,.5),h,mix(rough,np.full_like(rough,.93),d),(1024,1024),q=(84,80))
 if __name__=='__main__':
     for k in sys.argv[2:]:globals()[k](sys.argv[1])

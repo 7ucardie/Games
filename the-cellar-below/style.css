@@ -12,3 +12,4 @@ body:not(.touchy) .touch,.touchy .keys{display:none}
 .slide{display:grid;grid-template-columns:132px 1fr 52px;gap:10px;align-items:center;font-size:17px;min-height:42px}.slide input{width:100%;accent-color:var(--flame);height:32px;touch-action:pan-x}.slide output{text-align:right;font-variant-numeric:tabular-nums}
 #wet{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 60%,#0a2a22 20%,#020806 90%)}
 @media(orientation:landscape) and (max-height:500px){#blue,#red{width:70px;height:70px;bottom:max(18px,env(safe-area-inset-bottom))}#jump,#hand{width:54px;height:54px;bottom:max(98px,calc(env(safe-area-inset-bottom) + 98px))}#stick{bottom:max(18px,env(safe-area-inset-bottom));width:112px;height:112px}}
+.rooms{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 8px}#over .row+.row{margin-top:8px}.rooms button{min-height:44px;padding:6px 14px;font-size:16px}.rooms .here{opacity:1;border-color:#ffd27a;color:#ffd27a}

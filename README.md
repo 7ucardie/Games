@@ -111,14 +111,14 @@ In The Endless Stairs you see yourself: a right hand with a candlestick, and two
 
 ### The Cellar Below
 
-A first-person puzzle with two linked portals. The first of five rooms is ready.
+A first-person puzzle with two linked portals. The first two of five rooms are ready: the wine cellar and the coal room. Each room is one address, `the-cellar-below/?room=coal`; without it you go on where you were.
 
 - `world.js` holds every rule: walls, portals, falling, carrying, plates and gates. It draws nothing, so a robot can play it. Everything is a box, and a portal is a real hole in the wall: you, and whatever you carry, are half on one side and half on the other while you step through.
-- `rooms.js` holds the rooms as the rules see them. You start with solid rock and `cut` rooms out of it; `moon` is a slab of pale stone where portals hold. `things`, `plates`, `gates`, `marks` (where you come back after a fall) and `tips` (for somebody who is stuck) are lists.
+- `rooms.js` holds the rooms as the rules see them. You start with solid rock and `cut` rooms out of it; `moon` is a slab of pale stone where portals hold, and `heap` is a heap of coal that you can climb. `things`, `plates`, `gates`, `marks` (where you come back after a fall) and `tips` (for somebody who is stuck) are lists.
 - `portals.js` draws the live view through each portal, from the place where your eye would be on the other side, up to three portals deep.
 - `look.js` puts the surfaces on everything, and makes the water, the moonlight and the lantern in your hand. `game.js` does the walking, looking, sounds and buttons.
 
-What you see is made beforehand by `tools/cellar/make.sh`, all from code. `stone.py` makes the surfaces in metres: rubble walls, brick, flagstones, dressed stone, oak, iron and moonstone. `room.py` reads the blocks from `rooms.js` and builds the cellar around them: walls that really bulge where a stone sticks out, vaults, arches, a timber ceiling, casks, racks, crates and candles. `rock.py` then works out the light of all candles and what bounces back from the walls, once, for every point; that is why a phone can show a room full of candles. Only your lantern, the portals and the two beams of moonlight are live. `lamp.py` closes a hand from `tools/hand` around the handle of the lantern. A new room needs a function in `rooms.js` and one with the same name in `room.py`.
+What you see is made beforehand by `tools/cellar/make.sh`, all from code. `stone.py` makes the surfaces in metres: rubble walls, brick, flagstones, dressed stone, oak, iron, moonstone and coal. `room.py` reads the blocks from `rooms.js` and builds the cellar around them: walls that really bulge where a stone sticks out, vaults, arches, a timber ceiling, casks, racks, crates and candles, and for the coal room heaps of loose coal, a chute, a wagon on rails, pipes and a fire. `rock.py` then works out the light of all candles and what bounces back from the walls, once, for every point; that is why a phone can show a room full of candles. Only your lantern, the portals and the two beams of moonlight are live. `lamp.py` closes a hand from `tools/hand` around the handle of the lantern. A new room needs a function in `rooms.js`, a line in `ROOMS` and a function with the same name in `room.py`. `see` in `rooms.js` says which parts of a room can be seen from where, so that a phone never draws what is behind a wall.
 
 ### The Count's Chess
 
@@ -132,7 +132,7 @@ The five pictures in `lobby/img/family/` hang in the wings, in The Family Portra
 
 ## The voice of the house
 
-The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. What the Count, the butler and the maid say at the chess board comes from the same script (`CHESS`, `BUTLER` and `MAID`). The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
+The lines at the front door are recordings in `lobby/voice/`. `tools/voice.py` makes them: an open speech model (Kokoro, Apache 2.0) says the words, and the script turns that into a monster. There are three voices, `ghost` (in use now), `beast` and `count`, and new lines go in the list `LINES`. What the Count, the butler and the maid say at the chess board comes from the same script (`CHESS`, `BUTLER` and `MAID`). Everything without words comes from it too: `tools/voice.py throat` shapes air the way a throat does, for the laugh of the Count, a polite cough, a gasp, a sigh, and for whoever coughs in the pipes of The Cellar Below. The front of the house moves with the sound: the porch is its mouth, the lit windows are its eyes.
 
 ## Change the lobby
 
