@@ -15,13 +15,13 @@ class Ride(Crypt):
     def at_(s,d):
         """the rails after d metres: place, forward, right, up"""
         i=min(len(s.P)-2,max(0,d/.1));j=int(i);f=i-j;p=s.P[j]*(1-f)+s.P[j+1]*f;a,g=p[3],p[4];F=np.array([-np.sin(a)*np.cos(g),np.sin(g),-np.cos(a)*np.cos(g)]);Rr=np.array([np.cos(a),0,-np.sin(a)]);return p[:3],F,Rr,np.cross(Rr,F)
-    def sweep(s,mat,a,b,sec,step=.25,uv=(1.28,1.28),tone=0.,closed=True,inside=False,wob=0.):
-        """a shape sec = [(right, up), …] that follows the rails from a to b"""
+    def sweep(s,mat,a,b,sec,step=.25,uv=(1.28,1.28),tone=0.,closed=True,inside=False,wob=0.,smooth=False):
+        """a shape sec = [(right, up), …] that follows the rails from a to b. smooth = it bends, it has no edges"""
         n=max(2,int(round((b-a)/step)));d=np.linspace(a,b,n+1);fr=[s.at_(v) for v in d];c=np.array(sec,float);c=np.r_[c,c[:1]] if closed else c;e=np.diff(c,axis=0);l=np.hypot(*e.T);P=[];N=[];UV=[];I=[];o=0;L=np.r_[0,np.cumsum(l)]
+        M=np.c_[e[:,1],-e[:,0]]/np.maximum(l,1e-9)[:,None]*(-1 if inside else 1)
         for k in range(len(e)):
-            m=np.array([e[k][1],-e[k][0]])/max(l[k],1e-9)*(-1 if inside else 1)
             for v in(0,1):
-                q=c[k+v];P.append(np.array([p+r*q[0]+u*q[1] for p,f,r,u in fr]));N.append(np.array([r*m[0]+u*m[1] for p,f,r,u in fr]));UV.append(np.c_[d/uv[0],np.full(n+1,L[k+v]/uv[1])])
+                m=M[k];j=k+(1 if v else -1);m=unit(m+M[j%len(e)]) if smooth and (closed or 0<=j<len(e)) and m@M[j%len(e)]>.6 else m;q=c[k+v];P.append(np.array([p+r*q[0]+u*q[1] for p,f,r,u in fr]));N.append(np.array([r*m[0]+u*m[1] for p,f,r,u in fr]));UV.append(np.c_[d/uv[0],np.full(n+1,L[k+v]/uv[1])])
             i=np.arange(n)+o;I+=[np.c_[i,i+1,i+n+2],np.c_[i,i+n+2,i+n+1]];o+=2*(n+1)
         P=np.concatenate(P);N=np.concatenate(N);I=np.concatenate(I)
         if wob:P=P+N*lump(P,1.1,wob,7)[:,None]

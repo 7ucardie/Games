@@ -20,9 +20,10 @@ export class Post{
      vec3 k=normalize(abs(n.y)<.9?cross(n,vec3(0.,1.,0.)):cross(n,vec3(1.,0.,0.))),l=cross(n,k);vec3 q=p+n*.015+(k*s.x+l*s.y+n*s.z)*R*(.25+.75*f);
      vec4 w=P*vec4(q,1.);float z=vp(w.xy/w.w*.5+.5).z;o+=step(q.z+.02,z)*smoothstep(0.,1.,R*1.6/abs(p.z-z));}
     gl_FragColor=vec4(vec3(pow(1.-o/12.,1.5)),1.);}`);
+  /* rush: a game that moves fast sets it before the first picture, and then the uniforms rush (how far it streaks) and mid (where you are going) */
   /* ground fog, off unless a game sets fog = {…}: thin layers above the ground, lit by the moon (with its shadows) and by one lamp */
   this.F={iV:U(new T.Matrix4()),sm:U(null),sM:U(new T.Matrix4()),fogC:U(new T.Color()),fogL:U(new T.Color()),lampP:U(V3(0,1,0)),lampC:U(new T.Color()),fogK:U(0),fT:U(0),hole:U(V3(0,0,0))};
-  this.mixM=mat({tC:U(null),tAO:U(null),tDepth:d,iP,px,focus:U(6),ap:U(1),useAO:U(1),...this.F},`varying vec2 vUv;uniform sampler2D tC,tAO;uniform float focus,ap,useAO;${depthFn}
+  this.mixM=mat({rush:U(0),mid:U(new T.Vector2(.5,.5)),tC:U(null),tAO:U(null),tDepth:d,iP,px,focus:U(6),ap:U(1),useAO:U(1),...this.F},`varying vec2 vUv;uniform sampler2D tC,tAO;uniform float focus,ap,useAO,rush;uniform vec2 mid;${depthFn}
    #ifdef FOG
    uniform mat4 iV,sM;uniform sampler2D sm;uniform vec3 fogC,fogL,lampP,lampC;uniform float fogK,fT;
    float un(vec4 v){return dot(v,vec4(1.,1./256.,1./65536.,1./16777216.)*(255./256.));}
@@ -40,6 +41,10 @@ export class Post{
     #ifdef DOF
     float w=1.,r0=coc(z),t=h12(gl_FragCoord.xy)*6.283;for(int i=0;i<DOF;i++){float f=sqrt((float(i)+.5)/float(DOF)),g=t*.35+float(i)*2.39996;vec2 u=vUv+vec2(cos(g),sin(g))*f*15.*px*SC;float zz=-vp(u).z,k=zz>z+.4?min(coc(zz),r0):coc(zz);k=smoothstep(f-.12,f+.12,k*1.05);vec3 s=min(pick(u),vec3(5.));c+=s*k;w+=k;}c/=w;
     #endif
+    #ifdef RUSH
+    /* the edges of the picture streak by. Hands and wagon, right in front of you, stay sharp */
+    if(z>1.9&&rush>.001){vec2 d=vUv-mid;float e=min(1.,dot(d,d)*3.4),w=1.,j=h12(gl_FragCoord.xy);for(int i=0;i<RUSH;i++){vec2 u=vUv-d*rush*e*(float(i)+j)/float(RUSH);if(-vp(u).z>1.9){c+=pick(u);w+=1.;}}c/=w;}
+    #endif
     if(useAO>.5){float a=0.;for(int i=0;i<9;i++)a+=texture2D(tAO,vUv+vec2(float(i%3)-1.,float(i/3)-1.)*px*2.2).r;c*=mix(vec3(.62,.6,.66)*0.+a/9.,vec3(1.),smoothstep(1.2,4.,dot(c,vec3(.33))));}
     #ifdef FOG
     c=fog(c,vp(vUv));
@@ -55,7 +60,7 @@ export class Post{
   this.bloom=new UnrealBloomPass(new T.Vector2(4,4),.3,.5,1.25);this.q=new FullScreenQuad();this.d=d;this.px=px;this.iP=iP}
  size(w,h,q){this.a?.dispose();this.a?.depthTexture?.dispose();this.a=this.o({samples:q>1?4:q===1?2:0});this.a.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
   this.level=q;this.ap??=1;this.a.setSize(w,h);this.b.setSize(w,h);this.ao.setSize(w>>1,h>>1);this.bloom.setSize(q>1?w:w>>1,q>1?h:h>>1);this.px.value.set(1/w,1/h);this.d.value=this.a.depthTexture;
-  const D=this.mixM.defines;delete D.DOF;delete D.FOG;if(q>0&&!this.sharp)D.DOF=q>1?26:14;if(this.fog)D.FOG=q>1?6:q>0?4:3;D.SC=(h/800).toFixed(3);this.mixM.needsUpdate=true}
+  const D=this.mixM.defines;delete D.DOF;delete D.FOG;delete D.RUSH;if(this.rush)D.RUSH=q>1?9:q>0?5:3;if(q>0&&!this.sharp)D.DOF=q>1?26:14;if(this.fog)D.FOG=q>1?6:q>0?4:3;D.SC=(h/800).toFixed(3);this.mixM.needsUpdate=true}
  pass(m,to){this.q.material=m;this.r.setRenderTarget(to);this.q.render(this.r)}
  render(scene,cam,focus,time){const r=this.r;r.setRenderTarget(this.a);r.clear();r.render(scene,cam);
   this.iP.value.copy(cam.projectionMatrixInverse);const ao=this.level>1&&!this.plain;/* plain: a game that brings its own shade in corners */if(ao){this.aoM.uniforms.P.value.copy(cam.projectionMatrix);this.pass(this.aoM,this.ao)}

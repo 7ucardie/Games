@@ -8,12 +8,12 @@ export const AIR={warm:{value:new T.Color(1,.585,.27)},cool:{value:new T.Color(.
 /** coal: dark means coal dust instead of water and moss */
 export const MODE={coal:false};
 /** m gets the light from the file. live = something that moves: it brings its own light along, in uE (candle, moon, how much of it comes from one side) and uD (that side) */
-/* centroid: on the edge of a very thin triangle the numbers would otherwise shoot past their ends, and that gives loose bright dots */export function lit(m,o={}){const own=o.live?{uE:{value:V(0,0,0)},uD:{value:V(0,1,0)}}:{},old=o.also;m.userData.own=own;m.defines={...m.defines,GR:(o.grain||5.3).toFixed(2),GK:(o.rough||.22).toFixed(3),...(o.live?{LIVE:1}:{}),...(o.stone?{STONE:1}:{}),...(MODE.coal?{COAL:1}:{})};
- m.onBeforeCompile=q=>{Object.assign(q.uniforms,AIR,own);
-  q.vertexShader='attribute vec4 aC,aD;centroid varying vec2 vE,vS;centroid varying vec4 vD;centroid varying vec3 vW;\n#ifdef LIVE\nuniform vec3 uE,uD;\n#endif\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvS=aC.zw;\n#ifdef USE_INSTANCING\nvW=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;\n#else\nvW=(modelMatrix*vec4(position,1.)).xyz;\n#endif\n\n#ifdef LIVE\nvE=uE.xy;vD=vec4(mat3(viewMatrix)*uD,uE.z);\n#else\nvE=aC.xy*aC.xy*64.;vD=vec4(mat3(viewMatrix)*(aD.xyz*2.-1.),aD.w);\n#endif');
-  q.fragmentShader='centroid varying vec2 vE,vS;centroid varying vec4 vD;centroid varying vec3 vW;uniform vec3 warm,cool,base,lp[2],lc[2];uniform sampler2D grain;\n'+q.fragmentShader
+/* centroid: on the edge of a very thin triangle the numbers would otherwise shoot past their ends, and that gives loose bright dots */export function lit(m,o={}){const own=o.live?{uE:{value:V(0,0,0)},uD:{value:V(0,1,0)}}:{},old=o.also;m.userData.own=own;/* numbers, not pieces of shader: then many materials can share one */const uG={value:new T.Vector2(o.grain||5.3,o.rough||.22)};m.defines={...m.defines,...(o.live?{LIVE:1}:{}),...(o.stone?{STONE:1}:{}),...(MODE.coal?{COAL:1}:{})};
+ m.onBeforeCompile=q=>{Object.assign(q.uniforms,AIR,own,{uG});
+  q.vertexShader='attribute vec4 aC,aD;centroid varying vec2 vE,vS;centroid varying vec4 vD;centroid varying vec3 vW;\n#ifdef LIVE\nuniform vec3 uE,uD;\n#endif\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvS=aC.zw;\n#ifdef USE_INSTANCING\nvW=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;\n#else\nvW=(modelMatrix*vec4(position,1.)).xyz;\n#endif\n\n#ifdef LIVE\nvE=uE.xy;vD=vec4(mat3(viewMatrix)*uD,uE.z);\n#else\nvE=aC.xy*aC.xy*64.;/* the light turns along with a piece that is laid somewhere else */vD=vec4(mat3(modelViewMatrix)*(aD.xyz*2.-1.),aD.w);\n#endif');
+  q.fragmentShader='centroid varying vec2 vE,vS;centroid varying vec4 vD;centroid varying vec3 vW;uniform vec3 warm,cool,base,lp[2],lc[2];uniform vec2 uG;uniform sampler2D grain;\n'+q.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
-   vec4 nT=texture2D(normalMap,vNormalMapUv);vec3 gr=texture2D(grain,vNormalMapUv*GR).rgb;float wt=clamp(1.-vS.y*2.,0.,1.),dry=max(0.,vS.y*2.-1.);
+   vec4 nT=texture2D(normalMap,vNormalMapUv);vec3 gr=texture2D(grain,vNormalMapUv*uG.x).rgb;float wt=clamp(1.-vS.y*2.,0.,1.),dry=max(0.,vS.y*2.-1.);
    #ifdef COAL
    /* here dark means coal dust, and only far down, by the water, that it is wet */float low=smoothstep(-.3,-1.6,vW.y);float du=clamp(wt+.22*(gr.b-.5)*step(.02,wt),0.,1.);diffuseColor.rgb*=mix(vec3(1.),vec3(.14,.135,.135),(1.-low)*du*(.55+.45*du));wt*=low;
    #endif
@@ -23,7 +23,7 @@ export const MODE={coal:false};
    #endif`)
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>'+(o.shine?'\nmaterial.specularColor=vec3('+o.shine.toFixed(3)+');':''))
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(roughness*nT.b*(1.-.62*wt*wt)+.16*(gr.b-.5)*smoothstep(.2,.6,nT.b),.17,1.);')
-   .replace('#include <normal_fragment_maps>','/* water fills the small holes: wet stone is smooth */float dr=smoothstep(.22,.62,nT.b*(1.-.5*wt));vec3 mapN=vec3((nT.xy*2.-1.)*normalScale*(.40+.60*dr)+(gr.xy-.5)*GK*dr,0.);mapN.z=sqrt(max(.06,1.-dot(mapN.xy,mapN.xy)));normal=normalize(tbn*mapN);')
+   .replace('#include <normal_fragment_maps>','/* water fills the small holes: wet stone is smooth */float dr=smoothstep(.22,.62,nT.b*(1.-.5*wt));vec3 mapN=vec3((nT.xy*2.-1.)*normalScale*(.40+.60*dr)+(gr.xy-.5)*uG.y*dr,0.);mapN.z=sqrt(max(.06,1.-dot(mapN.xy,mapN.xy)));normal=normalize(tbn*mapN);')
    .replace('#include <lights_fragment_maps>',`{vec3 all=warm*vE.x+cool*vE.y,d=normalize(vD.xyz+vec3(1e-5));float nd=dot(nonPerturbedNormal,d),k=vD.w*smoothstep(.02,.30,nd);
     IncidentLight b;b.direction=d;b.visible=true;b.color=all*k/max(.28,nd);RE_Direct(b,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
     vec3 f=base;for(int i=0;i<2;i++){vec3 a=vW-lp[i];f+=lc[i]/(1.+.30*dot(a,a));}f*=vS.x;irradiance=all*(1.-k)+f;

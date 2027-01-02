@@ -12,6 +12,7 @@ with a growl, a beast one octave below, a whisper around it and a big hall. Just
   python voice.py chess            what the Count, the butler and the maid say in The Count's Chess
   python voice.py crypt            the man with the ropes in The Crypt
   python voice.py ride             the man with the loudspeaker at The Spook Ride, and who you meet there
+  python voice.py train            the lady of the railway on The Ghost Train
   python voice.py throat           everything without words: a laugh, a cough, a gasp, a sigh, and whoever coughs in The Cellar Below
 
 A new line: add it to LINES, run this, and play it with Geluid.stem('name') in lobby/js/main.js.
@@ -104,7 +105,10 @@ DIGGER={'start1':('Mind your head, down there.',.94,0),'start2':('Right then. He
 SHOWMAN={'start1':('Keep your arms and legs inside the cart. You will want them back.',1.0,.16),'start2':('Shoot whatever moves! Except the maid. She has had a long day.',1.02,.14),'start3':('No refunds! Not even for your family.',1.0,.18),'cellar':('The wine cellar! Do help yourself. Everybody else does.',1.0,.16),'queen':('That is Beatrice. She only wants a hug.',.96,.2),'glass':('One of these... is you. Probably.',.94,.22),'drop':('Did I mention... the drop?',.96,.2),'crypt':('Please do not wake the residents. Oh. Too late.',.98,.2),'yard':('Ah! Fresh air. Try not to breathe it.',.98,.18),'maid':('Not the maid!',1.0,0),'good':('Magnificent! I shall need new staff.',1.0,.16),'fine':('Not bad at all! Most of them will recover.',1.0,.16),'poor':('Well. At least you were there.',.96,.2)}
 HOST={'staff':('So. You have been shooting... at my staff.',.76,.3),'smile':('Smile.',.66,0)}
 HIT={'mind1':('Do you mind?',.9,0),'mind2':('Excuse me!',.94,0)}
+# the lady of the railway: you hear her from the horns on the wall of the tunnel
+STATION={'start1':('The train now approaching behind you... does not stop here. Or anywhere.',.96,.22),'start2':('Passengers are reminded to keep their heads down. And on.',.98,.2),'start3':('This service has one wagon... no seats... and one stop.',.98,.12),'near':('Please stand clear... of the train behind you.',1.0,.1),'beam':('That was a beam.',.94,0),'lean':('Passengers are kindly asked to lean.',.98,0),'last':('Next stop, the yard. Please take all your belongings with you. And all your limbs.',1.0,.16),'caught1':('We regret to announce... you.',.92,.25),'caught2':('Passenger number thirteen... has been delayed. Permanently.',.96,.2),'caught3':('Your journey ends here. Thank you for travelling with us.',.98,.2),'out1':('You have arrived. That is unusual.',.95,.24),'out2':('Welcome to the yard. The dead are on your left. And on your right.',.97,.2),'record':('That is the fastest anybody has ever left this house. We try not to take it personally.',1.0,.18)}
 KINDS={
+ 'station':({'bf_isabella':.45,'bf_emma':.35,'bf_alice':.2},{'hz':200,'formant':1.0,'beast':0,'growl':0,'whisper':.10,'span':1.0,'wet':.10,'hall':1.0}),
  'showman':({'am_fenrir':.4,'bm_fable':.35,'bm_george':.25},{'hz':128,'formant':1.0,'beast':0,'growl':.06,'whisper':.08,'span':1.35,'wet':.12,'hall':1.2}),
  'digger':({'bm_daniel':.45,'bm_fable':.3,'bm_lewis':.25},{'hz':104,'formant':.96,'beast':.04,'growl':.16,'whisper':.16,'span':1.15,'wet':.52,'hall':2.6}),
  'count':({'bm_lewis':.45,'bm_george':.35,'am_onyx':.2},{'hz':80,'formant':.92,'beast':.26,'growl':.2,'whisper':.3,'wet':.42,'swell':.45,'hall':3.0}),
@@ -139,6 +143,11 @@ def tin(y):
     y=np.concatenate([.5*band(q.standard_normal(700),800,4000)*np.exp(-np.arange(700)/90),np.zeros(1500),y]); e=band(y,500,1900); o=y.copy()
     for d,g in((.118,.24),(.263,.12)): o[int(d*SR):]+=g*e[:len(y)-int(d*SR)]
     f=int(.3*SR); o[-f:]*=np.linspace(1,0,f)**2; return o/np.abs(o).max()*.8
+def tannoy(y):
+    """a voice from three horns on the wall, each a bit further into the tunnel; first two notes of a bell"""
+    y=y.mean(1) if y.ndim>1 else y; y=band(band(y,330,None,3),None,4200,3); y=peak(peak(y/np.abs(y).max(),1250,5,1.4),2700,4,2.); y=np.tanh(y/np.abs(y).max()*1.9); t=np.arange(int(.62*SR))/SR; b=sum(g*np.sin(2*np.pi*f*m*t)*np.exp(-t*d) for m,g,d in((1,1,5.),(2.01,.4,8.),(2.9,.2,12.)) for f in(659.3,)); c=sum(g*np.sin(2*np.pi*f*m*t)*np.exp(-t*d) for m,g,d in((1,1,4.),(2.01,.4,7.),(2.9,.2,11.)) for f in(523.3,)); o=np.zeros(int(.62*SR)+len(y)+int(1.1*SR)); o[:len(b)]+=.20*b; k=int(.26*SR); o[k:k+len(c)]+=.20*c; k=int(.60*SR); o[k:k+len(y)]+=y; e=band(o,420,2300); z=o.copy()
+    for d,g in((.083,.30),(.171,.22),(.262,.14),(.371,.08)): z[int(d*SR):]+=g*e[:len(o)-int(d*SR)]
+    global rng; rng=np.random.default_rng(7); w=sum(ss.fftconvolve(z,r)[:len(z)] for r in hall(1.9,2200)); z=z+.20*w/rms(w)*rms(z); f=int(.5*SR); z[-f:]*=np.linspace(1,0,f)**2; return z/np.abs(z).max()*.8
 def throats(game,cellar):
     save=lambda y,f: (sf.write('line.wav',y,SR),os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame -ac 1 -q:a 5 {f}'),os.remove('line.wav'),print(f.split('/')[-1],'%.1f s'%(len(y)/SR)))
     M={k:KINDS[k][0] for k in('butler','maid','count')}; v=game+'/voice/'
@@ -149,15 +158,16 @@ def throats(game,cellar):
 if __name__=='__main__':
     def record(k,lines,out,names=None,near=False,pre=''):
         """near: at the table, so no breath of the hall first and less echo"""
-        mix,o=KINDS[k]; o={**o,'lead':.1,'swell':0,'tail':1.5,'hall':2.0,'wet':.34,'stretch':1.08 if k=='count' else 1.,**(KINDS[k][1] if k in('digger','showman') else {})} if near else o; os.makedirs(out,exist_ok=True)
+        mix,o=KINDS[k]; o={**o,'lead':.1,'swell':0,'tail':1.5,'hall':2.0,'wet':.34,'stretch':1.08 if k=='count' else 1.,**(KINDS[k][1] if k in('digger','showman','station') else {})} if near else o; os.makedirs(out,exist_ok=True)
         for n in names or lines:
-            if n in lines: t,v,g=lines[n]; a,sr=speak([(t,v,0)],mix); a=wider(a,sr,g); y=horror(a,sr,o); y=tin(y) if k=='showman' else y; sf.write('line.wav',y,SR); os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame {"-ac 1 -q:a 5" if near else "-q:a 4"} {out}/{pre}{n}.mp3'); os.remove('line.wav'); print(k,n,'%.1f s'%(len(y)/SR))
+            if n in lines: t,v,g=lines[n]; a,sr=speak([(t,v,0)],mix); a=wider(a,sr,g); y=horror(a,sr,o); y=tin(y) if k=='showman' else tannoy(y) if k=='station' else y; sf.write('line.wav',y,SR); os.system(f'ffmpeg -y -loglevel error -i line.wav -c:a libmp3lame {"-ac 1 -q:a 5" if near else "-q:a 4"} {out}/{pre}{n}.mp3'); os.remove('line.wav'); print(k,n,'%.1f s'%(len(y)/SR))
     k=sys.argv[1]; names=sys.argv[2].split(',') if len(sys.argv)>2 else None
     root=os.path.join(OUT,'..','..')
     if k=='throat': throats(root+'/the-counts-chess',root+'/the-cellar-below')
     elif k=='crypt': record('digger',DIGGER,root+'/the-crypt/voice',names,True)
     elif k=='ride':
         for w,l in(('showman',SHOWMAN),('count',HOST),('maid',HIT)): record(w,l,root+'/the-spook-ride/voice',names,True,'' if w=='showman' else w+'-')
+    elif k=='train': record('station',STATION,root+'/the-ghost-train/voice',names,True)
     elif k!='chess': record(k,LINES,OUT,names)
     else:
         for w,l in(('count',CHESS),('butler',BUTLER),('maid',MAID)): record(w,l,os.path.join(OUT,'..','..','the-counts-chess','voice'),names,True,'' if w=='count' else w+'-')
