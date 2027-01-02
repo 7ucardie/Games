@@ -22,7 +22,7 @@ body[data-waar=deur] #hal{opacity:0;visibility:hidden}
 body[data-waar=weg] #kaart{opacity:0;pointer-events:none}
 #kaart h2{font:700 29px/1.1 var(--kop);margin:0 0 5px}#kaart p{margin:0 0 15px}
 #kaart button{background:none;border:1px solid var(--lijn);border-radius:8px;padding:14px 20px;margin-left:8px}
-/* more games behind one door: choose which */#keuze{display:flex;gap:8px;margin-bottom:14px}#keuze[hidden]{display:none}#kaart #keuze button{flex:1;margin:0;padding:11px 8px;font:700 16px/1.15 var(--kop)}#kaart #keuze button:hover{border-color:var(--vlam)}#kaart #keuze button[aria-pressed=true]{background:#4a2110b0;border-color:var(--vlam)}
+/* more games behind one door: choose which */#keuze{display:flex;gap:8px;margin-bottom:14px}#keuze[hidden]{display:none}#keuze:has(button:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}#kaart #keuze button{flex:1;margin:0;padding:11px 8px;font:700 16px/1.15 var(--kop)}#kaart #keuze button:hover{border-color:var(--vlam)}#kaart #keuze button[aria-pressed=true]{background:#4a2110b0;border-color:var(--vlam)}
 #geluid{position:fixed;z-index:3;right:12px;top:12px;width:46px;height:46px;padding:12px;border-radius:8px;background:var(--glas);border:1px solid var(--lijn)}#geluid svg{display:block;width:100%;height:100%;fill:currentColor}#geluid[aria-pressed=false]{opacity:.45}
 #zeg{position:fixed;z-index:3;left:50%;top:18%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:10px 18px;border-radius:20px;background:var(--glas);border:1px solid var(--lijn);opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}#zeg.aan{opacity:1}
 #doek{position:fixed;inset:0;z-index:5;background:#020203;opacity:0;transition:opacity .6s;pointer-events:none}#doek.aan{opacity:1}

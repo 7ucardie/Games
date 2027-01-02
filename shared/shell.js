@@ -34,7 +34,7 @@ G.look=(eye,aim,w,h,s=0)=>{G.view={w,h};const e=V(...eye),a=V(...aim);if(!s||cal
 /** what is under this point of the screen */
 G.pick=(x,y)=>{const n=new T.Vector2(x/W*2-1,1-y/H*2);cam.updateMatrixWorld();const c=new T.Raycaster();c.setFromCamera(n,cam);return c.intersectObjects(G.hits.filter(h=>h.visible!==false),false)[0]?.object};
 /** picture settings a game may use: how sharp, how bright, which colours */
-G.blur=v=>{if(post.sharp===!v)return;post.sharp=!v;size()};G.fog=f=>{const was=!!post.fog;post.fog=f;if(was!==!!f)size()};
+G.blur=v=>{if(post.sharp===!v)return;post.sharp=!v;size()};/** how much the edges of the picture streak by (0 to .2), and where you are heading (0 to 1, from the lower left) */G.rush=(k,x=.5,y=.5)=>{const u=post.mixM.uniforms;if(!post.rush){post.rush=true;size()}u.rush.value=k;u.mid.value.set(x,y)};G.fog=f=>{const was=!!post.fog;post.fog=f;if(was!==!!f)size()};
 G.grade=o=>{const u=post.end.uniforms;if(o.exp!==undefined)u.exp.value=1.6*o.exp;u.grade.value.set(o.contrast??u.grade.value.x,o.color??u.grade.value.y,o.warm??u.grade.value.z);if(o.dark)u.toneA.value.set(...o.dark);if(o.bright)u.toneB.value.set(...o.bright);if(o.bloom!==undefined)post.bloom.strength=.3*o.bloom};
 G.screen=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*W,(1-q.y)/2*H]};
 G.hit=(w,h,x,y,z,tap,ry=0)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;m.userData.tap=tap;G.scene.add(m);G.hits.push(m);return m};

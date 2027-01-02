@@ -30,14 +30,14 @@ class Crypt(Plan):
     def spandrel(s,cx,a,y,top):
         """the wall above an arch: y(x) = its lower edge"""
         U=np.linspace(-a,a,int(2*a/.085)+1);V_=np.linspace(0,1,int((top-y(0.)+.5)/.10)+2);v,u=np.meshgrid(V_,U,indexing='ij');u=u.ravel();v=v.ravel();e=y(u);P=np.c_[cx+u,e+(top-e)*v,np.zeros(len(u))];N=np.tile([0,0,1.],(len(u),1));d,t=s.relief(P,2,1,0.);s.add('wall',(P+N*(d*sm(0,.08,np.abs(np.abs(u)-a)))[:,None],N,t,s.damp(P,N),outward(P,N,grid(len(U)-1,len(V_)-1))))
-    def arch(s,cx,curve,z1,thick=.24,depth=.30,l=.34,key=True,out=.05,mat='trim'):
+    def arch(s,cx,curve,z1,thick=.24,depth=.30,l=.34,key=True,out=.05,mat='trim',edge=True):
         """dressed stones along a curve of points (from the left foot to the right one), and the underside behind them"""
         c=np.array(curve);d=np.hypot(*np.diff(c,axis=0).T);L=np.r_[0,np.cumsum(d)];t=unit(np.gradient(c,axis=0));m=np.c_[-t[:,1],t[:,0]];n=max(5,int(round(L[-1]/l)))|1;X=np.r_[-.6,L,L[-1]+.6];cc=np.r_[[c[0]-t[0]*.6],c,[c[-1]+t[-1]*.6]];mm=np.r_[m[:1],m,m[-1:]];g=lambda q,o:np.stack([np.interp(q,X,cc[:,0])+np.interp(q,X,mm[:,0])*o,np.interp(q,X,cc[:,1])+np.interp(q,X,mm[:,1])*o],-1)
         for i in range(n):
             q=L[-1]*(i+.5)/n;hh=thick+(.09 if key and i==n//2 else 0)+R.uniform(-.008,.008);b=block(L[-1]/n-.006,hh,depth,.013,(3,1,1),.004,.45,R.uniform(-.30,.14));f=lambda p,q=q,hh=hh:(lambda e:np.stack([cx+e[...,0],e[...,1],out-depth/2+p[:,2]],-1))(g(q+p[:,0],p[:,1]+hh/2-.02));s.add(mat,bend(b,f))
         u=np.linspace(0,L[-1],int(L[-1]/.10)+1);z=np.linspace(.0,z1,7);Z,U=np.meshgrid(z,u,indexing='ij');e=g(U.ravel(),0);P=np.c_[cx+e[:,0],e[:,1],Z.ravel()];k=g(U.ravel(),-1.)-e;N=np.c_[k,np.zeros(len(k))];s.add('brick',(P,N,np.c_[Z.ravel(),U.ravel()]/2.4,np.full(len(P),-.5),outward(P,N,grid(len(u)-1,6))))
         # a round moulding along the edge
-        s.add('trim',rod(np.c_[g(L,-.018)+[cx,0],np.full(len(L),out-.015)],.040,8,1.28,-.1))
+        if edge:s.add('trim',rod(np.c_[g(L,-.018)+[cx,0],np.full(len(L),out-.015)],.040,8,1.28,-.1))
     def column(s,x,z,r,y0,y1,base=.34,cap=.36,rings=(),tone=0.,n=16):
         """a round column with a foot, a head, and joints between its drums"""
         f=lambda b:s.add('trim',put(b,x,0,z));B=r*1.75;f(put(block(2*B,base*.42,2*B,.012,(1,1,1),.003,.4,tone-.2),0,y0+base*.21,0));y=y0+base*.42;f(lathe([(r*1.70,y),(r*1.74,y+base*.10),(r*1.62,y+base*.20),(r*1.28,y+base*.27),(r*1.24,y+base*.36),(r*1.40,y+base*.42),(r*1.36,y+base*.50),(r*1.04,y+base*.57),(r,y+base*.58)],n,(1.28,1.28),tone,.35));y=y0+base;e=y1-cap;m=max(1,round((e-y)/.78));c=np.r_[0,np.cumsum(R.uniform(.85,1.15,m))];c=y+(e-y)*c/c[-1]
